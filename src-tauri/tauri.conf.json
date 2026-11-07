@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Egoverse",
+  "version": "1.0.2",
+  "identifier": "com.nobabo.egoverselauncher",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "url": "landing.html",
+        "title": "에고버스 런처",
+        "width": 1380,
+        "height": 860,
+        "minWidth": 1100,
+        "minHeight": 720,
+        "decorations": false,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://workers.dev https://*.workers.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://mc-heads.net https://minotar.net https://*.googleusercontent.com https://cdn.discordapp.com https://media.discordapp.net; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean"]
+      }
+    },
+    "icon": ["icons/icon.ico"]
+  }
+}

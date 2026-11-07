@@ -1,0 +1,86 @@
+.window-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.topbar-quick-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 34px;
+    margin-right: 18px;
+    border-right: 1px solid rgb(255 255 255 / 6%);
+}
+
+.topbar-icon-button {
+    width: 46px;
+    height: 46px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgb(0 0 0 / 10%);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 78%);
+    color: var(--text-secondary);
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+    transition:
+        transform 160ms ease,
+        border-color 160ms ease,
+        background-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.topbar-icon-button img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.topbar-icon-button:hover,
+.topbar-icon-button:focus-visible {
+    border-color: rgb(0 0 0 / 50%);
+    background: rgb(0 0 0 / 10%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 7%),
+        0 0 20px rgb(0 0 0 / 14%);
+}
+
+.topbar-icon-button:focus-visible {
+    outline: 2px solid rgb(0 0 0 / 68%);
+    outline-offset: 3px;
+}
+
+.window-control-button {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--terminal-text-secondary);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.window-control-button:hover {
+    background: rgb(255 255 255 / 8%);
+    color: var(--terminal-text);
+}
+
+.window-control-button.close:hover {
+    background: #151515;
+    color: #fff;
+}
+

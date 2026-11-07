@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>에고버스 런처</title>
+        <link rel="icon" type="image/svg+xml" href="./assets/egoverse-app-icon.svg" />
+        <link rel="preload" as="font" type="font/ttf" href="./assets/fonts/galmuri11.ttf" crossorigin />
+        <link rel="preload" as="font" type="font/ttf" href="./assets/fonts/galmuri11_bold.ttf" crossorigin />
+        <script src="./app/startup-intro.js"></script>
+        <link rel="stylesheet" href="./styles/app.css" />
+    </head>
+    <body>
+        <section class="startup-intro" id="startup-intro" role="status" aria-label="에고버스 런처를 시작하는 중입니다">
+            <div class="startup-intro__wallpaper" aria-hidden="true"></div>
+            <div class="startup-intro__grid" aria-hidden="true"></div>
+            <div class="startup-intro__scan" aria-hidden="true"></div>
+            <div class="startup-intro__center">
+                <div class="startup-intro__emblem" aria-hidden="true">
+                    <img class="startup-intro__symbol" src="./assets/egoverse-emblem.svg" alt="" width="480" height="480" draggable="false" />
+                    <span class="startup-intro__name">EGOVERSE</span>
+                    <div class="startup-intro__orbit startup-intro__orbit--outer"></div>
+                    <div class="startup-intro__orbit startup-intro__orbit--inner"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-shell" inert>
+            <header class="topbar">
+                <div class="topbar-brand" aria-label="에고버스" title="에고버스">
+                    <img class="topbar-brand__symbol" src="./assets/egoverse-logo.svg" alt="" width="36" height="36" aria-hidden="true" draggable="false" />
+                </div>
+                <div class="topbar-tools">
+                    <div class="status-pill" id="status-card" aria-label="계정 연결 필요" title="계정 연결 필요"></div>
+                    <div class="window-controls">
+                        <button class="window-control-button" id="window-minimize-button" type="button" aria-label="최소화" title="최소화">_</button>
+                        <button class="window-control-button" id="window-maximize-button" type="button" aria-label="최대화" title="최대화">□</button>
+                        <button class="window-control-button close" id="window-close-button" type="button" aria-label="닫기" title="닫기">×</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <section class="view-host" id="view-host"></section>
+            </main>
+
+            <aside class="account-stack" id="account-stack" aria-label="Minecraft 계정"></aside>
+            <div class="account-context-menu" id="account-context-menu" role="menu" aria-label="계정 메뉴" hidden>
+                <button class="account-context-menu__item" id="account-context-sign-out" type="button" role="menuitem">계정 연결 해제</button>
+            </div>
+        </div>
+
+        <dialog class="overlay" id="overlay">
+            <div class="overlay-scrim" aria-hidden="true"></div>
+            <div class="overlay-card" id="overlay-card" role="alertdialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-body">
+                <div class="overlay-content">
+                    <div class="overlay-header">
+                        <div class="overlay-heading">
+                            <div class="overlay-heading-top">
+                                <button class="icon-button overlay-close-button" id="overlay-close" type="button" aria-label="알림 닫기" title="닫기">×</button>
+                            </div>
+                            <h2 id="overlay-title">안내</h2>
+                        </div>
+                    </div>
+                    <div class="overlay-body" id="overlay-body"></div>
+                </div>
+                <div class="overlay-actions" id="overlay-actions"></div>
+            </div>
+        </dialog>
+
+        <script type="module" src="./app/main.js"></script>
+    </body>
+</html>

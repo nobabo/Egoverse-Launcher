@@ -1,0 +1,456 @@
+{
+  "minecraftVersion": "26.3",
+  "loader": "fabric",
+  "projects": [
+    {
+      "slug": "accurate-block-placement-reborn",
+      "projectId": "kzwxhsjp",
+      "previousFile": "AccurateBlockPlacement-Reborn-1.4.5+mc-1.21.9-1.21.11.jar",
+      "title": "Accurate Block Placement Reborn"
+    },
+    {
+      "slug": "anvians-lib",
+      "projectId": "PuTjrq4T",
+      "previousFile": "anvianslib-fabric-1.21.10-1.4.jar",
+      "title": "Anvian's Lib"
+    },
+    {
+      "slug": "appleskin",
+      "projectId": "EsAfCjCV",
+      "previousFile": "appleskin-fabric-mc1.21.11-3.0.8.jar",
+      "title": "AppleSkin"
+    },
+    {
+      "slug": "architectury-api",
+      "projectId": "lhGA9TYQ",
+      "previousFile": "architectury-19.0.1-fabric.jar",
+      "title": "Architectury API"
+    },
+    {
+      "slug": "async-pack-scan",
+      "projectId": "FuRR0tKd",
+      "previousFile": "async-pack-scan-0.2.14.jar",
+      "title": "Async Pack Scan"
+    },
+    {
+      "slug": "attack-through-grass",
+      "projectId": "OKM2WWl3",
+      "previousFile": "attackthroughgrass-fabric-2.1.0-1.21.11.jar",
+      "title": "Attack Through Grass"
+    },
+    {
+      "slug": "axolotl-buckets",
+      "projectId": "6tlhZmC5",
+      "previousFile": "axolotlbuckets-1.5.1+1.21.9.jar",
+      "title": "Axolotl Buckets"
+    },
+    {
+      "slug": "better-mount-hud",
+      "projectId": "kqJFAPU9",
+      "previousFile": "bettermounthud-1.2.6.jar",
+      "title": "Better Mount HUD"
+    },
+    {
+      "slug": "boat-item-view",
+      "projectId": "BdKIyOLe",
+      "previousFile": "boatiview-fabric-0.0.8-1.21.11.jar",
+      "title": "Boat Item View"
+    },
+    {
+      "slug": "bookshelf-inspector",
+      "projectId": "rOrXjyPb",
+      "previousFile": "bookshelfinspector-fabric-2.3+1.21.11.jar",
+      "title": "Bookshelf Inspector"
+    },
+    {
+      "slug": "chat-heads",
+      "projectId": "Wb5oqrBJ",
+      "previousFile": "chat_heads-1.2.4-fabric-1.21.11.jar",
+      "title": "Chat Heads"
+    },
+    {
+      "slug": "chat-signing-hider",
+      "projectId": "6KrNtW32",
+      "previousFile": "chatsigninghider-fabric-1.21.11-1.0.5.jar",
+      "title": "Chat Signing Hider"
+    },
+    {
+      "slug": "chattytimestamps",
+      "projectId": "F2h37xwP",
+      "previousFile": "chattytimestamps-1.0.1.jar",
+      "title": "ChattyTimestamps"
+    },
+    {
+      "slug": "cloth-config",
+      "projectId": "9s6osm5g",
+      "previousFile": "cloth-config-21.11.153-fabric.jar",
+      "title": "Cloth Config API"
+    },
+    {
+      "slug": "consumableoptimizer",
+      "projectId": "4alTd2ag",
+      "previousFile": "ConsumableOptimizer-2.2.1-1.21.5.jar",
+      "title": "Consumable Optimizer"
+    },
+    {
+      "slug": "continuity",
+      "projectId": "1IjD5062",
+      "previousFile": "continuity-3.0.1-beta.1+1.21.11.jar",
+      "title": "Continuity"
+    },
+    {
+      "slug": "controlling",
+      "projectId": "xv94TkTM",
+      "previousFile": "Controlling-fabric-1.21.11-29.0.1.jar",
+      "title": "Controlling"
+    },
+    {
+      "slug": "debugify",
+      "projectId": "QwxR6Gcd",
+      "previousFile": "debugify-1.21.11+1.1.jar",
+      "title": "Debugify"
+    },
+    {
+      "slug": "dripsounds",
+      "projectId": "T8MMXTpr",
+      "previousFile": "Drip Sounds-0.5.2+1.21.10-Fabric.jar",
+      "title": "Drip Sounds"
+    },
+    {
+      "slug": "entity-model-features",
+      "projectId": "4I1XuqiY",
+      "previousFile": "entity_model_features-3.2.4-1.21.11-fabric.jar",
+      "title": "[EMF] Entity Model Features"
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "projectId": "BVzZfTc1",
+      "previousFile": "entity_texture_features_1.21.11-fabric-7.1.jar",
+      "title": "[ETF] Entity Texture Features"
+    },
+    {
+      "slug": "fabric-api",
+      "projectId": "P7dR8mSH",
+      "previousFile": "fabric-api-0.141.4+1.21.11.jar",
+      "title": "Fabric API"
+    },
+    {
+      "slug": "fabric-language-kotlin",
+      "projectId": "Ha28R6CL",
+      "previousFile": "fabric-language-kotlin-1.13.12+kotlin.2.4.0.jar",
+      "title": "Fabric Language Kotlin"
+    },
+    {
+      "slug": "falling-leaves",
+      "projectId": "ALTwwcC5",
+      "previousFile": "fallingleaves-2.0.3+1.21.11.jar",
+      "title": "Falling Leaves"
+    },
+    {
+      "slug": "fastserverpings",
+      "projectId": "5eVpQJSP",
+      "previousFile": "FastServerPings-1.1.0.jar",
+      "title": "Fast Server Pings"
+    },
+    {
+      "slug": "ferrite-core",
+      "projectId": "uXXizFIs",
+      "previousFile": "ferritecore-8.2.0-fabric.jar",
+      "title": "FerriteCore"
+    },
+    {
+      "slug": "fism",
+      "projectId": "nSRLvOHG",
+      "previousFile": "fism+1.21.11-1.0.2.jar",
+      "title": "Faster Iris Shadow Mapper [FISM]"
+    },
+    {
+      "slug": "force-lowercase-commands",
+      "projectId": "CwxVUnPT",
+      "previousFile": "ForceLowerCaseCommandsFabric-1.2.1-1.21.11.jar",
+      "title": "Force Lowercase Commands"
+    },
+    {
+      "slug": "forge-config-api-port",
+      "projectId": "ohNO6lps",
+      "previousFile": "ForgeConfigAPIPort-v21.11.1-mc1.21.11-Fabric.jar",
+      "title": "Forge Config API Port"
+    },
+    {
+      "slug": "fzzy-config",
+      "projectId": "hYykXjDp",
+      "previousFile": "fzzy_config-0.7.6+1.21.11.jar",
+      "title": "Fzzy Config"
+    },
+    {
+      "slug": "handful",
+      "projectId": "pOinkRyW",
+      "previousFile": "Handful-1.0.0-fabric+mc1.21.11.jar",
+      "title": "Handful"
+    },
+    {
+      "slug": "held-item-info",
+      "projectId": "tEcWzCZz",
+      "previousFile": "held-item-info-1.9.0.jar",
+      "title": "Held Item Info"
+    },
+    {
+      "slug": "iceberg",
+      "projectId": "5faXoLqX",
+      "previousFile": "Iceberg-1.21.11-fabric-1.4.0.1.jar",
+      "title": "Iceberg"
+    },
+    {
+      "slug": "immediatelyfast",
+      "projectId": "5ZwdcRci",
+      "previousFile": "ImmediatelyFast-Fabric-1.14.3+1.21.11.jar",
+      "title": "ImmediatelyFast"
+    },
+    {
+      "slug": "iris",
+      "projectId": "YL57xq9U",
+      "previousFile": "iris-fabric-1.10.7+mc1.21.11.jar",
+      "title": "Iris Shaders"
+    },
+    {
+      "slug": "item-borders",
+      "projectId": "b1fMg6sH",
+      "previousFile": "ItemBorders-1.21.11-fabric-1.3.0.jar",
+      "title": "Item Borders"
+    },
+    {
+      "slug": "jei",
+      "projectId": "u6dRKJwZ",
+      "previousFile": "jei-1.21.11-fabric-27.17.0.50.jar",
+      "title": "Just Enough Items (JEI)"
+    },
+    {
+      "slug": "korean-chat-patch",
+      "projectId": "qyulnpBL",
+      "previousFile": "koreanpatch-fabric-1.9.6+mc1.21.11.jar",
+      "title": "Korean Chat Patch"
+    },
+    {
+      "slug": "krypton",
+      "projectId": "fQEb0iXm",
+      "previousFile": "krypton-0.2.10.jar",
+      "title": "Krypton"
+    },
+    {
+      "slug": "lambdynamiclights",
+      "projectId": "yBW8D80W",
+      "previousFile": "lambdynamiclights-4.9.1+1.21.11.jar",
+      "title": "LambDynamicLights - Dynamic Lights"
+    },
+    {
+      "slug": "libjf",
+      "projectId": "WKwQAwke",
+      "previousFile": "libjf-3.19.12.jar",
+      "title": "LibJF"
+    },
+    {
+      "slug": "lithium",
+      "projectId": "gvQqBUqZ",
+      "previousFile": "lithium-fabric-0.21.4+mc1.21.11.jar",
+      "title": "Lithium"
+    },
+    {
+      "slug": "make_bubbles_pop",
+      "projectId": "gPCdW0Wr",
+      "previousFile": "make_bubbles_pop-0.3.2-fabric-mc1.21.9-1.21.10.jar",
+      "title": "Make Bubbles Pop"
+    },
+    {
+      "slug": "map-tooltip",
+      "projectId": "GNtptqqU",
+      "previousFile": "maptooltip-5.0.0+1.21.11-fabric.jar",
+      "title": "Map Tooltip"
+    },
+    {
+      "slug": "midnightlib",
+      "projectId": "codAaoxh",
+      "previousFile": "midnightlib-fabric-1.9.3+1.21.11.jar",
+      "title": "MidnightLib"
+    },
+    {
+      "slug": "modmenu",
+      "projectId": "mOgUt4GM",
+      "previousFile": "modmenu-17.0.0.jar",
+      "title": "Mod Menu"
+    },
+    {
+      "slug": "morechathistory",
+      "projectId": "8qkXwOnk",
+      "previousFile": "morechathistory-1.3.1.jar",
+      "title": "More Chat History"
+    },
+    {
+      "slug": "moreculling",
+      "projectId": "51shyZVL",
+      "previousFile": "moreculling-fabric-1.21.11-1.6.2.jar",
+      "title": "More Culling"
+    },
+    {
+      "slug": "mouse-tweaks",
+      "projectId": "aC3cM3Vq",
+      "previousFile": "MouseTweaks-fabric-mc1.21.11-2.30.jar",
+      "title": "Mouse Tweaks"
+    },
+    {
+      "slug": "obe",
+      "projectId": "AtOSAunf",
+      "previousFile": "obe+1.21.11-1.1.31.jar",
+      "title": "Optimized Block Entities [OBE]"
+    },
+    {
+      "slug": "overflowing-bars",
+      "projectId": "XD7XOrAF",
+      "previousFile": "OverflowingBars-v21.11.0-mc1.21.11-Fabric.jar",
+      "title": "Overflowing Bars"
+    },
+    {
+      "slug": "particle-core",
+      "projectId": "RSeLon5O",
+      "previousFile": "particle_core-0.3.2+1.21.11.jar",
+      "title": "Particle Core"
+    },
+    {
+      "slug": "placeholder-api",
+      "projectId": "eXts2L7r",
+      "previousFile": "placeholder-api-2.8.2+1.21.10.jar",
+      "title": "Text Placeholder API"
+    },
+    {
+      "slug": "prickle",
+      "projectId": "aaRl8GiW",
+      "previousFile": "prickle-fabric-1.21.11-21.11.1.jar",
+      "title": "Prickle"
+    },
+    {
+      "slug": "prism-lib",
+      "projectId": "1OE8wbN0",
+      "previousFile": "Prism-1.21.11-fabric-1.1.0.jar",
+      "title": "Prism"
+    },
+    {
+      "slug": "puzzles-lib",
+      "projectId": "QAGBst4M",
+      "previousFile": "PuzzlesLib-v21.11.13-mc1.21.11-Fabric.jar",
+      "title": "Puzzles Lib"
+    },
+    {
+      "slug": "reeses-sodium-options",
+      "projectId": "Bh37bMuy",
+      "previousFile": "reeses-sodium-options-fabric-2.2.3+mc1.21.11.jar",
+      "title": "Reese's Sodium Options"
+    },
+    {
+      "slug": "rrls",
+      "projectId": "ZP7xHXtw",
+      "previousFile": "rrlsFabric-5.1.15+mc.1.21.11.jar",
+      "title": "Remove Reloading Screen"
+    },
+    {
+      "slug": "searchables",
+      "projectId": "fuuu3xnx",
+      "previousFile": "Searchables-fabric-1.21.11-1.0.4.jar",
+      "title": "Searchables"
+    },
+    {
+      "slug": "3dskinlayers",
+      "projectId": "zV5r3pPn",
+      "previousFile": "skinlayers3d-fabric-1.11.2-mc1.21.11.jar",
+      "title": "3D Skin Layers"
+    },
+    {
+      "slug": "sodium-extra",
+      "projectId": "PtjYWJkn",
+      "previousFile": "sodium-extra-fabric-0.9.1+mc1.21.11.jar",
+      "title": "Sodium Extra"
+    },
+    {
+      "slug": "sodium-extra-information",
+      "projectId": "696WgnvT",
+      "previousFile": "sodium-extra-information-fabric-2.7.0.jar",
+      "title": "Sodium Extra Information"
+    },
+    {
+      "slug": "sodium",
+      "projectId": "AANobbMI",
+      "previousFile": "sodium-fabric-0.8.12+mc1.21.11.jar",
+      "title": "Sodium"
+    },
+    {
+      "slug": "sodium-core-shader-support",
+      "projectId": "G8yJPRdl",
+      "previousFile": "sodiumcoreshadersupport-1.5.0-mc1.21.11-sodium0.8.12-1.5.0.jar",
+      "title": "Sodium Core Shader Support"
+    },
+    {
+      "slug": "tlib",
+      "projectId": "sBn7rVvc",
+      "previousFile": "tlib-fabric-1.5.0-1.21.11.jar",
+      "title": "TLib"
+    },
+    {
+      "slug": "toadlib",
+      "projectId": "CYQ7VYrM",
+      "previousFile": "ToadLib-1.4.4-1.21.11.jar",
+      "title": "ToadLib"
+    },
+    {
+      "slug": "visuality",
+      "projectId": "rI0hvYcd",
+      "previousFile": "visuality-0.7.13+1.21.11.jar",
+      "title": "Visuality"
+    },
+    {
+      "slug": "visual-workbench",
+      "projectId": "kfqD1JRw",
+      "previousFile": "VisualWorkbench-v21.11.1-mc1.21.11-Fabric.jar",
+      "title": "Visual Workbench"
+    },
+    {
+      "slug": "simple-voice-chat",
+      "projectId": "9eGKb6K1",
+      "previousFile": "voicechat-fabric-1.21.11-2.6.20.jar",
+      "title": "Simple Voice Chat"
+    },
+    {
+      "slug": "walksylib",
+      "projectId": "7P86n6Vg",
+      "previousFile": "WalksyLib-0.9.992+1.21.11.jar",
+      "title": "WalksyLib"
+    },
+    {
+      "slug": "xaeros-minimap",
+      "projectId": "1bokaNcj",
+      "previousFile": "xaerominimap-fabric-1.21.11-26.3.0.jar",
+      "title": "Xaero's Minimap"
+    },
+    {
+      "slug": "xaeros-world-map",
+      "projectId": "NcUtCpym",
+      "previousFile": "xaeroworldmap-fabric-1.21.11-1.43.0.jar",
+      "title": "Xaero's World Map"
+    },
+    {
+      "slug": "xxl-packets",
+      "projectId": "SeCuopwJ",
+      "previousFile": "xlpackets-1.0.5-1.21.jar",
+      "title": "XXL Packets"
+    },
+    {
+      "slug": "yacl",
+      "projectId": "1eAoo2KR",
+      "previousFile": "yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar",
+      "title": "YetAnotherConfigLib (YACL)"
+    },
+    {
+      "slug": "zoomify",
+      "projectId": "w7ThoJFB",
+      "previousFile": "zoomify-2.15.2+1.21.11.jar",
+      "title": "Zoomify (Zoom)"
+    }
+  ]
+}

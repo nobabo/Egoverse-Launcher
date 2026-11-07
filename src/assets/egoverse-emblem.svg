@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none">
+  <defs>
+    <linearGradient id="glass-tint" x1="122" y1="98" x2="370" y2="374" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset=".45" stop-color="#0b0c10" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="outline-main" x1="122" y1="96" x2="372" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".38" stop-color="#e8ecf4"/>
+      <stop offset=".7" stop-color="#b8c0d0"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="outline-ghost" x1="122" y1="96" x2="372" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".26"/>
+    </linearGradient>
+    <linearGradient id="dial-ring" x1="88" y1="88" x2="392" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+    </linearGradient>
+    <!-- Square outer frame; facial features from assets/ego.psd, scaled 18x. -->
+    <rect id="face" x="96" y="88" width="288" height="288" stroke-linejoin="miter"/>
+    <path id="features" d="M132 142H204V214H132ZM276 142H348V214H276ZM204 250H276V358H204Z"/>
+    <path id="cheeks" d="M114 196H132V214H168V250H114ZM348 196H366V250H312V214H348Z"/>
+  </defs>
+
+  <g transform="translate(22 24) scale(.93)">
+    <circle cx="240" cy="240" r="160" stroke="url(#dial-ring)"/>
+    <circle cx="240" cy="240" r="168" stroke="#fff" stroke-opacity=".2" stroke-width="2.5" stroke-dasharray="1 10"/>
+    <circle cx="240" cy="240" r="132" stroke="#fff" stroke-opacity=".1" stroke-dasharray="4 8"/>
+
+    <g stroke="#fff" stroke-width="1">
+      <path d="M240 56V74M240 406V424M56 240H74M406 240H424" stroke-opacity=".24"/>
+      <path d="M168 68V396M78 142H402M114 358H374" stroke-opacity=".16"/>
+      <path d="M96 126V110H112M368 302H400V286M294 392V408H310" stroke-opacity=".35"/>
+      <path d="M320 72V86M313 79H327M113 376V390M106 383H120" stroke-opacity=".55" stroke-width="1.2"/>
+    </g>
+
+    <g transform="translate(10 10)" stroke="url(#outline-ghost)" stroke-width="1.2" stroke-linejoin="round">
+      <use href="#face"/>
+      <use href="#features"/>
+      <use href="#cheeks" opacity=".65"/>
+    </g>
+
+    <g stroke="url(#outline-main)" stroke-width="2.4" stroke-linejoin="round">
+      <use href="#face" fill="url(#glass-tint)"/>
+      <use href="#features" fill="#0b0c10" fill-opacity=".45"/>
+      <use href="#cheeks" stroke-width="1.6" opacity=".6"/>
+    </g>
+
+    <g stroke="#fff" stroke-opacity=".22" stroke-linejoin="round">
+      <rect x="102" y="94" width="276" height="276" stroke-linejoin="miter"/>
+      <path d="M138 148H198V208H138ZM282 148H342V208H282ZM210 256H270V352H210Z"/>
+      <path d="M132 178H204M276 178H348M240 358V322H276"/>
+    </g>
+  </g>
+</svg>

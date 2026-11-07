@@ -1,0 +1,2749 @@
+{
+  "schemaVersion": 2,
+  "sequence": 3,
+  "releaseTag": "1.0.2",
+  "launcherVersion": "1.0.2",
+  "channels": {
+    "stable": {
+      "runtime": {
+        "id": "java-25",
+        "version": "25.0.5+8.0.LTS",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jre_x64_windows_hotspot_25.0.5_8.zip",
+        "executablePath": "bin/javaw.exe",
+        "executableSize": 50304,
+        "executableSha256": "65bf91b714222c5c7280b80863438d6fece2e675e8cfc9d9b98647d782802178",
+        "size": 58589419,
+        "sha256": "da78d54a2fcdbba1e92d5e3f07dd30236f96297891c4a21a781c3f38f5c0beae",
+        "managedFiles": [
+          {
+            "path": "bin/api-ms-win-core-console-l1-1-0.dll",
+            "size": 22072,
+            "sha256": "88ace577a9c51061cb7d1a36babbbefa48212fadc838ffde98fdfff60de18386"
+          },
+          {
+            "path": "bin/api-ms-win-core-console-l1-2-0.dll",
+            "size": 22056,
+            "sha256": "c062477ad3bfdc57b0cc402179637a214dab5045c8d644592c7decca7d18aa50"
+          },
+          {
+            "path": "bin/api-ms-win-core-datetime-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "1bd81dfd19204b44662510d9054852fb77c9f25c1088d647881c9b976cc16818"
+          },
+          {
+            "path": "bin/api-ms-win-core-debug-l1-1-0.dll",
+            "size": 21944,
+            "sha256": "591358eb4d1531e9563ee0813e4301c552ce364c912ce684d16576eabf195dc3"
+          },
+          {
+            "path": "bin/api-ms-win-core-errorhandling-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "d56ce7b1cd76108ad6c137326ec694a14c99d48c3d7b0ace8c3ff4d9bcee3ce8"
+          },
+          {
+            "path": "bin/api-ms-win-core-fibers-l1-1-0.dll",
+            "size": 22072,
+            "sha256": "91d249d7bc0e38ef6bcb17158b1fdc6dd8888dc086615c9b8b750b87e52a5fb3"
+          },
+          {
+            "path": "bin/api-ms-win-core-fibers-l1-1-1.dll",
+            "size": 22072,
+            "sha256": "fc9d86cec621383eab636ebc87ddd3f5c19a3cb2a33d97be112c051d0b275429"
+          },
+          {
+            "path": "bin/api-ms-win-core-file-l1-1-0.dll",
+            "size": 26152,
+            "sha256": "1ca895aba4e7435563a6b43e85eba67a0f8c74aa6a6a94d0fc48fa35535e2585"
+          },
+          {
+            "path": "bin/api-ms-win-core-file-l1-2-0.dll",
+            "size": 22056,
+            "sha256": "4cadbc0c39da7c6722206fdcebd670abe5b8d261e7b041dd94f9397a89d1990d"
+          },
+          {
+            "path": "bin/api-ms-win-core-file-l2-1-0.dll",
+            "size": 21960,
+            "sha256": "93c624b366ba16c643fc8933070a26f03b073ad0cf7f80173266d67536c61989"
+          },
+          {
+            "path": "bin/api-ms-win-core-handle-l1-1-0.dll",
+            "size": 21944,
+            "sha256": "39095f59c41d76ec81bb2723d646fde4c148e7cc3402f4980d2ade95cb9c84f9"
+          },
+          {
+            "path": "bin/api-ms-win-core-heap-l1-1-0.dll",
+            "size": 22072,
+            "sha256": "8f105771b236dbcb859de271f0a6822ce1cb79c36988dd42c9e3f6f55c5f7eb9"
+          },
+          {
+            "path": "bin/api-ms-win-core-interlocked-l1-1-0.dll",
+            "size": 22072,
+            "sha256": "53b25e753ca785bf8b695d89dde5818a318890211dc992a89146f16658f0b606"
+          },
+          {
+            "path": "bin/api-ms-win-core-kernel32-legacy-l1-1-1.dll",
+            "size": 22080,
+            "sha256": "a9b13a1cd1b8c19b0c6b4afcd5bb0dd29c0e2288231ac9e6db8510094ce68ba6"
+          },
+          {
+            "path": "bin/api-ms-win-core-libraryloader-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "7f39ba298b41e4963047341288cab36b6a241835ee11ba4ad70f44dacd40906c"
+          },
+          {
+            "path": "bin/api-ms-win-core-localization-l1-2-0.dll",
+            "size": 22080,
+            "sha256": "6ee44dd0d8510dc024c9f7c79b1b9fa88c987b26b6beb6653ddd11751c34e5dc"
+          },
+          {
+            "path": "bin/api-ms-win-core-memory-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "0512a35316ec9180437f86696a84c5c06a7e4e82e050055a656e5bf9fca206f9"
+          },
+          {
+            "path": "bin/api-ms-win-core-namedpipe-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "c05f1fffe3b5a2738ea54ce9485cca026fb9635f982626fba1e1dcc531897273"
+          },
+          {
+            "path": "bin/api-ms-win-core-processenvironment-l1-1-0.dll",
+            "size": 21968,
+            "sha256": "c4eca98c3c67b6395d5b005b00ac1eb0318b86b23aa71035a44c2b1602befba9"
+          },
+          {
+            "path": "bin/api-ms-win-core-processthreads-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "5ccb89e93d67bc3288d4e84649c5346e66e15e3d7cd65d989daf3f4cb584be9a"
+          },
+          {
+            "path": "bin/api-ms-win-core-processthreads-l1-1-1.dll",
+            "size": 22072,
+            "sha256": "4ad565a8ba3ef0ea8ab87221ad11f83ee0bc844ce236607958406663b407333e"
+          },
+          {
+            "path": "bin/api-ms-win-core-profile-l1-1-0.dll",
+            "size": 22080,
+            "sha256": "7809160932f44e59b021699f5bc68799eb7293ee1fa926d6fcca3c3445302e61"
+          },
+          {
+            "path": "bin/api-ms-win-core-rtlsupport-l1-1-0.dll",
+            "size": 21960,
+            "sha256": "9dc1e91e71c7c054854bd1487cb4e6946d82c9f463430f1c4e8d1471005172b1"
+          },
+          {
+            "path": "bin/api-ms-win-core-string-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "60fc31d2a0c634412f529dba76af3b9bf991352877c6dae528186d3935704cfd"
+          },
+          {
+            "path": "bin/api-ms-win-core-synch-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "3a72b4f29f39a265d32ad12f0ce15dbf60129c840e10d84d427829ede45e78ad"
+          },
+          {
+            "path": "bin/api-ms-win-core-synch-l1-2-0.dll",
+            "size": 22080,
+            "sha256": "efc1e4460984a73cf47a3def033af1c8f3b1dbc1a56cd27781d3aacf3e3330cb"
+          },
+          {
+            "path": "bin/api-ms-win-core-sysinfo-l1-1-0.dll",
+            "size": 22072,
+            "sha256": "b203d862ddef1dd62bf623fc866c7f7a9c317c1c2ae30d1f52cb41f955b5698e"
+          },
+          {
+            "path": "bin/api-ms-win-core-sysinfo-l1-2-0.dll",
+            "size": 22080,
+            "sha256": "2703635d835396afd0f138d7c73751afe7e33a24f4225d08c1690b0a371932c0"
+          },
+          {
+            "path": "bin/api-ms-win-core-timezone-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "33f4fddc181066fce06b2227bded813f95e94ed1f3d785e982c6b6b56c510c57"
+          },
+          {
+            "path": "bin/api-ms-win-core-util-l1-1-0.dll",
+            "size": 21944,
+            "sha256": "6eda016742a6171205a387a14b3c0b331841567740376f56768f8c151724207d"
+          },
+          {
+            "path": "bin/api-ms-win-crt-conio-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "b762061b688aae679afe788904d2c9970f74a7dac98f3b42463d08f25e483d3f"
+          },
+          {
+            "path": "bin/api-ms-win-crt-convert-l1-1-0.dll",
+            "size": 26056,
+            "sha256": "ebb2ae5535a64f65daeab8235585114fc9dd2cf1a49f5852d446250b998b6ae4"
+          },
+          {
+            "path": "bin/api-ms-win-crt-environment-l1-1-0.dll",
+            "size": 22080,
+            "sha256": "17d63275d00bdd8670422b95bd264c532998e0a1b041079e54fce4b6b7a55819"
+          },
+          {
+            "path": "bin/api-ms-win-crt-filesystem-l1-1-0.dll",
+            "size": 22056,
+            "sha256": "9a9e2a65a281644e368d0f272b95ba5f6b445d1c35910d06056c5ebeb77402db"
+          },
+          {
+            "path": "bin/api-ms-win-crt-heap-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "bab9ac3ec83e380ae51e4295ef3bf2c738627812d3a49d1e713661abbc8dc57a"
+          },
+          {
+            "path": "bin/api-ms-win-crt-locale-l1-1-0.dll",
+            "size": 22080,
+            "sha256": "bd14c67ea28e21d6257ad780a37122c9b5773f69e693f5db6bffaee4d839526e"
+          },
+          {
+            "path": "bin/api-ms-win-crt-math-l1-1-0.dll",
+            "size": 30248,
+            "sha256": "606d66d82db562ea7979179d06486a0f94d079941d26b80a1e2c49d29959df6f"
+          },
+          {
+            "path": "bin/api-ms-win-crt-multibyte-l1-1-0.dll",
+            "size": 30248,
+            "sha256": "95f49efbe8107786733fa7c474025cf3fee0ac632f240367b296c736d06572aa"
+          },
+          {
+            "path": "bin/api-ms-win-crt-private-l1-1-0.dll",
+            "size": 75328,
+            "sha256": "1bc82bed6143d2bf1b6b08a7809f4a5e29317d6fddd338a7da3c0223522e4bbf"
+          },
+          {
+            "path": "bin/api-ms-win-crt-process-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "f6156b1020380ec4f0e48577ebedaaef5fb1ab1f337d8b4e72e6a33a7567a9cc"
+          },
+          {
+            "path": "bin/api-ms-win-crt-runtime-l1-1-0.dll",
+            "size": 26152,
+            "sha256": "c5902934d026d7e15fbe9917d474f3322846a41a25e66f4b2b1f758801879f4b"
+          },
+          {
+            "path": "bin/api-ms-win-crt-stdio-l1-1-0.dll",
+            "size": 26168,
+            "sha256": "a9c5a153d8c0286f9b41a2b1c65854ad9e6471b8755b7de87bae4470e60bcab6"
+          },
+          {
+            "path": "bin/api-ms-win-crt-string-l1-1-0.dll",
+            "size": 26176,
+            "sha256": "25b8f83a7767211b11132775a0e27a45aa4ec8ab4e6572599f9c172ae3606b40"
+          },
+          {
+            "path": "bin/api-ms-win-crt-time-l1-1-0.dll",
+            "size": 22096,
+            "sha256": "7c7f6393f06de11750adb09cc5698ae55cd9fb27b2e51e207286feb1b5b2b156"
+          },
+          {
+            "path": "bin/api-ms-win-crt-utility-l1-1-0.dll",
+            "size": 21952,
+            "sha256": "d8ba5f17b9ffcbf3aeaf3fa1da226832d2fa90f81acce0cd669464e76ce434ac"
+          },
+          {
+            "path": "bin/awt.dll",
+            "size": 1420408,
+            "sha256": "813f06e1fef4fef3e4680e5a3c3f00ccef10553e8723ba457c7416b1044c1d54"
+          },
+          {
+            "path": "bin/dt_socket.dll",
+            "size": 36984,
+            "sha256": "4e6bee1534bc5e4cd497a89816e99fa7cbc6e60239d715b61d9df5c084e5a840"
+          },
+          {
+            "path": "bin/extnet.dll",
+            "size": 24704,
+            "sha256": "97e7721e017d50e0915d3220f2d042893764c64ad5295eb886d9c484b3064773"
+          },
+          {
+            "path": "bin/fontmanager.dll",
+            "size": 1018488,
+            "sha256": "85312a006977142003ccbe8e2a1a2be83c5dee83a6e389a603fe19494b924870"
+          },
+          {
+            "path": "bin/freetype.dll",
+            "size": 560760,
+            "sha256": "2f4c2f8d2e67391c64b81bf06e8af33c4ca2347ad8687878fbb7f031aee9210b"
+          },
+          {
+            "path": "bin/instrument.dll",
+            "size": 52352,
+            "sha256": "1f3bfddb9b0cc94c4dbb79a2636fef57337336bac13f1ab84e343847150e109e"
+          },
+          {
+            "path": "bin/j2gss.dll",
+            "size": 52352,
+            "sha256": "5b3c4981159161be73189d8fa21ae7f502deae33890c4143419dd2f182cf28af"
+          },
+          {
+            "path": "bin/j2pcsc.dll",
+            "size": 26744,
+            "sha256": "eb15237eaedb7bf8e7e64b5ddad1b2094c7743b5ba0f7311bca116b8e26a0105"
+          },
+          {
+            "path": "bin/j2pkcs11.dll",
+            "size": 82040,
+            "sha256": "63d0f8366f607ec14bc315257c75054fad0b200379b4c4d67d37438239b1b6e8"
+          },
+          {
+            "path": "bin/jaas.dll",
+            "size": 28800,
+            "sha256": "a94aeb087f4faa9532f799f8c5e0fc98056854f16fde0b0bb994abffbc4c0a3e"
+          },
+          {
+            "path": "bin/jabswitch.exe",
+            "size": 45176,
+            "sha256": "2de5deca0bec1aa2ac4e788e89cccdcca47c33f8fd03ad869b589a6523003c38"
+          },
+          {
+            "path": "bin/jaccessinspector.exe",
+            "size": 105600,
+            "sha256": "e3417972aae78107da51e0404dbadf1beadb68326465ff3a1ab2905613a1e533"
+          },
+          {
+            "path": "bin/jaccesswalker.exe",
+            "size": 71288,
+            "sha256": "9bf828bd7743f18c37c43bb167e96eefaa702113d84d30452f4fc8734950fcfa"
+          },
+          {
+            "path": "bin/java.dll",
+            "size": 116856,
+            "sha256": "759146dec3f93dcfc34bc32532521f84773d93021ff02df60d862b390684cd2a"
+          },
+          {
+            "path": "bin/java.exe",
+            "size": 50304,
+            "sha256": "f961fb8db73c7c546821bc6d30fdaa8ce2458da460a5e75e2c39189cd107e6ba"
+          },
+          {
+            "path": "bin/javaaccessbridge.dll",
+            "size": 309880,
+            "sha256": "78631123ccedd614acf5f4340f3af5e0374ee25ce51507951cae3d2fa8e1a715"
+          },
+          {
+            "path": "bin/javajpeg.dll",
+            "size": 180856,
+            "sha256": "30a47f6a106460701d86dbaa44b3b2aa90d175c74fc9b2bfb9ac34e8f75cd4c3"
+          },
+          {
+            "path": "bin/javaw.exe",
+            "size": 50304,
+            "sha256": "65bf91b714222c5c7280b80863438d6fece2e675e8cfc9d9b98647d782802178"
+          },
+          {
+            "path": "bin/jawt.dll",
+            "size": 21632,
+            "sha256": "af83a5dc269c616741e41ddccf293c8b70d8b8d933e48c44907e996353a0ec28"
+          },
+          {
+            "path": "bin/jdwp.dll",
+            "size": 240256,
+            "sha256": "9f1d9f92fd2b5f9e1bff17314d4ae441b55206fb2175f45e21a556bd77280d7d"
+          },
+          {
+            "path": "bin/jfr.exe",
+            "size": 24184,
+            "sha256": "03b1f007be6826d1bc9ad6b453fc1f67e74e9a9145012724a5a186ad6cbccabe"
+          },
+          {
+            "path": "bin/jimage.dll",
+            "size": 34424,
+            "sha256": "82a1d576f2331ba92fb929fbea6dabb2d940caedf7e8921dffbf3c414ffe64cd"
+          },
+          {
+            "path": "bin/jli.dll",
+            "size": 84088,
+            "sha256": "f71990b3282f8634b223ae546dee8c4fcc4b75736f1639b99908a84aaf8750b5"
+          },
+          {
+            "path": "bin/jrunscript.exe",
+            "size": 24704,
+            "sha256": "ddc3c5fa51c0dc14d2ee1dabd61f439e4fe130c419679a025a07b82a41c9ebc3"
+          },
+          {
+            "path": "bin/jsound.dll",
+            "size": 61048,
+            "sha256": "153733cf500f0ea98814bc5b9ff6abecc65ddd84a747f6fe8349d55087dc1552"
+          },
+          {
+            "path": "bin/jsvml.dll",
+            "size": 869496,
+            "sha256": "5d7be76a898246526740c7fe1c57c443941bcec37f3a4f55d7cf0df902728bd9"
+          },
+          {
+            "path": "bin/jwebserver.exe",
+            "size": 24696,
+            "sha256": "921ed6c1513aa8cb568500cd952646e64c2b2b002906d18bd1b0dbac661f6885"
+          },
+          {
+            "path": "bin/keytool.exe",
+            "size": 24704,
+            "sha256": "91c101e3a41d9194584beb170edc08605add43a9d5436edd304db9ed67aec7bf"
+          },
+          {
+            "path": "bin/kinit.exe",
+            "size": 24704,
+            "sha256": "cb4a56a0dfbea6b0fd8ad6e45c3772e17ed579a88cae515a720174a3e0fbc838"
+          },
+          {
+            "path": "bin/klist.exe",
+            "size": 24704,
+            "sha256": "ac5f67b4f18c7614830898b233225410351fbfdc1cc490c24fc92afb8b26a061"
+          },
+          {
+            "path": "bin/ktab.exe",
+            "size": 24192,
+            "sha256": "a528c565b24000547e52bece7026398bab5f7e1a323cc3eb1a73df9b33259965"
+          },
+          {
+            "path": "bin/lcms.dll",
+            "size": 260216,
+            "sha256": "6b58247a1b9613a1e52d842364fb2bdeec6e1014994ebf24af647db4a02c1570"
+          },
+          {
+            "path": "bin/management_agent.dll",
+            "size": 25208,
+            "sha256": "60c12dc74cc2fd88e23f441eaccd3ccc52990a291df687647ca216c0651392b2"
+          },
+          {
+            "path": "bin/management_ext.dll",
+            "size": 36480,
+            "sha256": "d7403261a4c54560e2129242639a22df4ef6de19537b84fe5efbb0678a1bba81"
+          },
+          {
+            "path": "bin/management.dll",
+            "size": 29816,
+            "sha256": "17ce00e07c9bd8efd43b2b40a83651ac2ce82d51b0bbbd06c77bee77959b4e5f"
+          },
+          {
+            "path": "bin/mlib_image.dll",
+            "size": 521336,
+            "sha256": "676ce036dd0090abf32a3752ef2ef88cad72925003265238cc00cda68e0e2aed"
+          },
+          {
+            "path": "bin/msvcp140.dll",
+            "size": 575056,
+            "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde"
+          },
+          {
+            "path": "bin/net.dll",
+            "size": 61056,
+            "sha256": "c7bc13c1c90503976220c925e0ab8516491a043c5252858baf511214abad6642"
+          },
+          {
+            "path": "bin/nio.dll",
+            "size": 81528,
+            "sha256": "a5fb686e47f82114b690d8c6eea375907ce3921b513ad7e16fecdffa9b757cea"
+          },
+          {
+            "path": "bin/prefs.dll",
+            "size": 25720,
+            "sha256": "6bd7d8bea21c0119842959b4c6ecc308b6f4f5ea8caa0636309d7fcff8d13d49"
+          },
+          {
+            "path": "bin/rmi.dll",
+            "size": 21112,
+            "sha256": "92060034e9938db6442d92639c34317a960a3739496a895cef2c6665632a6191"
+          },
+          {
+            "path": "bin/rmiregistry.exe",
+            "size": 24704,
+            "sha256": "0bf45f2e0c9ae8dc5fc914081b596a073685cea47bacea2b6ab2c63bb3dc73e9"
+          },
+          {
+            "path": "bin/server/classes_coh.jsa",
+            "size": 15466496,
+            "sha256": "2c41512ab91c8cc83b71c7e9dbfced344b12226abed0d0891c6d656e9b3935eb"
+          },
+          {
+            "path": "bin/server/classes_nocoops_coh.jsa",
+            "size": 15794176,
+            "sha256": "797ba0d8debdeccfdebcc03080ac62d02fb9d3e3508358e13bdd7f296233a923"
+          },
+          {
+            "path": "bin/server/classes_nocoops.jsa",
+            "size": 15073280,
+            "sha256": "89e4019b2aa5215f484ed7ef4fac64fc2ca73e9b90d192ffef57128f4439186a"
+          },
+          {
+            "path": "bin/server/classes.jsa",
+            "size": 14745600,
+            "sha256": "607bc7451da2260cfa22a1fad800696e5720e95aded5e0af41a9f716b1b8e148"
+          },
+          {
+            "path": "bin/server/jvm.dll",
+            "size": 15489656,
+            "sha256": "3db3f5cf8ea1a5798783731fb9ad36d8b425b9d69d676ef07d0b40d709cbde1c"
+          },
+          {
+            "path": "bin/splashscreen.dll",
+            "size": 211584,
+            "sha256": "22d67014e1580523efef7aa7cf17f0e8194bd2371d73f6adef54de3e11fee395"
+          },
+          {
+            "path": "bin/sspi_bridge.dll",
+            "size": 45176,
+            "sha256": "a50443f9e95bbf61f33dc94584c4d4b6ccdac8e178713364264af0fe8d1753a5"
+          },
+          {
+            "path": "bin/sunmscapi.dll",
+            "size": 49272,
+            "sha256": "1bd50ba7c11a9569fa4a453eaf02eab59e891fb1de96c54c9781700bdd83422e"
+          },
+          {
+            "path": "bin/syslookup.dll",
+            "size": 28800,
+            "sha256": "96fd02663239e0311c34634ba97c61bc02197d494975549195dcd4978d7ea018"
+          },
+          {
+            "path": "bin/ucrtbase.dll",
+            "size": 1361448,
+            "sha256": "2e5fb14b7bf8540278f3614a12f0226e56a7cc9e64b81cbd976c6fcf2f71cbfb"
+          },
+          {
+            "path": "bin/vcruntime140_1.dll",
+            "size": 49640,
+            "sha256": "7dd9aa02e271c68ca6d5f18d651d23a15d7259715af43326578f7dde27f37637"
+          },
+          {
+            "path": "bin/vcruntime140.dll",
+            "size": 119888,
+            "sha256": "02c6aa0e6e624411a9f19b0360a7865ab15908e26024510e5c38a9c08362c35a"
+          },
+          {
+            "path": "bin/verify.dll",
+            "size": 54904,
+            "sha256": "403db0e56677a099b73bf04dace5a65cda6f33c306c8a12aebe9121362a49d88"
+          },
+          {
+            "path": "bin/w2k_lsa_auth.dll",
+            "size": 32384,
+            "sha256": "48f5e02fbe56f861d857d9944e9ca5cc33565a9c9e02acba92c2ac0950ed2d67"
+          },
+          {
+            "path": "bin/windowsaccessbridge-64.dll",
+            "size": 72320,
+            "sha256": "f3e2886f662d78312b5cc7f66505674cf8fb4478d55454634001c2136593559a"
+          },
+          {
+            "path": "bin/zip.dll",
+            "size": 82040,
+            "sha256": "6f97fd9d7ba4f69d9dad1affe3cb4dad08a7cd7bad698835e694c293173bc139"
+          },
+          {
+            "path": "conf/jaxp-strict.properties.template",
+            "size": 4937,
+            "sha256": "3cc9b87633769414b22c24c97ecded8a15df630fe5ab12abca2398d88e31b32b"
+          },
+          {
+            "path": "conf/jaxp.properties",
+            "size": 8222,
+            "sha256": "d4f45052a100e5aef02b6638a3b9c69b2bdd46155ceb58a52671e5d594c30100"
+          },
+          {
+            "path": "conf/logging.properties",
+            "size": 2740,
+            "sha256": "8590633e1e8a7d88ffe74cc04189c5c61b1ed4703180cbc851dcd5575efcce74"
+          },
+          {
+            "path": "conf/management/jmxremote.access",
+            "size": 3997,
+            "sha256": "0c25d26ee212ca1e8c33f67c3c460d43fe849c3a1d23dbe341148517602b280c"
+          },
+          {
+            "path": "conf/management/jmxremote.password.template",
+            "size": 5690,
+            "sha256": "0273b6a6b9e20e6ce54c5aee70164028e0395063b2b7d39060a40b6495543dbf"
+          },
+          {
+            "path": "conf/management/management.properties",
+            "size": 15015,
+            "sha256": "75e60327531d34d1ce5eb507db52711a1d926b9c77d14d6b3a392d747105488d"
+          },
+          {
+            "path": "conf/net.properties",
+            "size": 7404,
+            "sha256": "594bc40230a0bd7c441fe069989d66e534a6bae2ee5910f9f4bf64e59b583256"
+          },
+          {
+            "path": "conf/security/java.security",
+            "size": 75524,
+            "sha256": "273895ae9263b062803fa03ef635f47d311bb455eb2aadacbc57ab85469dfb6c"
+          },
+          {
+            "path": "conf/security/policy/limited/default_local.policy",
+            "size": 647,
+            "sha256": "2b2627548e61316150d47ffc3e6cad465ca05b3cccd4785eb7d21aa7baa0f441"
+          },
+          {
+            "path": "conf/security/policy/limited/default_US_export.policy",
+            "size": 146,
+            "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9"
+          },
+          {
+            "path": "conf/security/policy/limited/exempt_local.policy",
+            "size": 566,
+            "sha256": "8c3d7648abcd95a272ce12db870082937f4d7f6878d730d83cb7fbb31eb8b2c9"
+          },
+          {
+            "path": "conf/security/policy/README.txt",
+            "size": 2390,
+            "sha256": "6da0747334b0fea7592fd92614b2bbc8b126535e129b1fee483774d914e98eb5"
+          },
+          {
+            "path": "conf/security/policy/unlimited/default_local.policy",
+            "size": 193,
+            "sha256": "8d8a318e6d90dfd7e26612d2b6385aa704f686ca6134c551f8928418d92b851a"
+          },
+          {
+            "path": "conf/security/policy/unlimited/default_US_export.policy",
+            "size": 146,
+            "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9"
+          },
+          {
+            "path": "conf/sound.properties",
+            "size": 1210,
+            "sha256": "299c2360b6155eb28990ec49cd21753f97e43442fe8fab03e04f3e213df43a66"
+          },
+          {
+            "path": "legal/java.base/ADDITIONAL_LICENSE_INFO",
+            "size": 2114,
+            "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916"
+          },
+          {
+            "path": "legal/java.base/aes.md",
+            "size": 1444,
+            "sha256": "45c6d4da48325edfbff3dcf71c704e504c057904435ed23c6d57046d551eb69d"
+          },
+          {
+            "path": "legal/java.base/ASSEMBLY_EXCEPTION",
+            "size": 1514,
+            "sha256": "75292f03bf23d3db7c985aecc191029b93883200721ed23ed34a2e601463df33"
+          },
+          {
+            "path": "legal/java.base/c-libutl.md",
+            "size": 1556,
+            "sha256": "bef40679922d6fdfb7e4ddb223ad6722300f6054ba737bbf6188d60fcec517f9"
+          },
+          {
+            "path": "legal/java.base/cldr.md",
+            "size": 8790,
+            "sha256": "472e341c36efc1136860ed7a6461a2af4a53ae95d55d1126726340f5ba62b06a"
+          },
+          {
+            "path": "legal/java.base/icu.md",
+            "size": 4147,
+            "sha256": "be23ad20a8231d2241b37fcf401548febd8597de8373f89268882020cb7c8818"
+          },
+          {
+            "path": "legal/java.base/LICENSE",
+            "size": 19274,
+            "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726"
+          },
+          {
+            "path": "legal/java.base/public_suffix.md",
+            "size": 17783,
+            "sha256": "861de1e4992a7d28f1de25c73cd50d26a94779ebd749c0643fecfa56442c3429"
+          },
+          {
+            "path": "legal/java.base/siphash.md",
+            "size": 8256,
+            "sha256": "5a792b5a74ad2a5f3d6a7ad8b7a841116e58a772c18bc6e392320a365b222c76"
+          },
+          {
+            "path": "legal/java.base/unicode.md",
+            "size": 15098,
+            "sha256": "5194d6760f2e7eccc07804196cc619f84e730fa9d10c0529b71416186f4d12dc"
+          },
+          {
+            "path": "legal/java.base/wepoll.md",
+            "size": 1454,
+            "sha256": "3ac2992770080453b98c42afa807ba4b2c1738ef756b92a55c645f55e7df48f0"
+          },
+          {
+            "path": "legal/java.base/zlib.md",
+            "size": 1010,
+            "sha256": "c9c70c36a1f0325e8788771906202d42ba6ab4205caca44ec0f665707e83226b"
+          },
+          {
+            "path": "legal/java.compiler/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.compiler/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.compiler/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.datatransfer/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.datatransfer/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.datatransfer/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.desktop/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.desktop/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.desktop/colorimaging.md",
+            "size": 167,
+            "sha256": "04d61e3e8e71dd452ebe52008af5378d9f6640d14578aeb515dc5375973b0189"
+          },
+          {
+            "path": "legal/java.desktop/freetype.md",
+            "size": 30570,
+            "sha256": "e1f43089a3d7f846ac72709ba3f5e3dfe4a07955cbb1f5b580c3c41cf93792dd"
+          },
+          {
+            "path": "legal/java.desktop/giflib.md",
+            "size": 1689,
+            "sha256": "206aab89ec75968e48a6a1ed6df7d8b9bfb7aea12cbe4c9345d93e5d97460a25"
+          },
+          {
+            "path": "legal/java.desktop/harfbuzz.md",
+            "size": 3629,
+            "sha256": "5ec7cba7f8e7fc3a089213140aab6fa1b3bd5bf8a91bf8bddb3b8d315fc5f7d0"
+          },
+          {
+            "path": "legal/java.desktop/jpeg.md",
+            "size": 3474,
+            "sha256": "c1dfb9719a71ad9f861f8728550542d681e25c8ef40e6393606e6e2a0c1d653a"
+          },
+          {
+            "path": "legal/java.desktop/lcms.md",
+            "size": 2655,
+            "sha256": "6d409e73a4ce3c25479b4fb01d05fe79c0458bcd1dccc07f72d3e211d64ac8ce"
+          },
+          {
+            "path": "legal/java.desktop/libpng.md",
+            "size": 7519,
+            "sha256": "f73afb394792f3aeecd959e89487603677a430e56b44eba596d8b572accfd540"
+          },
+          {
+            "path": "legal/java.desktop/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.desktop/mesa3d.md",
+            "size": 5732,
+            "sha256": "63f4e6f75caebbccb95d903fb43e46ac7111b3624d0a34f146b276d7d9e7b152"
+          },
+          {
+            "path": "legal/java.instrument/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.instrument/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.instrument/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.logging/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.logging/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.logging/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.management.rmi/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.management.rmi/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.management.rmi/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.management/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.management/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.management/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.naming/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.naming/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.naming/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.net.http/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.net.http/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.net.http/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.prefs/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.prefs/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.prefs/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.rmi/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.rmi/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.rmi/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.scripting/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.scripting/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.scripting/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.se/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.se/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.se/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.security.jgss/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.security.jgss/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.security.jgss/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.security.sasl/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.security.sasl/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.security.sasl/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.smartcardio/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.smartcardio/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.smartcardio/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.sql.rowset/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.sql.rowset/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.sql.rowset/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.sql/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.sql/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.sql/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.transaction.xa/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.transaction.xa/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.transaction.xa/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.xml.crypto/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.xml.crypto/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.xml.crypto/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.xml.crypto/santuario.md",
+            "size": 11505,
+            "sha256": "d08690d25f660f145c73365d260ed522cd0aace8a0e1396706551b7a1ae8c9a3"
+          },
+          {
+            "path": "legal/java.xml/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/java.xml/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/java.xml/bcel.md",
+            "size": 11196,
+            "sha256": "cd578186ad93de46cca29ec8ace2b11f9da751987f3f140e6095c528596cc8c1"
+          },
+          {
+            "path": "legal/java.xml/dom.md",
+            "size": 3761,
+            "sha256": "6686e8877667584a3a7c07344baadca1a03e29f677162d87c3c0811e990d1148"
+          },
+          {
+            "path": "legal/java.xml/jcup.md",
+            "size": 1448,
+            "sha256": "8d5dcfdf50455a3c34c753a98f21e953248af200415a9084e3f102cb6c43b8bf"
+          },
+          {
+            "path": "legal/java.xml/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/java.xml/schema10part1.md",
+            "size": 2138,
+            "sha256": "b220f891e5bfa3aa4b2a4b34dfab53a291553c2ae0fd0b15a4cb1116d4e97770"
+          },
+          {
+            "path": "legal/java.xml/schema10part2.md",
+            "size": 2136,
+            "sha256": "2350e35e91866d5ee5bd7ee7c303b3e424bbca335d36c71452588aac494eaa3e"
+          },
+          {
+            "path": "legal/java.xml/xalan.md",
+            "size": 13477,
+            "sha256": "02bd013fc3f438dbb8fa41fa57888177e015efa6431d37fce6e794c6f353a6a1"
+          },
+          {
+            "path": "legal/java.xml/xerces.md",
+            "size": 11848,
+            "sha256": "4a6bf6b367193ee68681cb2d9fed30ffc5d62dd2d477bd62e0271707d71b3244"
+          },
+          {
+            "path": "legal/java.xml/xhtml10.md",
+            "size": 2634,
+            "sha256": "9a5cde47073ca80cf59127891420f4aed603eb65070738ad027bb19e76fb9319"
+          },
+          {
+            "path": "legal/java.xml/xhtml10schema.md",
+            "size": 7521,
+            "sha256": "7bc51d884aaae6ef27551ee78d404ba3116356790da3d06b665679eb2e1cc002"
+          },
+          {
+            "path": "legal/java.xml/xhtml11.md",
+            "size": 3258,
+            "sha256": "4f99a390896f0f55a0b78376de89bfd2ac845713de85e67e37f884b77e0c3122"
+          },
+          {
+            "path": "legal/java.xml/xhtml11schema.md",
+            "size": 3224,
+            "sha256": "8cd69b1392e286538008f4cb003f85caea3a375c619e697813d820b69857cf74"
+          },
+          {
+            "path": "legal/java.xml/xmlspec.md",
+            "size": 2719,
+            "sha256": "afec263bf5dc67697ee33734ee243f86a878161335ef6298273e4041673b0544"
+          },
+          {
+            "path": "legal/java.xml/xmlxsd.md",
+            "size": 1951,
+            "sha256": "498a5fec63509a8f3949983bb6878ac5c95aaf1d5e3679272d93314371aa0211"
+          },
+          {
+            "path": "legal/jdk.accessibility/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.accessibility/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.accessibility/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.charsets/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.charsets/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.charsets/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.crypto.cryptoki/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.crypto.cryptoki/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.crypto.cryptoki/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.crypto.cryptoki/pkcs11cryptotoken.md",
+            "size": 4095,
+            "sha256": "1f36ff1342a581142c858f90064e20633d43529ac82adb85345bd902a14e18b2"
+          },
+          {
+            "path": "legal/jdk.crypto.cryptoki/pkcs11wrapper.md",
+            "size": 2131,
+            "sha256": "371974b1fca3744a3892c7ee1fcc593b8b4281fc218f4cafd2f709e9df5fd81d"
+          },
+          {
+            "path": "legal/jdk.crypto.mscapi/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.crypto.mscapi/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.crypto.mscapi/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.dynalink/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.dynalink/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.dynalink/dynalink.md",
+            "size": 1502,
+            "sha256": "17312591cabee3ef6c34ed8897d92e4e361ba9cea41ec00dcd61a322a8fc2cdb"
+          },
+          {
+            "path": "legal/jdk.dynalink/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.graal.compiler.management/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.graal.compiler.management/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.graal.compiler.management/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.graal.compiler/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.graal.compiler/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.graal.compiler/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.httpserver/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.httpserver/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.httpserver/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.incubator.vector/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.incubator.vector/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.incubator.vector/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.internal.vm.ci/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.internal.vm.ci/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.internal.vm.ci/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.jdwp.agent/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.jdwp.agent/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.jdwp.agent/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.jfr/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.jfr/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.jfr/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.jsobject/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.jsobject/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.jsobject/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.localedata/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.localedata/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.localedata/cldr.md",
+            "size": 33,
+            "sha256": "09972449731a1d1a0863af0384aeb7839f84cac74983c96856e6c305e31ed8b2"
+          },
+          {
+            "path": "legal/jdk.localedata/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.localedata/thaidict.md",
+            "size": 1346,
+            "sha256": "c326144a2351c9608fa708b5d7d3c5a3da03e82b66479b128e9db4969539824a"
+          },
+          {
+            "path": "legal/jdk.management.agent/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.management.agent/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.management.agent/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.management.jfr/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.management.jfr/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.management.jfr/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.management/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.management/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.management/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.naming.dns/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.naming.dns/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.naming.dns/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.naming.rmi/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.naming.rmi/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.naming.rmi/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.net/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.net/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.net/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.nio.mapmode/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.nio.mapmode/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.nio.mapmode/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.sctp/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.sctp/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.sctp/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.security.auth/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.security.auth/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.security.auth/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.security.jgss/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.security.jgss/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.security.jgss/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.unsupported/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.unsupported/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.unsupported/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.xml.dom/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.xml.dom/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.xml.dom/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "legal/jdk.zipfs/ADDITIONAL_LICENSE_INFO",
+            "size": 49,
+            "sha256": "ebf9777bd307ed789ceabf282a9aca168c391c7f48e15a60939352efb3ea33f9"
+          },
+          {
+            "path": "legal/jdk.zipfs/ASSEMBLY_EXCEPTION",
+            "size": 44,
+            "sha256": "b998cda101e5a1ebcfb5ff9cddd76ed43a2f2169676592d428b7c0d780665f2a"
+          },
+          {
+            "path": "legal/jdk.zipfs/LICENSE",
+            "size": 33,
+            "sha256": "86e0516b888276a492b19f9a84f5a866ed36925fae1510b3a94a0b6213e69192"
+          },
+          {
+            "path": "lib/classlist",
+            "size": 86913,
+            "sha256": "f1ab524ee31780f438d9f1337d367f6567be3dfbc4719290aa9a0273551bea5e"
+          },
+          {
+            "path": "lib/fontconfig.bfc",
+            "size": 4836,
+            "sha256": "c7e2e76b908cb6330823e698889943c162e9861a4575501cbb59c9b830158ab0"
+          },
+          {
+            "path": "lib/fontconfig.properties.src",
+            "size": 12612,
+            "sha256": "74e6c464ae1e63983ada241869fdc66ef8c28cef403ee2301e0a90db9555b00c"
+          },
+          {
+            "path": "lib/jawt.lib",
+            "size": 1682,
+            "sha256": "af64af138d14b9fd0849d7f66ad6b529a4e5ec9c25476557bf6b3d65a8ac6884"
+          },
+          {
+            "path": "lib/jfr/default.jfc",
+            "size": 40505,
+            "sha256": "26f2d7bf2f8473b3849f9480629eee695edf59fd667da838890a22919237718a"
+          },
+          {
+            "path": "lib/jfr/profile.jfc",
+            "size": 40387,
+            "sha256": "3e2c847608b1e7d182337f56bbf75b6a026ba4e9634b398bd92aec865e9ea8a7"
+          },
+          {
+            "path": "lib/jrt-fs.jar",
+            "size": 109853,
+            "sha256": "9db95684ba3dcd3ef5409df32a3f32388b0f59f502a437591f3cf5a7ba0fcf58"
+          },
+          {
+            "path": "lib/jvm.cfg",
+            "size": 29,
+            "sha256": "aa9efb969444c1484e29adecab55a122458090616e766b2f1230ef05bc3867e0"
+          },
+          {
+            "path": "lib/jvm.lib",
+            "size": 1220798,
+            "sha256": "e02ddbe5a3195a6aa811ad32dae06f030e72144eb115747d5b6e4a4b25e6c6c9"
+          },
+          {
+            "path": "lib/modules",
+            "size": 98580961,
+            "sha256": "648726f521fbf1ad768aabdaed48c5580f9fa1a868fb57c925b82540e1225ddd"
+          },
+          {
+            "path": "lib/psfont.properties.ja",
+            "size": 3793,
+            "sha256": "5a4bd51b969bf187ff86d94f4a71fdfbfa602762975fa3c73d264b4575f7c78f"
+          },
+          {
+            "path": "lib/psfontj2d.properties",
+            "size": 11402,
+            "sha256": "cfb2f55fc4a22368567273c38f1afe3fc627ad56710a1d922ada68015710e53f"
+          },
+          {
+            "path": "lib/security/blocked.certs",
+            "size": 2527,
+            "sha256": "583500b76965eb54b03493372989ab4d3426f85462d1db232c5ae6706a4d6c58"
+          },
+          {
+            "path": "lib/security/cacerts",
+            "size": 154503,
+            "sha256": "628b436e6698c364c5498a32c5bff91806bea7a9b501f75e2289ddc60b4ca7ef"
+          },
+          {
+            "path": "lib/security/public_suffix_list.dat",
+            "size": 229254,
+            "sha256": "37e71e43c8605f29b9072f152d0ea4708735cdf335a5b68b2bc2f875760806c3"
+          },
+          {
+            "path": "lib/tzdb.dat",
+            "size": 103876,
+            "sha256": "a02e3a23d67255782b11ab81070902235ab564080f0f65ffe2a989cdaa86fe89"
+          },
+          {
+            "path": "lib/tzmappings",
+            "size": 16079,
+            "sha256": "5dc295c7b256e51288e69f817a086db8a8cc0980d657b4b19e0ba0d0d7e5a40c"
+          },
+          {
+            "path": "NOTICE",
+            "size": 2400,
+            "sha256": "c02756bcd9fa8191bf0fda4451bc018414dd44ee35bf09922c24377a475e4b5a"
+          },
+          {
+            "path": "release",
+            "size": 1639,
+            "sha256": "6bb4f918ec559eaba6d8c73cc450abd4b28738718ed61a4b1f6e841279536b30"
+          }
+        ]
+      },
+      "version": "1.0.2",
+      "clientBundle": {
+        "bundleId": "egoverse-client",
+        "sourceType": "fabricRemote",
+        "loaderVersion": "0.20.1",
+        "lock": {
+          "schemaVersion": 1,
+          "minecraftVersion": "26.3",
+          "loaderVersion": "0.20.1",
+          "versionMetadata": {
+            "url": "https://piston-meta.mojang.com/v1/packages/80608ff6753705b6a82e2cb86a5937d4d233abd4/26.3.json",
+            "size": 44992,
+            "sha256": "15c38c58047fd327ed2ad8475c470df54112faa37b7db77c1b1f73ec84474278"
+          },
+          "fabricProfile": {
+            "url": "https://meta.fabricmc.net/v2/versions/loader/26.3/0.20.1/profile/json",
+            "size": 2778,
+            "sha256": "ccaaf2fc90a78c68b53938b1345379248af53cdd3bbed16133cb6e84cb665017"
+          },
+          "artifacts": [
+            {
+              "url": "https://libraries.minecraft.net/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar",
+              "path": "at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar",
+              "kind": "library",
+              "size": 910232,
+              "sha256": "a58a84c4271e50df4c96ed916ccb7e48a869f8ed9cdcda1ad5d3d4c33b0214a3"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar",
+              "path": "com/azure/azure-json/1.4.0/azure-json-1.4.0.jar",
+              "kind": "library",
+              "size": 325945,
+              "sha256": "c50bc998cd1a6c689f8644b51c206217bf2da09d5b949e777490a60290cc3a0d"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar",
+              "path": "com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar",
+              "kind": "library",
+              "size": 1022125,
+              "sha256": "b29ba9bce041e6ea822203d5b5a692660c87551241510ebc76eedffe684844c7"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
+              "path": "com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
+              "kind": "library",
+              "size": 313604,
+              "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+              "path": "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+              "kind": "library",
+              "size": 10763,
+              "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar",
+              "path": "com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar",
+              "kind": "library",
+              "size": 3064793,
+              "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar",
+              "path": "com/ibm/icu/icu4j/78.3/icu4j-78.3.jar",
+              "kind": "library",
+              "size": 15156073,
+              "sha256": "e962c1758d9659ea1e1fbab99c58683f654d304e1126ace19aaabfe39e0edb25"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar",
+              "path": "com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar",
+              "kind": "library",
+              "size": 396486,
+              "sha256": "12e62f79d1a71d176a41c168c0587f8167f0add99b78f006f39595bd7242aebe"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/authlib/10.0.77/authlib-10.0.77.jar",
+              "path": "com/mojang/authlib/10.0.77/authlib-10.0.77.jar",
+              "kind": "library",
+              "size": 152645,
+              "sha256": "521672866582633a412c82171d3cfa416ecaccdf05a43baf809c16f9aec07068"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar",
+              "path": "com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar",
+              "kind": "library",
+              "size": 964,
+              "sha256": "830bfd639c8db49236bbd8e45d3a2b8c96c56ff654a10118654958a6235d4c44"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar",
+              "path": "com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar",
+              "kind": "library",
+              "size": 80151,
+              "sha256": "9d09cf4819de83dfcd38bcb212d5f2227131791cef3abbfca3321d6fb2b9a64d"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar",
+              "path": "com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar",
+              "kind": "library",
+              "size": 753612,
+              "sha256": "3547cb1da8993fb7ebd42494d0e78997d2cfbe90c421f5efd022863e6909941e"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/jtracy/1.14.38/jtracy-1.14.38-natives-windows.jar",
+              "path": "com/mojang/jtracy/1.14.38/jtracy-1.14.38-natives-windows.jar",
+              "kind": "library",
+              "size": 49885,
+              "sha256": "ea4b4ba6eac3c4dcc88e517f05f6a62ebba64c88604f36fcd7fbeed5433260db"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/jtracy/1.14.38/jtracy-1.14.38.jar",
+              "path": "com/mojang/jtracy/1.14.38/jtracy-1.14.38.jar",
+              "kind": "library",
+              "size": 14292,
+              "sha256": "721bff502a9664d689d781ab7bfed19330606c2e1ef6b8e4d59fba67e7e765da"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/logging/1.7.12/logging-1.7.12.jar",
+              "path": "com/mojang/logging/1.7.12/logging-1.7.12.jar",
+              "kind": "library",
+              "size": 19540,
+              "sha256": "3c7ac9742fa98c773275379eb1046c048b5d2ee989152a8c69e7ba696c3f8538"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/patchy/2.2.10/patchy-2.2.10.jar",
+              "path": "com/mojang/patchy/2.2.10/patchy-2.2.10.jar",
+              "kind": "library",
+              "size": 4439,
+              "sha256": "16d70e7968b45caffc81576268eb000f473fb60bf257182d3447dea8ec919d5a"
+            },
+            {
+              "url": "https://libraries.minecraft.net/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar",
+              "path": "com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar",
+              "kind": "library",
+              "size": 14009,
+              "sha256": "63769a6f662ad8943adf6be14a45e375d76a567d7ba50c2a7f1f95082c93b816"
+            },
+            {
+              "url": "https://libraries.minecraft.net/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+              "path": "commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
+              "kind": "library",
+              "size": 420480,
+              "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            },
+            {
+              "url": "https://libraries.minecraft.net/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar",
+              "path": "commons-io/commons-io/2.20.0/commons-io-2.20.0.jar",
+              "kind": "library",
+              "size": 563971,
+              "sha256": "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar",
+              "path": "io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 378032,
+              "sha256": "cc36ae9fbd0b03fe755eb4eb4424ca53b59cfd297d7fd47d49e5b1059beded6c"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-codec-base/4.2.16.Final/netty-codec-base-4.2.16.Final.jar",
+              "path": "io/netty/netty-codec-base/4.2.16.Final/netty-codec-base-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 155355,
+              "sha256": "feb410225938d9970de6b624a0c031d079804fa5cc5e1ec6e9298f16db5998a7"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-codec-compression/4.2.16.Final/netty-codec-compression-4.2.16.Final.jar",
+              "path": "io/netty/netty-codec-compression/4.2.16.Final/netty-codec-compression-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 183349,
+              "sha256": "13c8565414dd2115281303ef4ad1f7cc69bd7771d8d12c7d2fb31307dff26d11"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-codec-http/4.2.16.Final/netty-codec-http-4.2.16.Final.jar",
+              "path": "io/netty/netty-codec-http/4.2.16.Final/netty-codec-http-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 678387,
+              "sha256": "0d16f981de8d0d304a2ab1a81f0a674892089fbaa8a583100aebb4a5b00456ec"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar",
+              "path": "io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 819965,
+              "sha256": "9825ee68a0dc4cd2b53e2f532502401b2211bad9b77e8b04882d9e64487283ff"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-handler/4.2.16.Final/netty-handler-4.2.16.Final.jar",
+              "path": "io/netty/netty-handler/4.2.16.Final/netty-handler-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 587814,
+              "sha256": "a259ca496da05ac1981f95cd856211f894a328056a6129e9cd70dbbd5df401f7"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-resolver/4.2.16.Final/netty-resolver-4.2.16.Final.jar",
+              "path": "io/netty/netty-resolver/4.2.16.Final/netty-resolver-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 32975,
+              "sha256": "c9eca6a99036485cf1d186b4a6a595b0a54c53808319ee03924270eae04c32bb"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-transport-classes-epoll/4.2.16.Final/netty-transport-classes-epoll-4.2.16.Final.jar",
+              "path": "io/netty/netty-transport-classes-epoll/4.2.16.Final/netty-transport-classes-epoll-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 159935,
+              "sha256": "9f2b53210db9c8d24e787ed43f3896aaf30d686ed270c7afbb29ab6330c6aa23"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-transport-classes-kqueue/4.2.16.Final/netty-transport-classes-kqueue-4.2.16.Final.jar",
+              "path": "io/netty/netty-transport-classes-kqueue/4.2.16.Final/netty-transport-classes-kqueue-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 116819,
+              "sha256": "6599b495f69420cb240ab0a1aa60a19a2df3bc72791729170e0993727637a689"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-transport-native-unix-common/4.2.16.Final/netty-transport-native-unix-common-4.2.16.Final.jar",
+              "path": "io/netty/netty-transport-native-unix-common/4.2.16.Final/netty-transport-native-unix-common-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 46877,
+              "sha256": "41ca8fe192083d17917be7ddcecded4da4fc1db1d1656d03d0bcb14e2f431155"
+            },
+            {
+              "url": "https://libraries.minecraft.net/io/netty/netty-transport/4.2.16.Final/netty-transport-4.2.16.Final.jar",
+              "path": "io/netty/netty-transport/4.2.16.Final/netty-transport-4.2.16.Final.jar",
+              "kind": "library",
+              "size": 549855,
+              "sha256": "cfa3f654caff906653385f4b7ddaa539d795b78f5711a622482b17d2b73484c0"
+            },
+            {
+              "url": "https://libraries.minecraft.net/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
+              "path": "it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
+              "kind": "library",
+              "size": 23965563,
+              "sha256": "9094ae67d01d0ad246f886f11ad557fc2e79c72cbf3feed83e1512a8ae90a74a"
+            },
+            {
+              "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+              "path": "net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+              "kind": "library",
+              "size": 1988880,
+              "sha256": "d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad"
+            },
+            {
+              "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+              "path": "net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+              "kind": "library",
+              "size": 1551593,
+              "sha256": "03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d"
+            },
+            {
+              "url": "https://libraries.minecraft.net/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar",
+              "path": "net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar",
+              "kind": "library",
+              "size": 1378617,
+              "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
+            },
+            {
+              "url": "https://libraries.minecraft.net/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar",
+              "path": "net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar",
+              "kind": "library",
+              "size": 2002589,
+              "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
+            },
+            {
+              "url": "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+              "path": "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+              "kind": "library",
+              "size": 78146,
+              "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar",
+              "path": "org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar",
+              "kind": "library",
+              "size": 1117221,
+              "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar",
+              "path": "org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar",
+              "kind": "library",
+              "size": 713862,
+              "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar",
+              "path": "org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar",
+              "kind": "library",
+              "size": 351126,
+              "sha256": "820de7bbaf430eaf2e3e5ccb92f23e2085797c5ac4d4f7fc6c8b660fbefa1dbc"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar",
+              "path": "org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar",
+              "kind": "library",
+              "size": 2015101,
+              "sha256": "406bb3132c47a5d322e5c571feb0787ca84496469f346eb51f1ef2ee45499902"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar",
+              "path": "org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar",
+              "kind": "library",
+              "size": 30211,
+              "sha256": "cfc1bddbd39e684b698ae968291d8a3b3a55ee0ec2ef3d3ea5c2336a9e151598"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar",
+              "path": "org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar",
+              "kind": "library",
+              "size": 99701,
+              "sha256": "e067f29a3701426b67ed973036949c6e58ca5bb53eef7240b2e71e286d252a9e"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/joml/joml/1.10.9/joml-1.10.9.jar",
+              "path": "org/joml/joml/1.10.9/joml-1.10.9.jar",
+              "kind": "library",
+              "size": 814581,
+              "sha256": "feca4db853371704338621c120acc5cc32300d8af635fa42414b6213301e216b"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+              "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+              "kind": "library",
+              "size": 3819,
+              "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 1010096,
+              "sha256": "42dbd9db7b6878cd3df0cbe23d5751694bf3d2869760d16fef4cf8ea4f60ab59"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 1152710,
+              "sha256": "48d4dc7d932d0d6f975b8538fdd21961c6de19190c8060fb997211c400d14676"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3.jar",
+              "kind": "library",
+              "size": 468438,
+              "sha256": "b331b9d2a29c1b330c3887d33c14dab9d7eed3f763bb8f5ca559eec02d73f075"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 157515,
+              "sha256": "1af53e5b207ea91188b7c6914a614b86aa0ad9f38af02ecf9dfde7257c201537"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 184467,
+              "sha256": "612eb52b8780c9307908fb535a581cc49914c3cdc328e49002857a2962bd7501"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar",
+              "kind": "library",
+              "size": 48061,
+              "sha256": "f34062b6489454f7e2c3bf5979e37667e62c7c85cd00f73760f441557cb1978a"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 897409,
+              "sha256": "726e3d8ab9ec0cfcaaef3aefae64e0f30ddb8f1ad73231418a17f42be52bfb74"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 992735,
+              "sha256": "2d48d9ab49badd70a2af9a5299f7b337f4813def20d4216f456a8b49dbe00824"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar",
+              "kind": "library",
+              "size": 154573,
+              "sha256": "4a0049c8554d6890718fee76507572f2f9f8f3f6144d25d7d2ea76bccc2d9605"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 84838,
+              "sha256": "4f2772de7fdf469b3efbaeb8daae3429da46f6b67db33290b101ceb683d19aac"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 98282,
+              "sha256": "0e082b9203ca4112c740735789cc4dd9dcaf2032212b64ba9089ac7dca035a40"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar",
+              "kind": "library",
+              "size": 953649,
+              "sha256": "a92cf30f25b6fb6066f3508511f83c5c4fe2a0cff14fc2e7373bc1f6c726374f"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 1102920,
+              "sha256": "3bae382b9b84e773a63a66994535bc6362ed7e45d2843d45d24aa8751851d8b4"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 1241055,
+              "sha256": "0c76c67fb12c8ab1c88bc89bf9f87fabb313d2b4d735b274f1267f71df3613ad"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar",
+              "kind": "library",
+              "size": 989769,
+              "sha256": "dcb33abcbd946553176bb668be80d7adc60cb9d919ab5c71fb01fc51cacc4c8f"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 2359649,
+              "sha256": "2413e18fa5a76be7a3ec43318cdb8652113a4e3b686a36490c0d73f349646522"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 2541979,
+              "sha256": "e8e631d007b36edf1440cb4d42654a9b5c03bcb91b9c333c6a81ec6a3911f8bc"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar",
+              "kind": "library",
+              "size": 153441,
+              "sha256": "82c7b5270d2c78458f5720c639459710c8f086ca050eea9ab0c44256fee7a626"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 950153,
+              "sha256": "414a69c51f97310f15583731efb5a42b5d9997202c6e5b9b763122ac137a0dda"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 966671,
+              "sha256": "9c88232df7d4612f59d363577910837c28f922d297191f3dfedd35c91122a24b"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar",
+              "kind": "library",
+              "size": 150189,
+              "sha256": "d737eba8512caa2f53db7a8dbea4c08d9c3d94493bb0a244e6d64af95541f742"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 241161,
+              "sha256": "6e95a7e96b4d6d338f716a69c485bf107c1ce4cf3db0cb3b26bbc5ebc10298c7"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 293076,
+              "sha256": "28dc585f78f577c9773078bd7545d3e97700dfaa2f440c2e31f286321e26063d"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar",
+              "kind": "library",
+              "size": 143041,
+              "sha256": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 111851,
+              "sha256": "d2251122274c9b962fc08aa1b5633e9ee4dd4c84316171e72a41b550732fd19f"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 129345,
+              "sha256": "e57995e6d7c2c6f6a3451aa626085aa344ffd161d2c6bd406de92c9df7260cff"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar",
+              "kind": "library",
+              "size": 110265,
+              "sha256": "254162ef94bd213663a417368902ea916d51e0e0fa3054d07ea0ce9a8b7ac9e6"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar",
+              "kind": "library",
+              "size": 8866042,
+              "sha256": "acdb40767775ed1223dc3b2a8c9d3ce740c9e3c4af074444ce2dfe2ea9ba62e0"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-arm64.jar",
+              "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-arm64.jar",
+              "kind": "library",
+              "size": 152235,
+              "sha256": "f04a803b8516b97e61eac1a66bb74bba483a684713d5462ee5f107dd63443d4f"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows.jar",
+              "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows.jar",
+              "kind": "library",
+              "size": 178848,
+              "sha256": "19949bca7b780f55e5d2db12ac061a7657a4c1b7c860c30607f5406e7017aa2b"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar",
+              "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar",
+              "kind": "library",
+              "size": 1255440,
+              "sha256": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751"
+            },
+            {
+              "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+              "path": "org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+              "kind": "library",
+              "size": 35140,
+              "sha256": "dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc"
+            },
+            {
+              "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+              "path": "org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+              "kind": "library",
+              "size": 74840,
+              "sha256": "6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895"
+            },
+            {
+              "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+              "path": "org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+              "kind": "library",
+              "size": 51958,
+              "sha256": "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b"
+            },
+            {
+              "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+              "path": "org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+              "kind": "library",
+              "size": 95628,
+              "sha256": "1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c"
+            },
+            {
+              "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+              "path": "org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+              "kind": "library",
+              "size": 126151,
+              "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb"
+            },
+            {
+              "url": "https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar",
+              "path": "org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar",
+              "kind": "library",
+              "size": 69908,
+              "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
+            },
+            {
+              "url": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar",
+              "path": "versions/26.3/26.3.jar",
+              "kind": "client",
+              "size": 41483720,
+              "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"
+            }
+          ]
+        }
+      },
+      "releaseArchives": {
+        "mods": {
+          "version": "1.0.2",
+          "fileName": "mods.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.2/mods.zip",
+          "size": 49070657,
+          "sha256": "7696a1a5472089db740392167853708aeb17b14d5688020a58c1594a347904c5"
+        },
+        "config": {
+          "version": "1.0.2",
+          "fileName": "config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.2/config.zip",
+          "size": 22,
+          "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
+        },
+        "shaderpacks": {
+          "version": "1.0.2",
+          "fileName": "shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.2/shaders.zip",
+          "size": 22,
+          "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
+        }
+      },
+      "modpackManifest": {
+        "schemaVersion": 1,
+        "id": "egoverse",
+        "version": "1.0.2",
+        "minecraftVersion": "26.3",
+        "loader": "fabric",
+        "files": [
+          {
+            "path": "mods/AccurateBlockPlacement-Reborn-1.4.8+mc-26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 46748,
+            "sha256": "83dc62fb83cf6ff60f56bf4359004cce936a5c7a724d1aa38c0e8d95644e1efc"
+          },
+          {
+            "path": "mods/anvianslib-fabric-26.1-1.5.0.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 31358,
+            "sha256": "e86426a70784cc2a552bc8f9d1b53f2cf9458c0afe7050bb5a3d47daaea02134"
+          },
+          {
+            "path": "mods/appleskin-fabric-mc26.3-3.0.10.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 180194,
+            "sha256": "cb05087c39f0d860611aa1fae7cf63560214d1b71378a7c903c18dc370b5c3ce"
+          },
+          {
+            "path": "mods/architectury-fabric-22.0.5.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 622542,
+            "sha256": "c6a60979f75fdf07a97971711b42529bc84cd7e4c873625d2ce0faf34278ecda"
+          },
+          {
+            "path": "mods/async-pack-scan-26.3.0.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 137298,
+            "sha256": "9c973dc6b791112e261d0cb0d39a938e71eb396dc2bde93b54caea01823bc28a"
+          },
+          {
+            "path": "mods/attackthroughgrass-fabric-2.1.1-26.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 24383,
+            "sha256": "d87ecb4e41caaa5568c21d393cd6c6201301e05dbbed9f8989a002f53348efb8"
+          },
+          {
+            "path": "mods/axolotlbuckets-fabric-2.0.0+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 189655,
+            "sha256": "01853898330ca842af085102a1cfac42c7af5e27949ac2f768c1791ba65df938"
+          },
+          {
+            "path": "mods/bettermounthud-1.3.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 20780,
+            "sha256": "3d4f56c46e61e86ecd5f411809a01af7c40b25aead6791b716befcf33e1e3336"
+          },
+          {
+            "path": "mods/boatiview-fabric-0.0.11-26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1061984,
+            "sha256": "41bc0f04e01b38e683c781694002d3e917fac4d00b6bb2d64b700fdebe9ac23d"
+          },
+          {
+            "path": "mods/bookshelfinspector-fabric-2.4+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 408636,
+            "sha256": "27fad92c3c6757033c7303b1366bc8c4bc630ef29466ae6dab432838310e6af3"
+          },
+          {
+            "path": "mods/chat_heads-1.3.2-fabric-26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 98686,
+            "sha256": "1da6f5e86ba3920e096509e1d6d7bb5613b7458ff5b2d4be7144925e0d3f545d"
+          },
+          {
+            "path": "mods/chatsigninghider-fabric-1.0.5+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 4709,
+            "sha256": "18b1ae6b02a16f22da149f20316dc488c53c5fabeb7def46d9166678564157ff"
+          },
+          {
+            "path": "mods/chattytimestamps-1.1.4.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 281312,
+            "sha256": "f9b48a9d8badce8ec00278e46dfa606251b9e598af00e2a49ac2e9f97642cbdd"
+          },
+          {
+            "path": "mods/cloth-config-fabric-26.3.159.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1135009,
+            "sha256": "1716b9964f90d2b885f9bd3887f8824b71b55c32a4123a5853486e722f7c2e4b"
+          },
+          {
+            "path": "mods/ConsumableOptimizer-2.2.3+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 142919,
+            "sha256": "f4b578769e3b3346d7d9ef2dcb2c72b948d0c497e9cd417373f10c51183bb277"
+          },
+          {
+            "path": "mods/continuity-3.0.1+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1002033,
+            "sha256": "429fb0946118e86cce8ace8b57d07e1971088fb3f8115439bb0f2f12df14f511"
+          },
+          {
+            "path": "mods/Controlling-fabric-26.3-26.3.4.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 87230,
+            "sha256": "5035cb0b29ad3b2e8513b3de061d90c00cd1e5d3a816f9ef22efd6cff74e0611"
+          },
+          {
+            "path": "mods/debugify-26.3.0.0.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 355344,
+            "sha256": "88c86804997207a6438782fe4d42467cc797bec7de6e6a051cf8e2026a828f63"
+          },
+          {
+            "path": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 70279,
+            "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86"
+          },
+          {
+            "path": "mods/entity_model_features-3.3.12-26.3-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 665386,
+            "sha256": "4a8b04d26c94909a3ba9f08972fb475e7d39f715f666f99a294017baaa37cb69"
+          },
+          {
+            "path": "mods/entity_texture_features-7.2.7-26.3-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 798322,
+            "sha256": "3c9d7640d53e01f4f09ac10547b02bd66aaf552c49b77581de0daa214cd36223"
+          },
+          {
+            "path": "mods/fabric-api-0.165.2+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1779306,
+            "sha256": "2612a078a5daa06d9a14cabad40fe66de36b8cb22ee8cdf346d5d9894478c392"
+          },
+          {
+            "path": "mods/fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 8142878,
+            "sha256": "fbdbf5286ab9d65fedb49e6e01c15e338ae303eb7b9d8c7423d0a9bcfe526ef9"
+          },
+          {
+            "path": "mods/fastershadowmapper+26.3-1.0.7.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 22703,
+            "sha256": "04f3a9110602c329bb6f3402f06e3564147279eeb2f5638cb2914d916701d853"
+          },
+          {
+            "path": "mods/FastServerPings-1.1.5+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 61723,
+            "sha256": "8252f7cc55e88dcabd1950b3a554dc335569efbeeb3a660164d7ec392e4d4af6"
+          },
+          {
+            "path": "mods/ferritecore-9.0.0-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 72677,
+            "sha256": "213966c72ed967acc7392beb28a866fba301ff56b9976c2e7801c2db7de6bf22"
+          },
+          {
+            "path": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 609574,
+            "sha256": "95cc2bd7a943f910a54baf2f65acde301dcfb3d8aeff2c989c04c416d5a4a1cd"
+          },
+          {
+            "path": "mods/fzzy_config-0.7.7+fix3+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 2375413,
+            "sha256": "3d98c61215ae5eb2fe08db5cac6b0da08dc1b6f0a9ac082a3a9ead8eed736b2a"
+          },
+          {
+            "path": "mods/handful-26.3+1.1.0-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 69647,
+            "sha256": "c5e9440bb6d4a0e661680c3aeee0abee3e449f35297b8bc8fb724657cd018fcc"
+          },
+          {
+            "path": "mods/held-item-info-1.9.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 83067,
+            "sha256": "28bee15c1c3e98ca7c1757933131d9e517abb2b7b8c6a36c1f6a4dd0e85823e4"
+          },
+          {
+            "path": "mods/Iceberg-26.3-fabric-1.4.3.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 361211,
+            "sha256": "9d725cc2790c072619bf58846089f33615292af914bcd7b195cda4c5ae07387e"
+          },
+          {
+            "path": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 99586,
+            "sha256": "4b346661cd0811d98a6df8c9faeb8fafd9326ab88248430e8bec845ef1ff6dca"
+          },
+          {
+            "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 2850938,
+            "sha256": "83ab4d3013dd56ac05ae503a2f596968911001c4ef3d82c59c5c79e64c34dd98"
+          },
+          {
+            "path": "mods/ItemBorders-26.3-fabric-1.3.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 23010,
+            "sha256": "954a772493561a86f96513cc7480dd614eb1ec085844ee9a5dda2be307f1863d"
+          },
+          {
+            "path": "mods/jei-26.3-fabric-31.14.0.72.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 2410982,
+            "sha256": "79d222604dd70517d2bd4c7e9cc3687ea5e777e0e249f4e9de6f0965bb0856fc"
+          },
+          {
+            "path": "mods/krypton-0.3.2.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 268849,
+            "sha256": "0b4a648b9c2f048247f849712aff58b2bac5b27b60c0072bb6bf493ad8b79fef"
+          },
+          {
+            "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1345715,
+            "sha256": "b7550288423affed86370acd80d064876d7e256f5489461b7ff7941627552ab2"
+          },
+          {
+            "path": "mods/libjf-26.3.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1720205,
+            "sha256": "1b236e7f12ec4cf78e1c7db6406638492abab99f106f7af18d38a245e40e07e2"
+          },
+          {
+            "path": "mods/lithium-fabric-0.26.3+mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 919892,
+            "sha256": "103b6aab3932f119155565254a3f33b1be0da26b9bf7a5eec24851542144fc78"
+          },
+          {
+            "path": "mods/make_bubbles_pop-0.3.4-fabric-mc26.2.x.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 30757,
+            "sha256": "00beaad4e7e0b8265f8177dc8e581906cd2fd65beab65d991bd1707f6d84235a"
+          },
+          {
+            "path": "mods/mezz_config-26.3-fabric-0.6.11.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 390121,
+            "sha256": "7bae47ddbe2c8a135fb583fe9a5b1eeb21024d054e680a426b8f0f25c3f3bd41"
+          },
+          {
+            "path": "mods/midnightlib-fabric-1.10.0+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 65973,
+            "sha256": "026883c754e53e13726c3dbe31bd661533ece702c0c20bbc9415a5deb1b74b29"
+          },
+          {
+            "path": "mods/modmenu-21.0.0.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 856779,
+            "sha256": "837812c6c98d66141db7b5dcae668f27fb78d557e8f4c0c89912985fc26a5e6f"
+          },
+          {
+            "path": "mods/morechathistory-2.0.0.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 3773,
+            "sha256": "5a98a8c5b5ab9f6e34393ea62ba462e17c696d4319fdeeaf98f516e11afc3587"
+          },
+          {
+            "path": "mods/moreculling-fabric-26.3-1.9.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 297173,
+            "sha256": "29dae8871d97b44ea353957a5b758b90753f4a9d8502d004a5308269dcdf5eb2"
+          },
+          {
+            "path": "mods/MouseTweaks-fabric-mc26.3-2.31.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 74569,
+            "sha256": "7fa35df568c870c45fd144dc9a54139459ded823615dda32bc09d9025831e655"
+          },
+          {
+            "path": "mods/obe+26.3-1.2.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 257621,
+            "sha256": "95f302b14a76e0b22e859759e081b8362ebae71f5af4dea81f15d4ac36e7e632"
+          },
+          {
+            "path": "mods/overflowingbars-v26.3.0-mc26.3.x+fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 88306,
+            "sha256": "f1e2b6f718cdf4d7a068bf929d6f894e7dbb7cfce0e801ff7144f700028688b5"
+          },
+          {
+            "path": "mods/particle_core-0.3.3+fix1+26.2.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 141191,
+            "sha256": "63faafcec078ea567a410f75fe449ae6895d29028686a144c18e5121c9552a6b"
+          },
+          {
+            "path": "mods/placeholder-api-3.2.0+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 254959,
+            "sha256": "d9a5351b42a8d79cfc2e7f2a471472f9e4dff3b13874c8d420dbb93600b91a85"
+          },
+          {
+            "path": "mods/PrickleMC-fabric-MC26.3-26.3.0.2.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 85386,
+            "sha256": "87e1559cdb66684784e25eb08e096f6918e81f6b3c473588a491295ea8bf9682"
+          },
+          {
+            "path": "mods/Prism-26.3-fabric-1.1.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 60462,
+            "sha256": "2abadba0325de2e50d428f6275d7c21a67c6b4a3fa3020f06c127f0523e0dbb5"
+          },
+          {
+            "path": "mods/puzzleslib-v26.3.17-mc26.3.x+fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1094042,
+            "sha256": "f5ce767fb44b9f791ea8dde092248b9e5479942421ff9165b4c8561b3a04519b"
+          },
+          {
+            "path": "mods/reeses-sodium-options-fabric-2.2.5+mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 258082,
+            "sha256": "b692acb0f84d7477deae48e2ba0908e1913c0d87db53daa4d23cbe646e9028f0"
+          },
+          {
+            "path": "mods/rrls-5.2.8+mc.26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 117764,
+            "sha256": "ab0fda8a8421da7dce8921da30d4dd634a9863b25d99fde5488270e57b95d572"
+          },
+          {
+            "path": "mods/Searchables-fabric-26.3-1.0.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 79857,
+            "sha256": "63747116b8903a6ea877c89fc5930c8e366a2abeabc376dc8c00e1b64b05c6b0"
+          },
+          {
+            "path": "mods/skinlayers3d-fabric-1.11.4-mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1892299,
+            "sha256": "82450ed109221b571f60f6115c31a384f9cfb072deb5135b11c16febce672387"
+          },
+          {
+            "path": "mods/sodium-extra-fabric-0.9.5+mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 481973,
+            "sha256": "486d54cd1914e8c8e49c2f02b3e760f1a0d64c0d242ae175870784582b374dc2"
+          },
+          {
+            "path": "mods/sodium-fabric-0.9.2+mc26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1908068,
+            "sha256": "87a5bb39f7e6e41106e77f122f82fc93f9d3bc0b6ebcb746b314172a446a287a"
+          },
+          {
+            "path": "mods/SodiumExtraInformation-fabric-2.9.1.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 64201,
+            "sha256": "4e3116dbe78ab6de35fa3bdac3b28b4fd6e0a959d227c641888b410560b531ac"
+          },
+          {
+            "path": "mods/tlib-fabric-1.5.0-26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 231814,
+            "sha256": "c7ec714ad95e87afc5b80916b988b3f7b9c002e4bb59298752ff384d265434f6"
+          },
+          {
+            "path": "mods/ToadLib-1.5.2-26.3-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 437845,
+            "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609"
+          },
+          {
+            "path": "mods/visuality-0.7.15+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 81970,
+            "sha256": "9810f96dc433719eb0c6e02229930308e708b5698c12c596e44c7d563b789f63"
+          },
+          {
+            "path": "mods/visualworkbench-v26.3.0-mc26.3.x+fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 64535,
+            "sha256": "4fb89de55a51567c2bae98041bbdfb1f746eb9c0fa3a590ddd186ede94cf1de1"
+          },
+          {
+            "path": "mods/voicechat-fabric-2.6.27+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 5611159,
+            "sha256": "9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153"
+          },
+          {
+            "path": "mods/WalksyLib-2.0.5+26.3.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1797682,
+            "sha256": "6f2027557354f60a05564fa3bd87047d28d9421c3964ee91d36f299ed50593d3"
+          },
+          {
+            "path": "mods/xaerominimap-fabric-26.3-26.6.2.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 2233189,
+            "sha256": "418f8b1481cfa133d366c2224ecddec79cc466152754febcb1b386137e2d5f71"
+          },
+          {
+            "path": "mods/xaeroworldmap-fabric-26.3-1.47.2.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1488669,
+            "sha256": "815fbfd7da1e0c3b6a7a05227b7b342c7857fe6ab0fe42f072e14f8dfc19e1f8"
+          },
+          {
+            "path": "mods/xlpackets-1.0.6.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 14607,
+            "sha256": "db6283890c681ee2a0fccaa1a2c68a90b25d05c8c3c2719e7d087e3fbcd9fdfb"
+          },
+          {
+            "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 1125377,
+            "sha256": "c52d41d444522d9abba994cd4c4ee2e71a065d7c31010f92a9959b80ccb4b0f5"
+          },
+          {
+            "path": "mods/zoomify-2.17.0+mc26.3-universal.jar",
+            "kind": "mod",
+            "required": true,
+            "size": 579146,
+            "sha256": "134edcc2992d2f6c3793746101dec1aba3ef02f046024fd280afb09094593027"
+          }
+        ]
+      }
+    },
+    "prerelease": null
+  }
+}

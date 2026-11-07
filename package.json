@@ -1,0 +1,52 @@
+{
+  "name": "egoverse-tauri",
+  "private": true,
+  "version": "1.0.2",
+  "type": "module",
+  "packageManager": "pnpm@11.6.0+sha512.9a36518224080c6fe5165afdcfe79bfa118c29be703f3f462b1e32efe1e98e47e8750b148e08286250aad4113cc7993ca413c4e2cd447752708c2ee5751bc95f",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs workers/discord-notices/tests/*.test.mjs .github/scripts/distribution-signature.test.mjs",
+    "version:sync": "node .github/workflows/sync-package-version.mjs",
+    "config:sync:local": "node .github/scripts/sync-local-app-config.mjs",
+    "predev": "pnpm version:sync && pnpm config:sync:local",
+    "dev": "tauri dev --no-watch",
+    "predev:backend": "pnpm version:sync && pnpm config:sync:local",
+    "dev:backend": "tauri dev",
+    "predev:no-port": "pnpm version:sync && pnpm config:sync:local",
+    "dev:no-port": "cargo run --manifest-path src-tauri/Cargo.toml",
+    "prebuild": "pnpm version:sync",
+    "build": "tauri build",
+    "pretauri": "pnpm version:sync",
+    "tauri": "tauri",
+    "distribution:build": "node .github/scripts/build-distribution-assets.mjs",
+    "distribution:lock:minecraft": "node .github/scripts/resolve-minecraft-artifacts.mjs && node .github/scripts/sync-minecraft-artifact-lock.mjs",
+    "distribution:lock:runtime": "node .github/scripts/resolve-runtime-artifacts.mjs --write",
+    "distribution:verify:runtime": "node .github/scripts/resolve-runtime-artifacts.mjs",
+    "distribution:verify:mods": "node .github/scripts/verify-modpack-artifacts.mjs",
+    "distribution:test:signature": "node --test .github/scripts/distribution-signature.test.mjs",
+    "distribution:verify:signature": "node .github/scripts/verify-signed-distribution.mjs",
+    "distribution:sync:release": "node .github/scripts/sync-release-archives.mjs",
+    "lint": "pnpm lint:js && pnpm lint:css",
+    "lint:js": "eslint --config lint/eslint.config.js .",
+    "lint:css": "stylelint --config lint/stylelint.config.js \"src/**/*.css\"",
+    "lint:css:fix": "stylelint --config lint/stylelint.config.js \"src/**/*.css\" --fix",
+    "format": "prettier --config lint/prettier.config.js --ignore-path lint/.prettierignore \"lint/*.config.js\" \"package.json\" \"pnpm-workspace.yaml\" --write",
+    "format:check": "prettier --config lint/prettier.config.js --ignore-path lint/.prettierignore \"lint/*.config.js\" \"package.json\" \"pnpm-workspace.yaml\" --check",
+    "distribution:sync:modpack": "node .github/scripts/sync-modpack-manifest.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "2.11.2",
+    "eslint": "^10.4.1",
+    "globals": "^17.6.0",
+    "jsdom": "^30.0.1",
+    "prettier": "^3.8.3",
+    "stylelint": "^17.12.0",
+    "stylelint-config-standard": "^40.0.0",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.0"
+  }
+}

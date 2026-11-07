@@ -1,0 +1,28 @@
+{
+    "name": "에고버스",
+    "address": "map.gomsv.kr:20002",
+    "minecraftVersion": "26.3",
+    "java": {
+        "requiredMajorVersion": 25,
+        "minimumRamMb": 4096,
+        "recommendedRamMb": 8192
+    },
+    "launch": {
+        "workingDirectory": "instances/egoverse",
+        "jvmArgs": [
+            "-Xms2G",
+            "-Xmx8G",
+            "-XX:+UseG1GC",
+            "-XX:+ParallelRefProcEnabled",
+            "-XX:MaxGCPauseMillis=200",
+            "-XX:+DisableExplicitGC",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseStringDeduplication",
+            "-Dfile.encoding=UTF-8",
+            "-Dsun.stdout.encoding=UTF-8",
+            "-Dsun.stderr.encoding=UTF-8",
+            "-Dlog4j2.formatMsgNoLookups=true"
+        ],
+        "gameArgs": []
+    }
+}

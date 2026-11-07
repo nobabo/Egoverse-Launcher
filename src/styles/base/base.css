@@ -1,0 +1,94 @@
+@font-face {
+    font-family: 'Egoverse UI';
+    src: url('../../assets/fonts/galmuri11.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Egoverse UI';
+    src: url('../../assets/fonts/galmuri11_bold.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    --bg-top: #fff;
+    --bg-bottom: #f5f5f5;
+    --launcher-background-image: none;
+    --surface: #fff;
+    --text-primary: #151515;
+    --text-secondary: #505050;
+    --text-muted: #707070;
+    --accent: #151515;
+    --accent-strong: #333;
+    --accent-soft: rgb(0 0 0 / 5%);
+    --accent-line: rgb(0 0 0 / 22%);
+    --progress-bar: #151515;
+    --success: #151515;
+    --warning: #6b6b6b;
+    --error: #151515;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --terminal-bg: #fafafa;
+    --terminal-surface: #fff;
+    --terminal-surface-raised: #f1f1f1;
+    --terminal-border: #dedede;
+    --terminal-accent: #151515;
+    --terminal-accent-soft: rgb(0 0 0 / 5%);
+    --terminal-accent-glow: rgb(0 0 0 / 22%);
+    --terminal-highlight: #505050;
+    --terminal-text: #151515;
+    --terminal-text-secondary: #505050;
+    --terminal-text-muted: #707070;
+    --launcher-font: 'Egoverse UI', 'Malgun Gothic', sans-serif;
+    --terminal-display-font: var(--launcher-font);
+
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    font-family: var(--terminal-display-font);
+    background: var(--terminal-bg);
+    scrollbar-width: thin;
+    scrollbar-color: #b5b5b5 transparent;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.mono {
+    font-family: var(--launcher-font);
+}
+
+::selection {
+    background: #151515;
+    color: #fff;
+}

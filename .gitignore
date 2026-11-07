@@ -1,0 +1,25 @@
+/.agents
+/.codex
+/.docs
+/.files
+/.pnpm-store
+/node_modules
+/src-tauri/target
+/dist/*.exe
+/.tmp
+/.playwright-cli/
+/output/
+/workers/*/.wrangler/
+/workers/*/node_modules
+
+# Generated development icon and build output
+/src-tauri/.generated/
+/src-tauri/gen/
+/dist/
+*.log
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

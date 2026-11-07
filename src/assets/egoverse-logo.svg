@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-1 -1 18 18" fill="none">
+  <!-- Same square frame and facial contours as egoverse-emblem.svg. -->
+  <g stroke="#151515" stroke-linejoin="round">
+    <rect id="face" width="16" height="16" stroke-width=".65" stroke-linejoin="miter"/>
+    <path d="M2 3H6V7H2ZM10 3H14V7H10ZM6 9H10V15H6Z" stroke-width=".6"/>
+    <path d="M1 6H2V7H4V9H1ZM14 6H15V9H12V7H14Z" stroke-width=".4" stroke-opacity=".55"/>
+    <path d="M2 5H6M10 5H14M8 15V13H10" stroke-width=".35" stroke-opacity=".32"/>
+  </g>
+</svg>

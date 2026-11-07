@@ -1,0 +1,33 @@
+.topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: #151515;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    -webkit-app-region: drag;
+}
+
+.topbar-brand__symbol {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.topbar .status-pill {
+    padding: 7px 12px;
+    border: 1px solid var(--terminal-border);
+    border-radius: 5px;
+    background: #fff;
+}
+
+.topbar-tools {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 8px;
+    -webkit-app-region: no-drag;
+}

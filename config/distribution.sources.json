@@ -1,0 +1,1727 @@
+{
+  "schemaVersion": 2,
+  "minecraftVersion": "26.3",
+  "loader": "fabric",
+  "loaderVersion": "0.20.1",
+  "releaseTag": "1.0.2",
+  "sequence": 3,
+  "files": [
+    {
+      "projectId": "kzwxhsjp",
+      "slug": "accurate-block-placement-reborn",
+      "title": "Accurate Block Placement Reborn",
+      "versionId": "bQR5qyoO",
+      "version": "1.4.8",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/kzwxhsjp/versions/bQR5qyoO/AccurateBlockPlacement-Reborn-1.4.8%2Bmc-26.3.jar",
+      "targetPath": "mods/AccurateBlockPlacement-Reborn-1.4.8+mc-26.3.jar",
+      "kind": "mod",
+      "size": 46748,
+      "sha256": "83dc62fb83cf6ff60f56bf4359004cce936a5c7a724d1aa38c0e8d95644e1efc",
+      "sha512": "ee4271a466bdcfa22541b28fb82db581bff4c20c2e941e951718207a296cb23db03defeba7002d44317656cec6f827f382ae2bf540940b6b38f8628abfe2e345",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "PuTjrq4T",
+      "slug": "anvians-lib",
+      "title": "Anvian's Lib",
+      "versionId": "yF1sty8C",
+      "version": "1.5.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/PuTjrq4T/versions/yF1sty8C/anvianslib-fabric-26.1-1.5.0.jar",
+      "targetPath": "mods/anvianslib-fabric-26.1-1.5.0.jar",
+      "kind": "mod",
+      "size": 31358,
+      "sha256": "e86426a70784cc2a552bc8f9d1b53f2cf9458c0afe7050bb5a3d47daaea02134",
+      "sha512": "715ac37c2097b4a5e464cd71a5ae45ce423bd4935d8c5d70639116dcfe1d960728dca2aa6c2457da16d7dced255508a99814f1b6f0fcaff060fee470081cd7af",
+      "license": "GPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "EsAfCjCV",
+      "slug": "appleskin",
+      "title": "AppleSkin",
+      "versionId": "PHjDtQay",
+      "version": "3.0.10+mc26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar",
+      "targetPath": "mods/appleskin-fabric-mc26.3-3.0.10.jar",
+      "kind": "mod",
+      "size": 180194,
+      "sha256": "cb05087c39f0d860611aa1fae7cf63560214d1b71378a7c903c18dc370b5c3ce",
+      "sha512": "17d257af419b7530aa8617c2e8c0e4bbfabcf888f26655790e0188e7957e0bcd931f85f9a4c69fd27e889dee5082cf7b2b8741a14a6ed4425e9ef4bfe13a8b8c",
+      "license": "Unlicense",
+      "addedDependency": false
+    },
+    {
+      "projectId": "lhGA9TYQ",
+      "slug": "architectury-api",
+      "title": "Architectury API",
+      "versionId": "1pMaB6So",
+      "version": "22.0.5+fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1pMaB6So/architectury-fabric-22.0.5.jar",
+      "targetPath": "mods/architectury-fabric-22.0.5.jar",
+      "kind": "mod",
+      "size": 622542,
+      "sha256": "c6a60979f75fdf07a97971711b42529bc84cd7e4c873625d2ce0faf34278ecda",
+      "sha512": "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "FuRR0tKd",
+      "slug": "async-pack-scan",
+      "title": "Async Pack Scan",
+      "versionId": "jAHQFrry",
+      "version": "26.3.0",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/FuRR0tKd/versions/jAHQFrry/async-pack-scan-26.3.0.jar",
+      "targetPath": "mods/async-pack-scan-26.3.0.jar",
+      "kind": "mod",
+      "size": 137298,
+      "sha256": "9c973dc6b791112e261d0cb0d39a938e71eb396dc2bde93b54caea01823bc28a",
+      "sha512": "a72d8026d82ef00ea386e838a46f2cef458f54aecd724a0d1994431653dbd0e62acaebb50695b864b66bf06da13d32e20cc92b86c239d9573fa1cfdf061632c7",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "OKM2WWl3",
+      "slug": "attack-through-grass",
+      "title": "Attack Through Grass",
+      "versionId": "q0lXkAq1",
+      "version": "fabric-2.1.1-26.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/OKM2WWl3/versions/q0lXkAq1/attackthroughgrass-fabric-2.1.1-26.1.jar",
+      "targetPath": "mods/attackthroughgrass-fabric-2.1.1-26.1.jar",
+      "kind": "mod",
+      "size": 24383,
+      "sha256": "d87ecb4e41caaa5568c21d393cd6c6201301e05dbbed9f8989a002f53348efb8",
+      "sha512": "5e00af0d0ee59d86f6425f43e5196abdbcca94f955fb7549896528505a95a26dc6f67274651b18634c418d147d37027052602461edc699dfaeb217d0986a5c19",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "6tlhZmC5",
+      "slug": "axolotl-buckets",
+      "title": "Axolotl Buckets",
+      "versionId": "GG7SiKGo",
+      "version": "2.0.0+26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/6tlhZmC5/versions/GG7SiKGo/axolotlbuckets-fabric-2.0.0%2B26.3.jar",
+      "targetPath": "mods/axolotlbuckets-fabric-2.0.0+26.3.jar",
+      "kind": "mod",
+      "size": 189655,
+      "sha256": "01853898330ca842af085102a1cfac42c7af5e27949ac2f768c1791ba65df938",
+      "sha512": "10398ac7689223f7a121cc998b231a280ca3a0039380c18f16e327ab938c283308ff4c8b0c83e275f7ab86cbdb4d2625d0b6d3dab532608aed5e6899dda344ba",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "kqJFAPU9",
+      "slug": "better-mount-hud",
+      "title": "Better Mount HUD",
+      "versionId": "M3Fe5t0L",
+      "version": "1.3.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/kqJFAPU9/versions/M3Fe5t0L/bettermounthud-1.3.1.jar",
+      "targetPath": "mods/bettermounthud-1.3.1.jar",
+      "kind": "mod",
+      "size": 20780,
+      "sha256": "3d4f56c46e61e86ecd5f411809a01af7c40b25aead6791b716befcf33e1e3336",
+      "sha512": "c7fff6ddc463178f7154d433a9dfe21443732d1f70f450a5e03860f631adb2f6a445d72fb59ac017f014add4881edf59d9960e9163d6d497d117bd16a8ae5295",
+      "license": "GPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "BdKIyOLe",
+      "slug": "boat-item-view",
+      "title": "Boat Item View",
+      "versionId": "IBhsOJlh",
+      "version": "26.3-0.0.11-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/BdKIyOLe/versions/IBhsOJlh/boatiview-fabric-0.0.11-26.3.jar",
+      "targetPath": "mods/boatiview-fabric-0.0.11-26.3.jar",
+      "kind": "mod",
+      "size": 1061984,
+      "sha256": "41bc0f04e01b38e683c781694002d3e917fac4d00b6bb2d64b700fdebe9ac23d",
+      "sha512": "1d8f405f3b585a0d7f7d8a6ed77ced62950c9a9bd534427805111d71091ae8b67c2fe4e82144cf0319b2d1e7e50f2d051818df0aa4582b574313d95531b84b0a",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "rOrXjyPb",
+      "slug": "bookshelf-inspector",
+      "title": "Bookshelf Inspector",
+      "versionId": "ShIoLf04",
+      "version": "2.4+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/rOrXjyPb/versions/ShIoLf04/bookshelfinspector-fabric-2.4%2B26.3.jar",
+      "targetPath": "mods/bookshelfinspector-fabric-2.4+26.3.jar",
+      "kind": "mod",
+      "size": 408636,
+      "sha256": "27fad92c3c6757033c7303b1366bc8c4bc630ef29466ae6dab432838310e6af3",
+      "sha512": "728d525f2a0babe85ba6367922b7f0807a5285e9c6a249d6761a181a8095d0dc25ccb1a32c2561355bb895582b9c8fda790c43070d413f6c0c6bcedbaa41073c",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "Wb5oqrBJ",
+      "slug": "chat-heads",
+      "title": "Chat Heads",
+      "versionId": "i3gcElvQ",
+      "version": "1.3.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/i3gcElvQ/chat_heads-1.3.2-fabric-26.3.jar",
+      "targetPath": "mods/chat_heads-1.3.2-fabric-26.3.jar",
+      "kind": "mod",
+      "size": 98686,
+      "sha256": "1da6f5e86ba3920e096509e1d6d7bb5613b7458ff5b2d4be7144925e0d3f545d",
+      "sha512": "2e18d30d38fde2417d9b18a6a7065333f80313e6b73430a82b657ecf4322127587dd0f63da90f93d718ffeef67f104c56c1ef169cf2cde362c11ab2cdfefcc47",
+      "license": "MPL-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "6KrNtW32",
+      "slug": "chat-signing-hider",
+      "title": "Chat Signing Hider",
+      "versionId": "NdGAWgGG",
+      "version": "fabric-1.0.5+26.3",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/6KrNtW32/versions/NdGAWgGG/chatsigninghider-fabric-1.0.5%2B26.3.jar",
+      "targetPath": "mods/chatsigninghider-fabric-1.0.5+26.3.jar",
+      "kind": "mod",
+      "size": 4709,
+      "sha256": "18b1ae6b02a16f22da149f20316dc488c53c5fabeb7def46d9166678564157ff",
+      "sha512": "355feb849d790f1e95bb2401c76d3abac1fc360c1f4c334fc9a370bb5171811d6d8821c0abbdf2b81c6df2d2947e5a7232b9ee94aad6912b8f61e708a1837f88",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "addedDependency": false
+    },
+    {
+      "projectId": "F2h37xwP",
+      "slug": "chattytimestamps",
+      "title": "ChattyTimestamps",
+      "versionId": "Ge9OgIP4",
+      "version": "1.1.4",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.2",
+        "26.3",
+        "26.3-rc-1",
+        "26.3-rc-2",
+        "26.3-rc-3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/F2h37xwP/versions/Ge9OgIP4/chattytimestamps-1.1.4.jar",
+      "targetPath": "mods/chattytimestamps-1.1.4.jar",
+      "kind": "mod",
+      "size": 281312,
+      "sha256": "f9b48a9d8badce8ec00278e46dfa606251b9e598af00e2a49ac2e9f97642cbdd",
+      "sha512": "6d258b061521b4eb708702e41854323c259956aed501375b4a8199695716e7879657ff7b5b71875eaa16c281f3e0ac1cc03462bfb3043da6aaa2effc41c6868c",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "9s6osm5g",
+      "slug": "cloth-config",
+      "title": "Cloth Config API",
+      "versionId": "fg2uyxOW",
+      "version": "26.3.159+fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/9s6osm5g/versions/fg2uyxOW/cloth-config-fabric-26.3.159.jar",
+      "targetPath": "mods/cloth-config-fabric-26.3.159.jar",
+      "kind": "mod",
+      "size": 1135009,
+      "sha256": "1716b9964f90d2b885f9bd3887f8824b71b55c32a4123a5853486e722f7c2e4b",
+      "sha512": "8924e19d41845096724fa10f3717bc51964a0edbbbcad0ff1e6c6187a398b08f356e49579a657c2dc44a7f92e3850771f3ca70bf8c1f654de60425163b91dbb1",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "4alTd2ag",
+      "slug": "consumableoptimizer",
+      "title": "Consumable Optimizer",
+      "versionId": "dSuycjDS",
+      "version": "2.2.3+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/4alTd2ag/versions/dSuycjDS/ConsumableOptimizer-2.2.3%2B26.3.jar",
+      "targetPath": "mods/ConsumableOptimizer-2.2.3+26.3.jar",
+      "kind": "mod",
+      "size": 142919,
+      "sha256": "f4b578769e3b3346d7d9ef2dcb2c72b948d0c497e9cd417373f10c51183bb277",
+      "sha512": "6d2ed373a00d81816a7522bfa850e505c9aa753424855a61d91e20582f4ccb4cb444f9249ffb4b0a3973a6fc48769143b4a1bc03f3d69aae57093e3bde61da82",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "1IjD5062",
+      "slug": "continuity",
+      "title": "Continuity",
+      "versionId": "Jt2sCWTQ",
+      "version": "3.0.1+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/1IjD5062/versions/Jt2sCWTQ/continuity-3.0.1%2B26.3.jar",
+      "targetPath": "mods/continuity-3.0.1+26.3.jar",
+      "kind": "mod",
+      "size": 1002033,
+      "sha256": "429fb0946118e86cce8ace8b57d07e1971088fb3f8115439bb0f2f12df14f511",
+      "sha512": "1ec1e3b2f73c26b19445d664822a8936e9076f4d8855a2ed5fac19786daa8da42da8fdc9526c4a53c227a82819a87ad8e73d5b4fc003f6519c50454c33014f04",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "xv94TkTM",
+      "slug": "controlling",
+      "title": "Controlling",
+      "versionId": "V6AbRm67",
+      "version": "26.3.4",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/xv94TkTM/versions/V6AbRm67/Controlling-fabric-26.3-26.3.4.jar",
+      "targetPath": "mods/Controlling-fabric-26.3-26.3.4.jar",
+      "kind": "mod",
+      "size": 87230,
+      "sha256": "5035cb0b29ad3b2e8513b3de061d90c00cd1e5d3a816f9ef22efd6cff74e0611",
+      "sha512": "a3b4d3f5d764421c247c61251a0ee60a612dd2c2df35a998341b910f2e502a514b20aad3cb47df0a202a62e84edaf512bb27331406553e6ea9203410e9c04751",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "QwxR6Gcd",
+      "slug": "debugify",
+      "title": "Debugify",
+      "versionId": "FMaS2nZn",
+      "version": "26.3.0.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/QwxR6Gcd/versions/FMaS2nZn/debugify-26.3.0.0.jar",
+      "targetPath": "mods/debugify-26.3.0.0.jar",
+      "kind": "mod",
+      "size": 355344,
+      "sha256": "88c86804997207a6438782fe4d42467cc797bec7de6e6a051cf8e2026a828f63",
+      "sha512": "921a2f31531990df93af4099cd7bece26886b7fc38021642ae32032e435b8686a0ee208dba4eb1ed0057e6e0b3332f990fb77778781afccfe0e52d28dfb07c26",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "T8MMXTpr",
+      "slug": "dripsounds",
+      "title": "Drip Sounds",
+      "versionId": "jKfe2bIe",
+      "version": "0.6.3+26.3-fabric",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/T8MMXTpr/versions/jKfe2bIe/Drip%20Sounds-0.6.3%2B26.3-Fabric.jar",
+      "targetPath": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
+      "kind": "mod",
+      "size": 70279,
+      "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86",
+      "sha512": "d8da93003f109aaa0d55a3705f8c32f60a1f51ea722a2c329b770ad0b1c4d847e493ae39b60db34c23f04ecfcb48030f4d037de0973186666d690e28e681d790",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "4I1XuqiY",
+      "slug": "entity-model-features",
+      "title": "[EMF] Entity Model Features",
+      "versionId": "vF6qLXsA",
+      "version": "3.3.12-fabric-26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/4I1XuqiY/versions/vF6qLXsA/entity_model_features-3.3.12-26.3-fabric.jar",
+      "targetPath": "mods/entity_model_features-3.3.12-26.3-fabric.jar",
+      "kind": "mod",
+      "size": 665386,
+      "sha256": "4a8b04d26c94909a3ba9f08972fb475e7d39f715f666f99a294017baaa37cb69",
+      "sha512": "4572fc065e757264947aff35a96d17d5e45d4b43e8e385b9a207f5380a8f43da5dbf8e10f30a7bc7cc4c0c8f7999717b4dd22d325667bdf8a0de6e839ad81efc",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "BVzZfTc1",
+      "slug": "entitytexturefeatures",
+      "title": "[ETF] Entity Texture Features",
+      "versionId": "svwZ2o4d",
+      "version": "7.2.7-fabric-26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/BVzZfTc1/versions/svwZ2o4d/entity_texture_features-7.2.7-26.3-fabric.jar",
+      "targetPath": "mods/entity_texture_features-7.2.7-26.3-fabric.jar",
+      "kind": "mod",
+      "size": 798322,
+      "sha256": "3c9d7640d53e01f4f09ac10547b02bd66aaf552c49b77581de0daa214cd36223",
+      "sha512": "69193c58d4d05e08fea9afa34cc47563e9b9e95aa2da276441085ade44ed36f8123b9cc1a2938f9ecac9aea6fd9ceb51120dd20f7284337a3bb592bc3b904336",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "P7dR8mSH",
+      "slug": "fabric-api",
+      "title": "Fabric API",
+      "versionId": "nJlcvFfj",
+      "version": "0.165.2+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nJlcvFfj/fabric-api-0.165.2%2B26.3.jar",
+      "targetPath": "mods/fabric-api-0.165.2+26.3.jar",
+      "kind": "mod",
+      "size": 1779306,
+      "sha256": "2612a078a5daa06d9a14cabad40fe66de36b8cb22ee8cdf346d5d9894478c392",
+      "sha512": "21ce87863ed73c4c871e072f13c5a7b00bd148a098c5064a5f381479d1ddd7c54b0f40ef7d17ce2ae5712deb647c5fcaf12cb72fb663fe8d958188e870b33de0",
+      "license": "Apache-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "Ha28R6CL",
+      "slug": "fabric-language-kotlin",
+      "title": "Fabric Language Kotlin",
+      "versionId": "SKW1BTL3",
+      "version": "1.14.2+kotlin.2.4.21",
+      "releaseType": "release",
+      "gameVersions": [
+        "1.14",
+        "1.14.1",
+        "1.14.2",
+        "1.14.3",
+        "1.14.4",
+        "1.15",
+        "1.15.1",
+        "1.15.2",
+        "1.16",
+        "1.16.1",
+        "1.16.2",
+        "1.16.3",
+        "1.16.4",
+        "1.16.5",
+        "1.17",
+        "1.17.1",
+        "1.18",
+        "1.18.1",
+        "1.18.2",
+        "1.19",
+        "1.19.1",
+        "1.19.2",
+        "1.19.3",
+        "1.19.4",
+        "1.20",
+        "1.20.1",
+        "1.20.2",
+        "1.20.3",
+        "1.20.4",
+        "1.20.5",
+        "1.20.6",
+        "1.21",
+        "1.21.1",
+        "1.21.10",
+        "1.21.11",
+        "1.21.2",
+        "1.21.3",
+        "1.21.4",
+        "1.21.5",
+        "1.21.6",
+        "1.21.7",
+        "1.21.8",
+        "1.21.9",
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/Ha28R6CL/versions/SKW1BTL3/fabric-language-kotlin-1.14.2%2Bkotlin.2.4.21.jar",
+      "targetPath": "mods/fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+      "kind": "mod",
+      "size": 8142878,
+      "sha256": "fbdbf5286ab9d65fedb49e6e01c15e338ae303eb7b9d8c7423d0a9bcfe526ef9",
+      "sha512": "7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d",
+      "license": "Apache-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "nSRLvOHG",
+      "slug": "fism",
+      "title": "Faster Iris Shadow Mapper [FISM]",
+      "versionId": "GXckg72l",
+      "version": "1.0.7",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/nSRLvOHG/versions/GXckg72l/fastershadowmapper%2B26.3-1.0.7.jar",
+      "targetPath": "mods/fastershadowmapper+26.3-1.0.7.jar",
+      "kind": "mod",
+      "size": 22703,
+      "sha256": "04f3a9110602c329bb6f3402f06e3564147279eeb2f5638cb2914d916701d853",
+      "sha512": "e89d733559a429aa511eb26b521468ceef411ce24ebeb5dab03fe6c86d1eed51f07925b1b03e28adaa7633355f4a6dc2cd7a8bc54ba7faf245c8812aa47a3caf",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "5eVpQJSP",
+      "slug": "fastserverpings",
+      "title": "Fast Server Pings",
+      "versionId": "mOd3UYYH",
+      "version": "1.1.5+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1-pre-1",
+        "26.1-pre-2",
+        "26.1-pre-3",
+        "26.1-rc-1",
+        "26.1-rc-2",
+        "26.1-rc-3",
+        "26.1-snapshot-1",
+        "26.1-snapshot-10",
+        "26.1-snapshot-11",
+        "26.1-snapshot-2",
+        "26.1-snapshot-3",
+        "26.1-snapshot-4",
+        "26.1-snapshot-5",
+        "26.1-snapshot-6",
+        "26.1-snapshot-7",
+        "26.1-snapshot-8",
+        "26.1-snapshot-9",
+        "26.1.1",
+        "26.1.1-rc-1",
+        "26.1.2",
+        "26.1.2-rc-1",
+        "26.2",
+        "26.2-pre-1",
+        "26.2-pre-2",
+        "26.2-pre-3",
+        "26.2-pre-4",
+        "26.2-pre-5",
+        "26.2-pre-6",
+        "26.2-rc-1",
+        "26.2-rc-2",
+        "26.2-snapshot-1",
+        "26.2-snapshot-2",
+        "26.2-snapshot-3",
+        "26.2-snapshot-4",
+        "26.2-snapshot-5",
+        "26.2-snapshot-6",
+        "26.2-snapshot-7",
+        "26.2-snapshot-8",
+        "26.3",
+        "26.3-pre-1",
+        "26.3-pre-2",
+        "26.3-pre-3",
+        "26.3-rc-1",
+        "26.3-rc-2",
+        "26.3-rc-3",
+        "26.3-snapshot-1",
+        "26.3-snapshot-10",
+        "26.3-snapshot-2",
+        "26.3-snapshot-3",
+        "26.3-snapshot-4",
+        "26.3-snapshot-5",
+        "26.3-snapshot-6",
+        "26.3-snapshot-7",
+        "26.3-snapshot-8",
+        "26.3-snapshot-9"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/5eVpQJSP/versions/mOd3UYYH/FastServerPings-1.1.5%2B26.3.jar",
+      "targetPath": "mods/FastServerPings-1.1.5+26.3.jar",
+      "kind": "mod",
+      "size": 61723,
+      "sha256": "8252f7cc55e88dcabd1950b3a554dc335569efbeeb3a660164d7ec392e4d4af6",
+      "sha512": "33987a90a3951b6069cdd7df5544bdf8b7465004666c19e0de294414038bf178e87d26e059379f1a944f8b05354fe35767d0705da689d05d3bd373c78361db8a",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "uXXizFIs",
+      "slug": "ferrite-core",
+      "title": "FerriteCore",
+      "versionId": "d5ddUdiB",
+      "version": "9.0.0-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "targetPath": "mods/ferritecore-9.0.0-fabric.jar",
+      "kind": "mod",
+      "size": 72677,
+      "sha256": "213966c72ed967acc7392beb28a866fba301ff56b9976c2e7801c2db7de6bf22",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "ohNO6lps",
+      "slug": "forge-config-api-port",
+      "title": "Forge Config API Port",
+      "versionId": "JpKvrr9J",
+      "version": "26.3.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/ohNO6lps/versions/JpKvrr9J/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+      "targetPath": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+      "kind": "mod",
+      "size": 609574,
+      "sha256": "95cc2bd7a943f910a54baf2f65acde301dcfb3d8aeff2c989c04c416d5a4a1cd",
+      "sha512": "b9339c21e14beec2eae0ca215317284bcaacef72e1d1dee8b3dfbe2de0eefaa758a172446df85419b6534557c479abe972d7d21f4ec194f2d436f9ed4329cb9f",
+      "license": "MPL-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "hYykXjDp",
+      "slug": "fzzy-config",
+      "title": "Fzzy Config",
+      "versionId": "YkOumqzV",
+      "version": "0.7.7+fix3+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/hYykXjDp/versions/YkOumqzV/fzzy_config-0.7.7%2Bfix3%2B26.3.jar",
+      "targetPath": "mods/fzzy_config-0.7.7+fix3+26.3.jar",
+      "kind": "mod",
+      "size": 2375413,
+      "sha256": "3d98c61215ae5eb2fe08db5cac6b0da08dc1b6f0a9ac082a3a9ead8eed736b2a",
+      "sha512": "bbf47ab921fec1215d6e59ab0d875b565c22bbf039ae985b6e64313412b66835c443006c428ac9b8ef7ba396a4e0aa2bb0d65126c95a595bc56376655cb1c9ee",
+      "license": "LicenseRef-TDL-M",
+      "addedDependency": false
+    },
+    {
+      "projectId": "pOinkRyW",
+      "slug": "handful",
+      "title": "Handful",
+      "versionId": "jJSR3X0W",
+      "version": "26.3+1.1.0-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/pOinkRyW/versions/jJSR3X0W/handful-26.3%2B1.1.0-fabric.jar",
+      "targetPath": "mods/handful-26.3+1.1.0-fabric.jar",
+      "kind": "mod",
+      "size": 69647,
+      "sha256": "c5e9440bb6d4a0e661680c3aeee0abee3e449f35297b8bc8fb724657cd018fcc",
+      "sha512": "a37f649df14f9a839ac312ed6db6620c0eedab346e4157eebf269b021b19d89332a1c565dfba3dda7c295cc200287474888e1666cbd1872ff53d5d349a61fabd",
+      "license": "LicenseRef-Handful-Non-Commercial-License",
+      "addedDependency": false
+    },
+    {
+      "projectId": "tEcWzCZz",
+      "slug": "held-item-info",
+      "title": "Held Item Info",
+      "versionId": "4rTrB3O6",
+      "version": "1.9.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/tEcWzCZz/versions/4rTrB3O6/held-item-info-1.9.3.jar",
+      "targetPath": "mods/held-item-info-1.9.3.jar",
+      "kind": "mod",
+      "size": 83067,
+      "sha256": "28bee15c1c3e98ca7c1757933131d9e517abb2b7b8c6a36c1f6a4dd0e85823e4",
+      "sha512": "25c929a0be5f6af5c0b6549c150083d14c9ed39be24a46b2aafda62e82f0e992d19d426ccbc0990a99364bc675b74289b3cbff87b7ebdfd6033a36248057aaa5",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "5faXoLqX",
+      "slug": "iceberg",
+      "title": "Iceberg",
+      "versionId": "zhVGUJyW",
+      "version": "1.4.3.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/5faXoLqX/versions/zhVGUJyW/Iceberg-26.3-fabric-1.4.3.1.jar",
+      "targetPath": "mods/Iceberg-26.3-fabric-1.4.3.1.jar",
+      "kind": "mod",
+      "size": 361211,
+      "sha256": "9d725cc2790c072619bf58846089f33615292af914bcd7b195cda4c5ae07387e",
+      "sha512": "22ab9c3394a289b16463c00116c44013e421bfca16f5370b92f32a193675322a9f47be47b21058721ecb2ce9ba534723bb1f39fd83e0c17dd0573d228a44ad4f",
+      "license": "CC-BY-NC-ND-4.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "5ZwdcRci",
+      "slug": "immediatelyfast",
+      "title": "ImmediatelyFast",
+      "versionId": "3MP9UR23",
+      "version": "1.17.1+26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3MP9UR23/ImmediatelyFast-Fabric-1.17.1%2B26.3.jar",
+      "targetPath": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "kind": "mod",
+      "size": 99586,
+      "sha256": "4b346661cd0811d98a6df8c9faeb8fafd9326ab88248430e8bec845ef1ff6dca",
+      "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
+      "license": "LGPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "YL57xq9U",
+      "slug": "iris",
+      "title": "Iris Shaders",
+      "versionId": "vTN4NRGW",
+      "version": "1.11.7+26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/YL57xq9U/versions/vTN4NRGW/iris-fabric-1.11.7%2Bmc26.3.jar",
+      "targetPath": "mods/iris-fabric-1.11.7+mc26.3.jar",
+      "kind": "mod",
+      "size": 2850938,
+      "sha256": "83ab4d3013dd56ac05ae503a2f596968911001c4ef3d82c59c5c79e64c34dd98",
+      "sha512": "d8d3312f77fc52a48e4a6cd836fda33669bdebcb4de0b8c0d30adc808b287330a533e0baef355cc1ce6336a26851d9775369a802a4666b7b7a6266af20088f42",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "b1fMg6sH",
+      "slug": "item-borders",
+      "title": "Item Borders",
+      "versionId": "pVZMoGZS",
+      "version": "1.3.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/b1fMg6sH/versions/pVZMoGZS/ItemBorders-26.3-fabric-1.3.3.jar",
+      "targetPath": "mods/ItemBorders-26.3-fabric-1.3.3.jar",
+      "kind": "mod",
+      "size": 23010,
+      "sha256": "954a772493561a86f96513cc7480dd614eb1ec085844ee9a5dda2be307f1863d",
+      "sha512": "434f79b4a7f3791a6646ddc7761050e7538b7558ad1ceb8ad8f03afd2367afad674c11c4caa2638e902a0242e6bb3646d0610ccac2e3c97fc46b3c1cef99d79d",
+      "license": "CC-BY-NC-ND-4.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "u6dRKJwZ",
+      "slug": "jei",
+      "title": "Just Enough Items (JEI)",
+      "versionId": "Zebwcvua",
+      "version": "31.14.0.72",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Zebwcvua/jei-26.3-fabric-31.14.0.72.jar",
+      "targetPath": "mods/jei-26.3-fabric-31.14.0.72.jar",
+      "kind": "mod",
+      "size": 2410982,
+      "sha256": "79d222604dd70517d2bd4c7e9cc3687ea5e777e0e249f4e9de6f0965bb0856fc",
+      "sha512": "5bbf0499207292d1e47fdc03139adec6dd90302b10648e7b283e4737631524d8c2b17ca9b7263b13f1fcdde9fd3f5867874b0a9c333c02bc55466dbbf8ce8ead",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "fQEb0iXm",
+      "slug": "krypton",
+      "title": "Krypton",
+      "versionId": "UugdIYJw",
+      "version": "0.3.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/fQEb0iXm/versions/UugdIYJw/krypton-0.3.2.jar",
+      "targetPath": "mods/krypton-0.3.2.jar",
+      "kind": "mod",
+      "size": 268849,
+      "sha256": "0b4a648b9c2f048247f849712aff58b2bac5b27b60c0072bb6bf493ad8b79fef",
+      "sha512": "d1d57ebd41395b75b01f130cd9503eb8d208212424a399ff9f367f50be8fbc1c6472442b33c686e777c3148f6a609520e8fb732c755157c358cb207fd4d1123a",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "yBW8D80W",
+      "slug": "lambdynamiclights",
+      "title": "LambDynamicLights - Dynamic Lights",
+      "versionId": "rylKnJ4M",
+      "version": "4.13.0+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/yBW8D80W/versions/rylKnJ4M/lambdynamiclights-4.13.0%2B26.3.jar",
+      "targetPath": "mods/lambdynamiclights-4.13.0+26.3.jar",
+      "kind": "mod",
+      "size": 1345715,
+      "sha256": "b7550288423affed86370acd80d064876d7e256f5489461b7ff7941627552ab2",
+      "sha512": "67c37ca7d619bd7f2b0dc02217070c20e34fb3bb3363d4e23f5ef9ca90b1b58adb223fab73639a3499d366497316f1eb297d2759f3ffb976467b4759f784619d",
+      "license": "LicenseRef-Lambda-License",
+      "addedDependency": false
+    },
+    {
+      "projectId": "WKwQAwke",
+      "slug": "libjf",
+      "title": "LibJF",
+      "versionId": "S0d8Wc3k",
+      "version": "26.3.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/WKwQAwke/versions/S0d8Wc3k/libjf-26.3.1.jar",
+      "targetPath": "mods/libjf-26.3.1.jar",
+      "kind": "mod",
+      "size": 1720205,
+      "sha256": "1b236e7f12ec4cf78e1c7db6406638492abab99f106f7af18d38a245e40e07e2",
+      "sha512": "5ec5183fbf8b045b986cf0534dac39dee62934fd86dd1255286f5b6a55f6ee499782d4a4d873fc81cde3ec8337af5f0e36125f3b67fa39744a9b2082dc6d6051",
+      "license": "LGPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "gvQqBUqZ",
+      "slug": "lithium",
+      "title": "Lithium",
+      "versionId": "fWv5bnZk",
+      "version": "mc26.3-0.26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/fWv5bnZk/lithium-fabric-0.26.3%2Bmc26.3.jar",
+      "targetPath": "mods/lithium-fabric-0.26.3+mc26.3.jar",
+      "kind": "mod",
+      "size": 919892,
+      "sha256": "103b6aab3932f119155565254a3f33b1be0da26b9bf7a5eec24851542144fc78",
+      "sha512": "2ca92fb530135d2baddf0ba4cc4f93976234876a38c4aa02b487b2552400f005afcfbeebf5373fb4396fe2020537a42d7597b8da5a52b904355ef51d5fef07ad",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "gPCdW0Wr",
+      "slug": "make_bubbles_pop",
+      "title": "Make Bubbles Pop",
+      "versionId": "CAFPNCYd",
+      "version": "0.3.4-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/gPCdW0Wr/versions/CAFPNCYd/make_bubbles_pop-0.3.4-fabric-mc26.2.x.jar",
+      "targetPath": "mods/make_bubbles_pop-0.3.4-fabric-mc26.2.x.jar",
+      "kind": "mod",
+      "size": 30757,
+      "sha256": "00beaad4e7e0b8265f8177dc8e581906cd2fd65beab65d991bd1707f6d84235a",
+      "sha512": "c5f4e6ecf5029014a6f3ca4fea156700dca522cb91ce3bca8f1b1c58c6d4e70239821b1bd55964d44ef06c82f31affbcbe392637f1a429cbf8b817536b88ea28",
+      "license": "LicenseRef-Custom-License",
+      "addedDependency": false
+    },
+    {
+      "projectId": "7tEfOcA7",
+      "slug": "mezzconfig",
+      "title": "MezzConfig",
+      "versionId": "mMKDfHk4",
+      "version": "0.6.11",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/7tEfOcA7/versions/mMKDfHk4/mezz_config-26.3-fabric-0.6.11.jar",
+      "targetPath": "mods/mezz_config-26.3-fabric-0.6.11.jar",
+      "kind": "mod",
+      "size": 390121,
+      "sha256": "7bae47ddbe2c8a135fb583fe9a5b1eeb21024d054e680a426b8f0f25c3f3bd41",
+      "sha512": "c8084e5f77c396fed196565f9fae88cde356a8fd10d5a94677515ef3b761e2c74d8d205fddfddc21700105e7dfc8729b3d93ee6a8d0c041c6f2e18f6aca8928a",
+      "license": "MIT",
+      "addedDependency": true
+    },
+    {
+      "projectId": "codAaoxh",
+      "slug": "midnightlib",
+      "title": "MidnightLib",
+      "versionId": "G9RaNHAC",
+      "version": "1.10.0+26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/codAaoxh/versions/G9RaNHAC/midnightlib-fabric-1.10.0%2B26.3.jar",
+      "targetPath": "mods/midnightlib-fabric-1.10.0+26.3.jar",
+      "kind": "mod",
+      "size": 65973,
+      "sha256": "026883c754e53e13726c3dbe31bd661533ece702c0c20bbc9415a5deb1b74b29",
+      "sha512": "e9988e031aca82ea8f9171df706cd4307a4ccc66a133642ab20c2c65c241bc7aa506699d6d9901bc1305f0070e45c9dcd40e5e1f474e0ddf6092320ff4b6b517",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "mOgUt4GM",
+      "slug": "modmenu",
+      "title": "Mod Menu",
+      "versionId": "kyy7dbrZ",
+      "version": "21.0.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/mOgUt4GM/versions/kyy7dbrZ/modmenu-21.0.0.jar",
+      "targetPath": "mods/modmenu-21.0.0.jar",
+      "kind": "mod",
+      "size": 856779,
+      "sha256": "837812c6c98d66141db7b5dcae668f27fb78d557e8f4c0c89912985fc26a5e6f",
+      "sha512": "588c0c557963f4778572ee81bfafc190b332c26d5926c5fe7e3e1614dcf8e14f58e3bc80a97694521dd05907e9753a7c8575048ea769e4dbf40a3db74a4e2606",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "8qkXwOnk",
+      "slug": "morechathistory",
+      "title": "More Chat History",
+      "versionId": "qpDhYv1Y",
+      "version": "2.0.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/8qkXwOnk/versions/qpDhYv1Y/morechathistory-2.0.0.jar",
+      "targetPath": "mods/morechathistory-2.0.0.jar",
+      "kind": "mod",
+      "size": 3773,
+      "sha256": "5a98a8c5b5ab9f6e34393ea62ba462e17c696d4319fdeeaf98f516e11afc3587",
+      "sha512": "e85558f3effe8baee6394b61f48981989d22e181a3b8772c0f521022914d4c3603785e0e23a8df4a5e6ce9407c6abb8cf7d73183901908227a5623daadf30d67",
+      "license": "CC0-1.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "51shyZVL",
+      "slug": "moreculling",
+      "title": "More Culling",
+      "versionId": "5jIORlSK",
+      "version": "1.9.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/51shyZVL/versions/5jIORlSK/moreculling-fabric-26.3-1.9.1.jar",
+      "targetPath": "mods/moreculling-fabric-26.3-1.9.1.jar",
+      "kind": "mod",
+      "size": 297173,
+      "sha256": "29dae8871d97b44ea353957a5b758b90753f4a9d8502d004a5308269dcdf5eb2",
+      "sha512": "93ae8cfe7b07391ca2966a86a60798fe7f37c2092545ed52a74d01a405b66cc5ecb236e303dc5c966a5d1ac20480e88c4f35b1d7b75a31c790a32bf58551a909",
+      "license": "GPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "aC3cM3Vq",
+      "slug": "mouse-tweaks",
+      "title": "Mouse Tweaks",
+      "versionId": "LeMuMhLv",
+      "version": "26.3-2.31-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/LeMuMhLv/MouseTweaks-fabric-mc26.3-2.31.jar",
+      "targetPath": "mods/MouseTweaks-fabric-mc26.3-2.31.jar",
+      "kind": "mod",
+      "size": 74569,
+      "sha256": "7fa35df568c870c45fd144dc9a54139459ded823615dda32bc09d9025831e655",
+      "sha512": "61c011308b5d1d0b2163473cbbc1ad0f1b3ac873b77e3e9ff67ccb437a946fbe5f34077281ebd2b91647324969d319f6499ac4b319cfcb9ea027bac47a52c081",
+      "license": "BSD-3-Clause",
+      "addedDependency": false
+    },
+    {
+      "projectId": "AtOSAunf",
+      "slug": "obe",
+      "title": "Optimized Block Entities [OBE]",
+      "versionId": "CCh1GsUc",
+      "version": "1.2.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/AtOSAunf/versions/CCh1GsUc/obe%2B26.3-1.2.1.jar",
+      "targetPath": "mods/obe+26.3-1.2.1.jar",
+      "kind": "mod",
+      "size": 257621,
+      "sha256": "95f302b14a76e0b22e859759e081b8362ebae71f5af4dea81f15d4ac36e7e632",
+      "sha512": "689729cb7eb49e29f5da99ce35b3ee3282e42cd2c803b5cddfc1ed24a68dc6d6f1888b2ad65bc334086975cd95764753e9ef25244bcf3faa94d1b543561c7f6b",
+      "license": "LGPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "XD7XOrAF",
+      "slug": "overflowing-bars",
+      "title": "Overflowing Bars",
+      "versionId": "ZHqDQjLH",
+      "version": "26.3.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/XD7XOrAF/versions/ZHqDQjLH/overflowingbars-v26.3.0-mc26.3.x%2Bfabric.jar",
+      "targetPath": "mods/overflowingbars-v26.3.0-mc26.3.x+fabric.jar",
+      "kind": "mod",
+      "size": 88306,
+      "sha256": "f1e2b6f718cdf4d7a068bf929d6f894e7dbb7cfce0e801ff7144f700028688b5",
+      "sha512": "afb3597a47618c7b7395418322271c0500f2c438f7fe97e4b107c745f9e035a18701309ddbf61244f072dbc83b41c90fbb7eadf68d921a356cd84e96560ff48d",
+      "license": "MPL-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "RSeLon5O",
+      "slug": "particle-core",
+      "title": "Particle Core",
+      "versionId": "NPLw1nMG",
+      "version": "0.3.3+fix1+26.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/RSeLon5O/versions/NPLw1nMG/particle_core-0.3.3%2Bfix1%2B26.2.jar",
+      "targetPath": "mods/particle_core-0.3.3+fix1+26.2.jar",
+      "kind": "mod",
+      "size": 141191,
+      "sha256": "63faafcec078ea567a410f75fe449ae6895d29028686a144c18e5121c9552a6b",
+      "sha512": "7818227221913c2be92f7ef2882abfa85629e126fdd86c5715772df27334c1774aa30a87e88cd373d7d65cebdde2576592b10767ac62fcb5de2cf54d41a8bca5",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "eXts2L7r",
+      "slug": "placeholder-api",
+      "title": "Text Placeholder API",
+      "versionId": "lXytLqWj",
+      "version": "3.2.0+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3",
+        "26.3-pre-3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/eXts2L7r/versions/lXytLqWj/placeholder-api-3.2.0%2B26.3.jar",
+      "targetPath": "mods/placeholder-api-3.2.0+26.3.jar",
+      "kind": "mod",
+      "size": 254959,
+      "sha256": "d9a5351b42a8d79cfc2e7f2a471472f9e4dff3b13874c8d420dbb93600b91a85",
+      "sha512": "eb2bb31e51068aad2581b7864ea7b11b1209ba1c2b27551cd5837d9b312b818b73bb47c06374b46b99b73401c62c6b6c115f702c55aed6afd467ad8ad6448de4",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "aaRl8GiW",
+      "slug": "prickle",
+      "title": "Prickle",
+      "versionId": "aPdekuq6",
+      "version": "26.3.0.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/aaRl8GiW/versions/aPdekuq6/PrickleMC-fabric-MC26.3-26.3.0.2.jar",
+      "targetPath": "mods/PrickleMC-fabric-MC26.3-26.3.0.2.jar",
+      "kind": "mod",
+      "size": 85386,
+      "sha256": "87e1559cdb66684784e25eb08e096f6918e81f6b3c473588a491295ea8bf9682",
+      "sha512": "8ac58d09d441e6c88c39b3e1f069ae674959c991389e35b27fa1f3e3a18ea1424d095697751e5618dd296b4eb120fe622ada7cd2214fd6bcfb2cafe398f9bffb",
+      "license": "LGPL-2.1-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "1OE8wbN0",
+      "slug": "prism-lib",
+      "title": "Prism",
+      "versionId": "ETN2U7Rc",
+      "version": "1.1.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/1OE8wbN0/versions/ETN2U7Rc/Prism-26.3-fabric-1.1.3.jar",
+      "targetPath": "mods/Prism-26.3-fabric-1.1.3.jar",
+      "kind": "mod",
+      "size": 60462,
+      "sha256": "2abadba0325de2e50d428f6275d7c21a67c6b4a3fa3020f06c127f0523e0dbb5",
+      "sha512": "fe6c9760c85ca6157e3219b1d61004ab8b2190a5ae9ccd1475a4ed2eec121dcf6c02883bb7575b4a31667c4f2d477d92081656c582f5274ee85a262fa9fb874f",
+      "license": "CC-BY-NC-ND-4.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "QAGBst4M",
+      "slug": "puzzles-lib",
+      "title": "Puzzles Lib",
+      "versionId": "b1UA02v8",
+      "version": "26.3.17",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/QAGBst4M/versions/b1UA02v8/puzzleslib-v26.3.17-mc26.3.x%2Bfabric.jar",
+      "targetPath": "mods/puzzleslib-v26.3.17-mc26.3.x+fabric.jar",
+      "kind": "mod",
+      "size": 1094042,
+      "sha256": "f5ce767fb44b9f791ea8dde092248b9e5479942421ff9165b4c8561b3a04519b",
+      "sha512": "6366724a2eb5320b02feacb0983fdd66bf8615c17d7a44426264434222acbc7462ab0c0b81756ae3a11aa82e32a584fae774fccd0f4abfd0db5535747ff74c40",
+      "license": "MPL-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "Bh37bMuy",
+      "slug": "reeses-sodium-options",
+      "title": "Reese's Sodium Options",
+      "versionId": "EfchygKx",
+      "version": "mc26.3-2.2.5+fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/Bh37bMuy/versions/EfchygKx/reeses-sodium-options-fabric-2.2.5%2Bmc26.3.jar",
+      "targetPath": "mods/reeses-sodium-options-fabric-2.2.5+mc26.3.jar",
+      "kind": "mod",
+      "size": 258082,
+      "sha256": "b692acb0f84d7477deae48e2ba0908e1913c0d87db53daa4d23cbe646e9028f0",
+      "sha512": "9c6f335618c1ec03cf9030cd88cdc32be5457bf4fbabd49c76ed68df53530730cf4681ec3742f2c6efbd48cb2b784f24c636977a95d78df62af1214ec5488be0",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "ZP7xHXtw",
+      "slug": "rrls",
+      "title": "Remove Reloading Screen",
+      "versionId": "CAVJGGfj",
+      "version": "5.2.8+mc26.3",
+      "releaseType": "alpha",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/CAVJGGfj/rrls-5.2.8%2Bmc.26.3.jar",
+      "targetPath": "mods/rrls-5.2.8+mc.26.3.jar",
+      "kind": "mod",
+      "size": 117764,
+      "sha256": "ab0fda8a8421da7dce8921da30d4dd634a9863b25d99fde5488270e57b95d572",
+      "sha512": "642eea5dac162c7273f2426cbe3c38d7239a4630924ce05e91ea43bb1e8bca4d780594c4bd8728bd9239eda6859c167b79e6dee3cdb4ed3f0b118186c4e311a9",
+      "license": "OSL-3.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "fuuu3xnx",
+      "slug": "searchables",
+      "title": "Searchables",
+      "versionId": "wV79bLRS",
+      "version": "1.0.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/fuuu3xnx/versions/wV79bLRS/Searchables-fabric-26.3-1.0.3.jar",
+      "targetPath": "mods/Searchables-fabric-26.3-1.0.3.jar",
+      "kind": "mod",
+      "size": 79857,
+      "sha256": "63747116b8903a6ea877c89fc5930c8e366a2abeabc376dc8c00e1b64b05c6b0",
+      "sha512": "70d4b55990beaa0a5902d8d1b92243430a0e3abaab177dd2273c0996fba6eac566f727802f78be3a9498feac71f7e83b500d0844ae30f33666cf90ee7f167b35",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "zV5r3pPn",
+      "slug": "3dskinlayers",
+      "title": "3D Skin Layers",
+      "versionId": "gjM2TO0L",
+      "version": "1.11.4",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/zV5r3pPn/versions/gjM2TO0L/skinlayers3d-fabric-1.11.4-mc26.3.jar",
+      "targetPath": "mods/skinlayers3d-fabric-1.11.4-mc26.3.jar",
+      "kind": "mod",
+      "size": 1892299,
+      "sha256": "82450ed109221b571f60f6115c31a384f9cfb072deb5135b11c16febce672387",
+      "sha512": "1a93ba9f726f8053e111abbe225f67b85e74bdfb78955711218ef103e670bc2c0f011f5911bf725686b79a1b85cecbb1ba733bf1b2eaa2856e53c4f842680627",
+      "license": "LicenseRef-tr7zw-Protective-License",
+      "addedDependency": false
+    },
+    {
+      "projectId": "PtjYWJkn",
+      "slug": "sodium-extra",
+      "title": "Sodium Extra",
+      "versionId": "fs5l9Q1U",
+      "version": "mc26.3-0.9.5+fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/PtjYWJkn/versions/fs5l9Q1U/sodium-extra-fabric-0.9.5%2Bmc26.3.jar",
+      "targetPath": "mods/sodium-extra-fabric-0.9.5+mc26.3.jar",
+      "kind": "mod",
+      "size": 481973,
+      "sha256": "486d54cd1914e8c8e49c2f02b3e760f1a0d64c0d242ae175870784582b374dc2",
+      "sha512": "785632a8e0081a207124ad72f0862216902b89f40d4133d91b9f9553c0fe345478685630505eaba2fd6e49fdcc388414dd1ad9694cd15a0c29a8fbe0bec8d022",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    },
+    {
+      "projectId": "AANobbMI",
+      "slug": "sodium",
+      "title": "Sodium",
+      "versionId": "bAZQdGpg",
+      "version": "mc26.3-0.9.2-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar",
+      "targetPath": "mods/sodium-fabric-0.9.2+mc26.3.jar",
+      "kind": "mod",
+      "size": 1908068,
+      "sha256": "87a5bb39f7e6e41106e77f122f82fc93f9d3bc0b6ebcb746b314172a446a287a",
+      "sha512": "f3f260f204b8ce5e8777c2c73f537956755ec61f3817b0b78b5e5568e8aa40f14891f146475075109747665c7c88a45ca0ca9a8df3c68d79c58ecdaa8d8c4b93",
+      "license": "LicenseRef-Polyform-Shield-1.0.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "696WgnvT",
+      "slug": "sodium-extra-information",
+      "title": "Sodium Extra Information",
+      "versionId": "XM8gMY5X",
+      "version": "2.9.1",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/696WgnvT/versions/XM8gMY5X/SodiumExtraInformation-fabric-2.9.1.jar",
+      "targetPath": "mods/SodiumExtraInformation-fabric-2.9.1.jar",
+      "kind": "mod",
+      "size": 64201,
+      "sha256": "4e3116dbe78ab6de35fa3bdac3b28b4fd6e0a959d227c641888b410560b531ac",
+      "sha512": "5b90a10bb9832846014a71e287294ed5bd1f463925bd2ed5353eae53cdbbb829025b7c0f3dfdeecca4f4f43fe0cc6f6c0c8ea3d8a07ffc6ab7af8b8f6313106b",
+      "license": "GPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "sBn7rVvc",
+      "slug": "tlib",
+      "title": "TLib",
+      "versionId": "4shvVPZP",
+      "version": "1.5.0-26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/sBn7rVvc/versions/4shvVPZP/tlib-fabric-1.5.0-26.3.jar",
+      "targetPath": "mods/tlib-fabric-1.5.0-26.3.jar",
+      "kind": "mod",
+      "size": 231814,
+      "sha256": "c7ec714ad95e87afc5b80916b988b3f7b9c002e4bb59298752ff384d265434f6",
+      "sha512": "297d3c0ae2d5baa1967092a9b72ebfd90b78ecba5254563d989be32cb82d65f195352e8ddea25ddd555e7670b2e384f77913d41038cdc4defd3d60a4e8e34c02",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "CYQ7VYrM",
+      "slug": "toadlib",
+      "title": "ToadLib",
+      "versionId": "vgv1SzFq",
+      "version": "1.5.2-26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/CYQ7VYrM/versions/vgv1SzFq/ToadLib-1.5.2-26.3-fabric.jar",
+      "targetPath": "mods/ToadLib-1.5.2-26.3-fabric.jar",
+      "kind": "mod",
+      "size": 437845,
+      "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
+      "sha512": "92b88ecd45791c68767e2918669da5aff4c9693679028d930a56bef7571ff337cdebd24b20e43f0667a10ec516e3f7d9b6e6cecd57c4351fdecd45d2356f5f4f",
+      "license": "GPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "rI0hvYcd",
+      "slug": "visuality",
+      "title": "Visuality",
+      "versionId": "BNe9kpJ7",
+      "version": "0.7.15+26.3",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/rI0hvYcd/versions/BNe9kpJ7/visuality-0.7.15%2B26.3.jar",
+      "targetPath": "mods/visuality-0.7.15+26.3.jar",
+      "kind": "mod",
+      "size": 81970,
+      "sha256": "9810f96dc433719eb0c6e02229930308e708b5698c12c596e44c7d563b789f63",
+      "sha512": "90145cad547d329d5134eabbf45c7f35b1d0ce3ff2bcef8a1b187dc33723121b1a235c0cc259043588835b0cb7b31cba4aa84d738be810f0ea073308bec2eb4a",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "kfqD1JRw",
+      "slug": "visual-workbench",
+      "title": "Visual Workbench",
+      "versionId": "rcsB2H1O",
+      "version": "26.3.0",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/kfqD1JRw/versions/rcsB2H1O/visualworkbench-v26.3.0-mc26.3.x%2Bfabric.jar",
+      "targetPath": "mods/visualworkbench-v26.3.0-mc26.3.x+fabric.jar",
+      "kind": "mod",
+      "size": 64535,
+      "sha256": "4fb89de55a51567c2bae98041bbdfb1f746eb9c0fa3a590ddd186ede94cf1de1",
+      "sha512": "52006eaa57053a2f6cba75a0032a81d179f1a47cc4982e391ea5a380179b9b7aaf349afcd5ac3344dcd05e1b0e224f91cf6b1a1135698a7685f1321470966ad0",
+      "license": "MPL-2.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "9eGKb6K1",
+      "slug": "simple-voice-chat",
+      "title": "Simple Voice Chat",
+      "versionId": "x9jLR94Q",
+      "version": "fabric-2.6.27+26.3",
+      "releaseType": "beta",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar",
+      "targetPath": "mods/voicechat-fabric-2.6.27+26.3.jar",
+      "kind": "mod",
+      "size": 5611159,
+      "sha256": "9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153",
+      "sha512": "f2de66761c0f249bb0f9a4b348f98b97ab4e89d3ed3fd37638420364b7431b757933aa08c0cc3e7ba3dd85a602d6c2de313c2309fc587e93cabf31fc5f6df27e",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "addedDependency": false
+    },
+    {
+      "projectId": "7P86n6Vg",
+      "slug": "walksylib",
+      "title": "WalksyLib",
+      "versionId": "xWphfskv",
+      "version": "2.0.5+26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/7P86n6Vg/versions/xWphfskv/WalksyLib-2.0.5%2B26.3.jar",
+      "targetPath": "mods/WalksyLib-2.0.5+26.3.jar",
+      "kind": "mod",
+      "size": 1797682,
+      "sha256": "6f2027557354f60a05564fa3bd87047d28d9421c3964ee91d36f299ed50593d3",
+      "sha512": "b7b77dd6201b36c81280271ca2b64cec2ddba4ecfb7ec1987ee4b74a331dc07c4643e8f082bea7284ab93e78178e8d783b7f11fb08f95c7f62341f28c3fcee4e",
+      "license": "MIT",
+      "addedDependency": false
+    },
+    {
+      "projectId": "1bokaNcj",
+      "slug": "xaeros-minimap",
+      "title": "Xaero's Minimap",
+      "versionId": "MfxfgXaO",
+      "version": "fabric-26.3-26.6.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/1bokaNcj/versions/MfxfgXaO/xaerominimap-fabric-26.3-26.6.2.jar",
+      "targetPath": "mods/xaerominimap-fabric-26.3-26.6.2.jar",
+      "kind": "mod",
+      "size": 2233189,
+      "sha256": "418f8b1481cfa133d366c2224ecddec79cc466152754febcb1b386137e2d5f71",
+      "sha512": "edf57b80cfe0e0fe229728a6babc3b25c364c07a0406bcdb3a21f73fc225b98954c68ff456c7b1af3182c48512f29d47238ddc501dbfd5eaca0a4609fddcc280",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "addedDependency": false
+    },
+    {
+      "projectId": "NcUtCpym",
+      "slug": "xaeros-world-map",
+      "title": "Xaero's World Map",
+      "versionId": "VM8lNSSM",
+      "version": "fabric-26.3-1.47.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/NcUtCpym/versions/VM8lNSSM/xaeroworldmap-fabric-26.3-1.47.2.jar",
+      "targetPath": "mods/xaeroworldmap-fabric-26.3-1.47.2.jar",
+      "kind": "mod",
+      "size": 1488669,
+      "sha256": "815fbfd7da1e0c3b6a7a05227b7b342c7857fe6ab0fe42f072e14f8dfc19e1f8",
+      "sha512": "cac3c0fb3121ddebc7f073571dcbce5f1811ca001ea94ef03c1da667e8a3413144f570c4b593f632358eff98fa138631ed7907fd1bd5da7d43c037ea782125fb",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "addedDependency": false
+    },
+    {
+      "projectId": "SeCuopwJ",
+      "slug": "xxl-packets",
+      "title": "XXL Packets",
+      "versionId": "DCI8egH7",
+      "version": "1.0.6-26.x.x-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/SeCuopwJ/versions/DCI8egH7/xlpackets-1.0.6.jar",
+      "targetPath": "mods/xlpackets-1.0.6.jar",
+      "kind": "mod",
+      "size": 14607,
+      "sha256": "db6283890c681ee2a0fccaa1a2c68a90b25d05c8c3c2719e7d087e3fbcd9fdfb",
+      "sha512": "9fc6eda261ebeb3a972d36fdbc10be654c182574ec3950baf7f721b1f131e699d47b4be1a8326b90e2c37a3a895c20be514f14b2cf6b3736b3a904b9f47920bd",
+      "license": "CC0-1.0",
+      "addedDependency": false
+    },
+    {
+      "projectId": "1eAoo2KR",
+      "slug": "yacl",
+      "title": "YetAnotherConfigLib (YACL)",
+      "versionId": "s9SjoFu1",
+      "version": "3.9.7+26.3-fabric",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/1eAoo2KR/versions/s9SjoFu1/yet_another_config_lib_v3-3.9.7%2B26.3-fabric.jar",
+      "targetPath": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
+      "kind": "mod",
+      "size": 1125377,
+      "sha256": "c52d41d444522d9abba994cd4c4ee2e71a065d7c31010f92a9959b80ccb4b0f5",
+      "sha512": "f3957028dd31cae78f08aee3e768f61bd12c4c8423257d357bc3c1a2172047c769d37901f99775c7ffff1e5ee794025dc72738b2869cab06f1c2811841d68b24",
+      "license": "LGPL-3.0-or-later",
+      "addedDependency": false
+    },
+    {
+      "projectId": "w7ThoJFB",
+      "slug": "zoomify",
+      "title": "Zoomify (Zoom)",
+      "versionId": "RUBpNu00",
+      "version": "2.17.0+mc26.3",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/w7ThoJFB/versions/RUBpNu00/zoomify-2.17.0%2Bmc26.3-universal.jar",
+      "targetPath": "mods/zoomify-2.17.0+mc26.3-universal.jar",
+      "kind": "mod",
+      "size": 579146,
+      "sha256": "134edcc2992d2f6c3793746101dec1aba3ef02f046024fd280afb09094593027",
+      "sha512": "1c5bc8e46a3575847584bb6993034dbe7d8060be32ee676c473d36bd4bbbc4df21d03a8f3b3f8904e42312667e9716050cca2cf7a098c8ebf6985d52eea4d637",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false
+    }
+  ]
+}
