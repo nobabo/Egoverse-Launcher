@@ -184,11 +184,17 @@ pub(crate) fn validate_zip_archive_limits(
                 error,
             )
         })?;
+        let file_name = file
+            .name()
+            .map_err(|error| {
+                contextual_error(
+                    &format!("압축 파일 엔트리 이름을 읽지 못했습니다 (index: {index})"),
+                    error,
+                )
+            })?
+            .into_owned();
         let enclosed_path = file.enclosed_name().ok_or_else(|| {
-            format!(
-                "압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {}",
-                file.name()
-            )
+            format!("압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {file_name}")
         })?;
         if !seen_paths.insert(enclosed_path.to_path_buf()) {
             return Err(format!(
@@ -199,7 +205,7 @@ pub(crate) fn validate_zip_archive_limits(
 
         account_zip_entry(
             &enclosed_path,
-            file.name(),
+            &file_name,
             file.is_dir(),
             file.size(),
             limits,
@@ -262,11 +268,17 @@ where
                 error,
             )
         })?;
+        let file_name = file
+            .name()
+            .map_err(|error| {
+                contextual_error(
+                    &format!("압축 파일 엔트리 이름을 읽지 못했습니다 (index: {index})"),
+                    error,
+                )
+            })?
+            .into_owned();
         let enclosed_path = file.enclosed_name().ok_or_else(|| {
-            format!(
-                "압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {}",
-                file.name()
-            )
+            format!("압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {file_name}")
         })?;
         if !seen_paths.insert(enclosed_path.to_path_buf()) {
             return Err(format!(
@@ -277,7 +289,7 @@ where
 
         account_zip_entry(
             &enclosed_path,
-            file.name(),
+            &file_name,
             file.is_dir(),
             file.size(),
             limits,
@@ -1140,6 +1152,87 @@ pub(crate) fn ensure_cached_artifact_with_checksum(
 #[cfg(test)]
 mod launch_download_resume_tests {
     use super::*;
+
+    fn write_zip_name_fixture(path: &Path, names: &[&str]) {
+        let archive_file = File::create(path).expect("archive should be created");
+        let mut archive = zip::ZipWriter::new(archive_file);
+        for name in names {
+            archive
+                .start_file(name, zip::write::SimpleFileOptions::default())
+                .expect("archive entry should start");
+            archive
+                .write_all(b"fixture")
+                .expect("archive entry should be written");
+        }
+        archive.finish().expect("archive should finish");
+    }
+
+    #[test]
+    fn zip_names_preserve_utf8_and_legacy_encoding_during_validation_and_extraction() {
+        let directory = std::env::temp_dir().join(format!(
+            "egoverse-zip-names-test-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        fs::create_dir_all(&directory).expect("test directory should be created");
+        let archive_path = directory.join("names.zip");
+        let destination = directory.join("extracted");
+        write_zip_name_fixture(&archive_path, &["config/설정.txt", "config/cafX.txt"]);
+        // Replace the placeholder in both ZIP headers with the CP437 byte for é.
+        let mut archive_bytes = fs::read(&archive_path).expect("archive should be readable");
+        let placeholder = b"config/cafX.txt";
+        let name_offsets: Vec<usize> = archive_bytes
+            .windows(placeholder.len())
+            .enumerate()
+            .filter_map(|(index, bytes)| (bytes == placeholder).then_some(index))
+            .collect();
+        assert_eq!(name_offsets.len(), 2);
+        for offset in name_offsets {
+            archive_bytes[offset + b"config/caf".len()] = 0x82;
+        }
+        fs::write(&archive_path, archive_bytes).expect("legacy name fixture should be written");
+
+        assert_eq!(
+            validate_zip_archive_limits(&archive_path, CLIENT_ZIP_EXTRACTION_LIMITS)
+                .expect("encoded names should pass preflight"),
+            2
+        );
+        extract_zip_file_with_limits(&archive_path, &destination, CLIENT_ZIP_EXTRACTION_LIMITS)
+            .expect("encoded names should extract");
+        for name in ["config/설정.txt", "config/café.txt"] {
+            assert_eq!(
+                fs::read(destination.join(name)).expect("decoded file name should be preserved"),
+                b"fixture"
+            );
+        }
+        fs::remove_dir_all(directory).expect("test directory should be removed");
+    }
+
+    #[test]
+    fn zip_validation_and_extraction_reject_parent_traversal() {
+        let directory = std::env::temp_dir().join(format!(
+            "egoverse-zip-traversal-test-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        fs::create_dir_all(&directory).expect("test directory should be created");
+        let archive_path = directory.join("traversal.zip");
+        let destination = directory.join("extracted");
+        write_zip_name_fixture(&archive_path, &["../outside.txt"]);
+
+        let preflight_error =
+            validate_zip_archive_limits(&archive_path, CLIENT_ZIP_EXTRACTION_LIMITS)
+                .expect_err("parent traversal should fail preflight");
+        let extraction_error =
+            extract_zip_file_with_limits(&archive_path, &destination, CLIENT_ZIP_EXTRACTION_LIMITS)
+                .expect_err("parent traversal should fail extraction");
+        for error in [preflight_error, extraction_error] {
+            assert!(error.contains("허용되지 않은 경로"));
+            assert!(error.contains("../outside.txt"));
+        }
+        assert!(!directory.join("outside.txt").exists());
+        fs::remove_dir_all(directory).expect("test directory should be removed");
+    }
 
     #[test]
     pub(crate) fn zip_budget_checks_depth_count_and_uncompressed_size() {
