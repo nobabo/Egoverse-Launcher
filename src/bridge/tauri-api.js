@@ -38,6 +38,9 @@ export function createLauncherBridge(){
         signIn(){
             return invoke('sign_in')
         },
+        cancelSignIn(){
+            return invoke('cancel_sign_in')
+        },
         signOut(profileId = null){
             return invoke('sign_out', { profileId })
         },

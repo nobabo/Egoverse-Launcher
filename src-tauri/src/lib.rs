@@ -91,6 +91,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_bootstrap,
             commands::sign_in,
+            commands::cancel_sign_in,
             commands::sign_out,
             commands::select_account,
             commands::select_data_directory,

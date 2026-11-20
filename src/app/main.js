@@ -307,9 +307,11 @@ function renderAccountStack(){
     })
 
     const actionPending = state.pendingAction != null
+    const signingIn = state.pendingAction === 'sign-in'
     const renderSignature = JSON.stringify({
         activeProfileId: auth?.profileId ?? null,
         actionPending,
+        signingIn,
         accounts: accounts.map(account => [account.profileId, account.playerName])
     })
 
@@ -317,16 +319,21 @@ function renderAccountStack(){
         return
     }
 
+    const addButtonLabel = signingIn ? 'Microsoft 로그인 취소' : 'Microsoft 계정 추가'
     const addButton = el('button', {
         className: 'account-stack-add',
         attrs: {
             type: 'button',
-            'aria-label': 'Microsoft 계정 추가',
-            title: 'Microsoft 계정 추가',
-            disabled: actionPending ? '' : null
+            'aria-label': addButtonLabel,
+            title: addButtonLabel,
+            disabled: actionPending && !signingIn ? '' : null
         },
         dataset: { accountAdd: '' }
-    }, el('span', { className: 'account-stack-add__icon', attrs: { 'aria-hidden': 'true' } }))
+    }, el('span', {
+        className: 'account-stack-add__icon',
+        attrs: { 'aria-hidden': 'true' },
+        style: { transform: signingIn ? 'rotate(45deg)' : null }
+    }))
     const profileItems = accounts.map(account => {
         const isActive = account.profileId === auth.profileId
         const accountLabel = isActive
@@ -679,6 +686,12 @@ function bindPersistentActions(){
 
         const addButton = event.target.closest?.('[data-account-add]')
         if(addButton != null){
+            if(state.pendingAction === 'sign-in'){
+                void window.egoverseLauncher.cancelSignIn().catch(error => {
+                    showOverlay({ title: '로그인 취소 실패', body: overlayParagraph(error.message) })
+                })
+                return
+            }
             void handleSignIn()
             return
         }

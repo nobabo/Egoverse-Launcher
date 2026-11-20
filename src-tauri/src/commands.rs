@@ -20,20 +20,16 @@ pub(crate) fn get_bootstrap() -> Result<Value, CommandError> {
 
 #[tauri::command]
 pub(crate) async fn sign_in(app: tauri::AppHandle) -> Result<Value, CommandError> {
-    if AUTH_PENDING
-        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
-        .is_err()
-    {
+    let Some(attempt) = SignInAttempt::begin() else {
         return Ok(json!({
             "ok": false,
             "code": "AUTH_ALREADY_RUNNING",
             "message": "Microsoft 로그인이 이미 진행 중입니다.",
             "bootstrap": build_bootstrap_payload().map_err(command_error)?
         }));
-    }
+    };
 
-    let sign_in_result = run_sign_in(&app).await;
-    AUTH_PENDING.store(false, Ordering::SeqCst);
+    let sign_in_result = run_sign_in(&app, &attempt).await;
 
     match sign_in_result {
         Ok(mut result) => {
@@ -57,6 +53,11 @@ pub(crate) async fn sign_in(app: tauri::AppHandle) -> Result<Value, CommandError
             }))
         }
     }
+}
+
+#[tauri::command]
+pub(crate) fn cancel_sign_in() {
+    SignInAttempt::cancel();
 }
 
 fn remove_auth_account(

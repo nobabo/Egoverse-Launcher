@@ -4,6 +4,68 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Instant;
 use tauri_plugin_opener::OpenerExt;
 
+const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(120);
+const SIGN_IN_POLL_INTERVAL: Duration = Duration::from_millis(50);
+const AUTH_PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(15);
+
+enum SignInPhase {
+    Idle,
+    Authorizing(Arc<AtomicBool>),
+    Exchanging,
+}
+
+static SIGN_IN_PHASE: Mutex<SignInPhase> = Mutex::new(SignInPhase::Idle);
+
+pub(crate) struct SignInAttempt {
+    cancelled: Arc<AtomicBool>,
+}
+
+impl SignInAttempt {
+    pub(crate) fn begin() -> Option<Self> {
+        let mut phase = SIGN_IN_PHASE.lock().unwrap();
+        if !matches!(*phase, SignInPhase::Idle) {
+            return None;
+        }
+        let cancelled = Arc::new(AtomicBool::new(false));
+        *phase = SignInPhase::Authorizing(cancelled.clone());
+        Some(Self { cancelled })
+    }
+
+    pub(crate) fn cancel() {
+        if let SignInPhase::Authorizing(cancelled) = &*SIGN_IN_PHASE.lock().unwrap() {
+            cancelled.store(true, Ordering::SeqCst);
+        }
+    }
+
+    fn begin_exchange(&self) -> Result<(), AuthError> {
+        let mut phase = SIGN_IN_PHASE.lock().unwrap();
+        check_sign_in_cancelled(&self.cancelled)?;
+        *phase = SignInPhase::Exchanging;
+        Ok(())
+    }
+}
+
+impl Drop for SignInAttempt {
+    fn drop(&mut self) {
+        *SIGN_IN_PHASE.lock().unwrap() = SignInPhase::Idle;
+    }
+}
+
+fn sign_in_cancelled() -> AuthError {
+    AuthError::new("AUTH_CANCELLED", "로그인을 취소했습니다.")
+}
+
+fn check_sign_in_cancelled(cancelled: &AtomicBool) -> Result<(), AuthError> {
+    if cancelled.load(Ordering::SeqCst) {
+        return Err(sign_in_cancelled());
+    }
+    Ok(())
+}
+
+fn sign_in_timeout() -> AuthError {
+    AuthError::new("AUTH_TIMEOUT", "Microsoft 로그인이 시간 초과되었습니다.")
+}
+
 pub(crate) fn create_random_base64url(byte_len: usize) -> String {
     let mut bytes = vec![0; byte_len];
     getrandom::fill(&mut bytes).expect("OS random source must be available for OAuth PKCE");
@@ -104,7 +166,7 @@ pub(crate) fn parse_oauth_callback(
     }
 
     if values.get("error").map(String::as_str) == Some("access_denied") {
-        return Err(AuthError::new("AUTH_CANCELLED", "로그인을 취소했습니다."));
+        return Err(sign_in_cancelled());
     }
 
     Err(AuthError::new(
@@ -698,10 +760,11 @@ fn write_loopback_response(stream: &mut TcpStream, success: bool) {
     let _ = stream.flush();
 }
 
-pub(crate) async fn capture_authorization_code_external(
+async fn capture_authorization_code_external(
     app: &tauri::AppHandle,
     client_id: &str,
     registered_redirect_uri: &str,
+    cancelled: Arc<AtomicBool>,
 ) -> Result<AuthGrant, AuthError> {
     let registered_redirect = Url::parse(registered_redirect_uri)
         .map_err(|error| AuthError::new("AUTH_REDIRECT_INVALID", error.to_string()))?;
@@ -746,13 +809,18 @@ pub(crate) async fn capture_authorization_code_external(
         .append_pair("code_challenge", &create_code_challenge(&code_verifier))
         .append_pair("code_challenge_method", "S256");
 
+    check_sign_in_cancelled(&cancelled)?;
     app.opener()
         .open_url(auth_url.as_str(), None::<&str>)
         .map_err(|error| AuthError::new("AUTH_BROWSER_OPEN_FAILED", error.to_string()))?;
 
     tauri::async_runtime::spawn_blocking(move || {
-        let deadline = Instant::now() + Duration::from_secs(120);
+        let deadline = Instant::now() + SIGN_IN_TIMEOUT;
         loop {
+            check_sign_in_cancelled(&cancelled)?;
+            if Instant::now() >= deadline {
+                return Err(sign_in_timeout());
+            }
             match listener.accept() {
                 Ok((mut stream, peer)) => {
                     if !peer.ip().is_loopback() {
@@ -772,17 +840,12 @@ pub(crate) async fn capture_authorization_code_external(
                                 &code_verifier,
                             )
                         });
+                    let result = check_sign_in_cancelled(&cancelled).and(result);
                     write_loopback_response(&mut stream, result.is_ok());
                     return result;
                 }
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    if Instant::now() >= deadline {
-                        return Err(AuthError::new(
-                            "AUTH_TIMEOUT",
-                            "Microsoft 로그인이 시간 초과되었습니다.",
-                        ));
-                    }
-                    std::thread::sleep(Duration::from_millis(50));
+                    std::thread::sleep(SIGN_IN_POLL_INTERVAL);
                 }
                 Err(error) => {
                     return Err(AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()));
@@ -794,10 +857,49 @@ pub(crate) async fn capture_authorization_code_external(
     .map_err(|error| AuthError::new("AUTH_TASK_FAILED", error.to_string()))?
 }
 
-pub(crate) async fn capture_authorization_code_webview(
+enum AuthWindowEvent {
+    PageLoaded,
+    Finished(Result<AuthGrant, AuthError>),
+}
+
+fn wait_for_auth_window(
+    events: mpsc::Receiver<AuthWindowEvent>,
+    cancelled: &AtomicBool,
+    started: Instant,
+) -> Result<AuthGrant, AuthError> {
+    let mut page_loaded = false;
+    loop {
+        check_sign_in_cancelled(cancelled)?;
+        let timeout = if page_loaded {
+            SIGN_IN_TIMEOUT
+        } else {
+            AUTH_PAGE_LOAD_TIMEOUT
+        };
+        let remaining = timeout.saturating_sub(started.elapsed());
+        match events.recv_timeout(remaining.min(SIGN_IN_POLL_INTERVAL)) {
+            Ok(AuthWindowEvent::PageLoaded) => page_loaded = true,
+            Ok(AuthWindowEvent::Finished(result)) => return result,
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Err(sign_in_cancelled()),
+            Err(mpsc::RecvTimeoutError::Timeout) if remaining.is_zero() => {
+                return Err(if page_loaded {
+                    sign_in_timeout()
+                } else {
+                    AuthError::new(
+                        "AUTH_WINDOW_LOAD_FAILED",
+                        "Microsoft 로그인 화면을 불러오지 못했습니다.",
+                    )
+                });
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+        }
+    }
+}
+
+async fn capture_authorization_code_webview(
     app: &tauri::AppHandle,
     client_id: &str,
     redirect_uri: &str,
+    cancelled: Arc<AtomicBool>,
 ) -> Result<AuthGrant, AuthError> {
     let code_verifier = create_code_verifier();
     let oauth_state = create_oauth_state();
@@ -817,14 +919,11 @@ pub(crate) async fn capture_authorization_code_webview(
         .append_pair("code_challenge", &create_code_challenge(&code_verifier))
         .append_pair("code_challenge_method", "S256");
 
-    let (sender, receiver) = mpsc::channel::<Result<AuthGrant, AuthError>>();
+    let (sender, receiver) = mpsc::channel();
     let redirect_url = Url::parse(redirect_uri)
         .map_err(|error| AuthError::new("AUTH_REDIRECT_INVALID", error.to_string()))?;
     let navigation_sender = sender.clone();
-    let close_sender = sender.clone();
-    let (page_load_sender, page_load_receiver) = mpsc::channel::<()>();
-    let oauth_state_for_navigation = oauth_state.clone();
-    let code_verifier_for_navigation = code_verifier.clone();
+    let page_load_sender = sender.clone();
     let auth_data_directory = oauth_webview_data_directory(&oauth_state)
         .map_err(|error| AuthError::new("AUTH_WINDOW_DATA_FAILED", error))?;
 
@@ -835,26 +934,23 @@ pub(crate) async fn capture_authorization_code_webview(
             .inner_size(540.0, 720.0)
             .resizable(true)
             .center()
+            .visible(false)
             .on_navigation(move |target_url| {
                 if !is_matching_redirect_url(target_url, &redirect_url) {
                     return is_allowed_oauth_webview_navigation(target_url);
                 }
 
-                let result = parse_oauth_callback(
-                    target_url,
-                    &redirect_url,
-                    &oauth_state_for_navigation,
-                    &code_verifier_for_navigation,
-                );
+                let result =
+                    parse_oauth_callback(target_url, &redirect_url, &oauth_state, &code_verifier);
 
-                let _ = navigation_sender.send(result);
+                let _ = navigation_sender.send(AuthWindowEvent::Finished(result));
                 false
             })
             .on_page_load(move |_, payload| {
                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
                     && is_allowed_oauth_webview_navigation(payload.url())
                 {
-                    let _ = page_load_sender.send(());
+                    let _ = page_load_sender.send(AuthWindowEvent::PageLoaded);
                 }
             })
             .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
@@ -872,73 +968,73 @@ pub(crate) async fn capture_authorization_code_webview(
             event,
             WindowEvent::Destroyed | WindowEvent::CloseRequested { .. }
         ) {
-            let _ = close_sender.send(Err(AuthError::new(
-                "AUTH_CANCELLED",
-                "로그인을 취소했습니다.",
-            )));
+            let _ = sender.send(AuthWindowEvent::Finished(Err(sign_in_cancelled())));
         }
     });
 
-    let initial_page_loaded = match tauri::async_runtime::spawn_blocking(move || {
-        page_load_receiver.recv_timeout(Duration::from_secs(15))
-    })
-    .await
-    {
-        Ok(result) => result,
-        Err(error) => {
-            let _ = auth_window.close();
-            drop(auth_window);
-            let _ = remove_oauth_webview_data_directory(&auth_data_directory);
-            return Err(AuthError::new("AUTH_TASK_FAILED", error.to_string()));
+    let show_result = check_sign_in_cancelled(&cancelled).and_then(|()| {
+        auth_window
+            .show()
+            .map_err(|error| AuthError::new("AUTH_WINDOW_FAILED", error.to_string()))
+    });
+    let result = match show_result {
+        Ok(()) => {
+            let started = Instant::now();
+            tauri::async_runtime::spawn_blocking(move || {
+                wait_for_auth_window(receiver, &cancelled, started)
+            })
+            .await
+            .map_err(|error| AuthError::new("AUTH_TASK_FAILED", error.to_string()))
+            .and_then(|result| result)
         }
+        Err(error) => Err(error),
     };
-    if initial_page_loaded.is_err() {
-        let _ = auth_window.close();
-        drop(auth_window);
-        let _ = remove_oauth_webview_data_directory(&auth_data_directory);
-        return Err(AuthError::new(
-            "AUTH_WINDOW_LOAD_FAILED",
-            "Microsoft 로그인 화면을 불러오지 못했습니다.",
-        ));
-    }
-
-    let result = match tauri::async_runtime::spawn_blocking(move || {
-        receiver
-            .recv()
-            .map_err(|_| AuthError::new("AUTH_CANCELLED", "로그인을 취소했습니다."))
+    let _ = auth_window.destroy();
+    drop(auth_window);
+    tauri::async_runtime::spawn_blocking(move || {
+        remove_oauth_webview_data_directory(&auth_data_directory)
     })
     .await
-    {
-        Ok(result) => result,
-        Err(error) => Err(AuthError::new("AUTH_TASK_FAILED", error.to_string())),
-    };
-    let _ = auth_window.close();
-    drop(auth_window);
-    remove_oauth_webview_data_directory(&auth_data_directory)
-        .map_err(|error| AuthError::new("AUTH_WINDOW_DATA_CLEANUP_FAILED", error))?;
-    result.and_then(|result| result)
+    .map_err(|error| AuthError::new("AUTH_TASK_FAILED", error.to_string()))?
+    .map_err(|error| AuthError::new("AUTH_WINDOW_DATA_CLEANUP_FAILED", error))?;
+    result
 }
 
-pub(crate) async fn capture_authorization_code(
+async fn capture_authorization_code(
     app: &tauri::AppHandle,
     client_id: &str,
     redirect_uri: &str,
     loopback_redirect_uri: &str,
     prefer_loopback: bool,
+    cancelled: Arc<AtomicBool>,
 ) -> Result<AuthGrant, AuthError> {
     if prefer_loopback {
-        return capture_authorization_code_external(app, client_id, loopback_redirect_uri).await;
+        return capture_authorization_code_external(
+            app,
+            client_id,
+            loopback_redirect_uri,
+            cancelled,
+        )
+        .await;
     }
 
     let redirect_url = Url::parse(redirect_uri)
         .map_err(|error| AuthError::new("AUTH_REDIRECT_INVALID", error.to_string()))?;
     if is_external_loopback_redirect(&redirect_url) {
-        capture_authorization_code_external(app, client_id, redirect_uri).await
+        capture_authorization_code_external(app, client_id, redirect_uri, cancelled).await
     } else {
-        match capture_authorization_code_webview(app, client_id, redirect_uri).await {
+        match capture_authorization_code_webview(app, client_id, redirect_uri, cancelled.clone())
+            .await
+        {
             Ok(grant) => Ok(grant),
             Err(error) if should_retry_with_loopback(&error) => {
-                capture_authorization_code_external(app, client_id, loopback_redirect_uri).await
+                capture_authorization_code_external(
+                    app,
+                    client_id,
+                    loopback_redirect_uri,
+                    cancelled,
+                )
+                .await
             }
             Err(error) => Err(error),
         }
@@ -952,7 +1048,10 @@ pub(crate) fn should_retry_with_loopback(error: &AuthError) -> bool {
     )
 }
 
-pub(crate) async fn run_sign_in(app: &tauri::AppHandle) -> Result<Value, AuthError> {
+pub(crate) async fn run_sign_in(
+    app: &tauri::AppHandle,
+    attempt: &SignInAttempt,
+) -> Result<Value, AuthError> {
     let app_config =
         load_app_config().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
     let (client_id, redirect_uri) = microsoft_auth_config(&app_config)?;
@@ -964,8 +1063,12 @@ pub(crate) async fn run_sign_in(app: &tauri::AppHandle) -> Result<Value, AuthErr
         &redirect_uri,
         &loopback_redirect_uri,
         cfg!(debug_assertions),
+        attempt.cancelled.clone(),
     )
-    .await?;
+    .await;
+    check_sign_in_cancelled(&attempt.cancelled)?;
+    let auth_grant = auth_grant?;
+    attempt.begin_exchange()?;
 
     tauri::async_runtime::spawn_blocking(move || {
         let client = auth_http_client()?;
@@ -1171,5 +1274,52 @@ mod auth_account_tests {
         for code in ["AUTH_CANCELLED", "AUTH_STATE_MISMATCH", "AUTH_FAILED"] {
             assert!(!should_retry_with_loopback(&AuthError::new(code, "failed")));
         }
+    }
+
+    #[test]
+    fn closing_auth_window_finishes_sign_in_even_before_the_page_loads() {
+        for page_loaded in [false, true] {
+            let (sender, events) = mpsc::channel();
+            if page_loaded {
+                sender.send(AuthWindowEvent::PageLoaded).unwrap();
+            }
+            sender
+                .send(AuthWindowEvent::Finished(Err(sign_in_cancelled())))
+                .unwrap();
+
+            let error =
+                wait_for_auth_window(events, &AtomicBool::new(false), Instant::now()).unwrap_err();
+            assert_eq!(error.code, "AUTH_CANCELLED");
+            assert!(!should_retry_with_loopback(&error));
+        }
+    }
+
+    #[test]
+    fn loaded_auth_window_times_out_when_no_callback_arrives() {
+        let (sender, events) = mpsc::channel();
+        sender.send(AuthWindowEvent::PageLoaded).unwrap();
+
+        let error = wait_for_auth_window(
+            events,
+            &AtomicBool::new(false),
+            Instant::now() - SIGN_IN_TIMEOUT,
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "AUTH_TIMEOUT");
+        assert!(!should_retry_with_loopback(&error));
+    }
+
+    #[test]
+    fn cancelled_attempt_releases_sign_in_for_retry() {
+        let attempt = SignInAttempt::begin().unwrap();
+        assert!(SignInAttempt::begin().is_none());
+
+        SignInAttempt::cancel();
+        assert_eq!(attempt.begin_exchange().unwrap_err().code, "AUTH_CANCELLED");
+        drop(attempt);
+
+        let retry = SignInAttempt::begin().unwrap();
+        retry.begin_exchange().unwrap();
+        assert!(SignInAttempt::begin().is_none());
     }
 }
