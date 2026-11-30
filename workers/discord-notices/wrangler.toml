@@ -5,12 +5,19 @@ compatibility_date = "2026-11-06"
 workers_dev = true
 
 [vars]
-# Switch to discord after registering the Egoverse bot token.
-NOTICE_SOURCE = "bundled"
+NOTICE_SOURCE = "discord"
 DISCORD_GUILD_ID = "1510900749381406891"
 DISCORD_CHANNEL_ID = "1529193897149075718"
+DISCORD_MAINTENANCE_CHANNEL_ID = "1529193868837261430"
+DISCORD_PATCH_NOTES_CHANNEL_ID = "1529194343221559437"
+DISCORD_BUG_LIST_CHANNEL_ID = "1529195003652472983"
+DISCORD_HOTFIX_CHANNEL_ID = "1529195033750798446"
+DISCORD_PREVIEW_CHANNEL_ID = "1529194537753252153"
 NOTICE_LIMIT = "20"
 CACHE_TTL_SECONDS = "60"
+
+[secrets]
+required = ["DISCORD_BOT_TOKEN"]
 
 # Protect Discord on cache misses, including requests from older launchers.
 [[ratelimits]]

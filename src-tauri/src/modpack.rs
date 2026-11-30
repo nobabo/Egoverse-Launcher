@@ -301,29 +301,57 @@ pub(crate) fn save_release_archive_state(
     })
 }
 
-pub(crate) struct ReleaseArchiveInstallSpec<'a> {
-    archive_key: &'a str,
-    descriptor: Option<&'a Value>,
-    fallback_name: &'a str,
-    download_label: &'a str,
-    install_label: &'a str,
+struct ReleaseArchiveInstallSpec {
+    archive_key: &'static str,
+    checkpoint_stage: &'static str,
+    fallback_name: &'static str,
+    download_label: &'static str,
+    install_label: &'static str,
     progress: f64,
-    force_install: bool,
 }
 
-pub(crate) fn ensure_release_archive_installed(
+const RELEASE_ARCHIVES: &[ReleaseArchiveInstallSpec] = &[
+    ReleaseArchiveInstallSpec {
+        archive_key: "mods",
+        checkpoint_stage: "mods",
+        fallback_name: "Mods.zip",
+        download_label: "모드 아카이브",
+        install_label: "모드 파일 설치",
+        progress: 0.89,
+    },
+    ReleaseArchiveInstallSpec {
+        archive_key: "config",
+        checkpoint_stage: "config",
+        fallback_name: "config.zip",
+        download_label: "설정 아카이브",
+        install_label: "모드 설정 설치",
+        progress: 0.90,
+    },
+    ReleaseArchiveInstallSpec {
+        archive_key: "shaderpacks",
+        checkpoint_stage: "shaders",
+        fallback_name: "shaderpacks.zip",
+        download_label: "쉐이더 아카이브",
+        install_label: "쉐이더 파일 설치",
+        progress: 0.91,
+    },
+];
+
+fn ensure_release_archive_installed(
     app: &tauri::AppHandle,
     data_directory: &Path,
     bundle_root: &Path,
-    spec: ReleaseArchiveInstallSpec<'_>,
+    spec: &ReleaseArchiveInstallSpec,
+    descriptor: Option<&Value>,
+    force_install: bool,
 ) -> Result<bool, String> {
-    let Some(descriptor) = spec.descriptor.filter(|value| !value.is_null()) else {
+    let Some(descriptor) = descriptor.filter(|value| !value.is_null()) else {
         return Ok(false);
     };
     let target_root = release_archive_target_root(bundle_root, spec.archive_key)?;
     let archive_path = release_archive_cache_path(data_directory, descriptor, spec.fallback_name)?;
 
-    if !spec.force_install
+    if !force_install
         && release_archive_already_installed(
             data_directory,
             &target_root,
@@ -354,35 +382,14 @@ pub(crate) fn ensure_release_archive_installed(
     emit_launch_state(app, spec.install_label, spec.progress + 0.01);
     let extraction_limits = release_archive_extraction_limits(spec.archive_key)?;
     let root_prefixes = release_archive_root_prefixes(spec.archive_key)?;
-    let extraction_result = match spec.archive_key {
-        "config" => extract_zip_archive_preserving_existing_files_with_limits_and_progress(
-            app,
-            &archive_path,
-            &target_root,
-            extraction_limits,
-            root_prefixes,
-            spec.progress + 0.01,
-            spec.progress + 0.03,
-        ),
-        "shaderpacks" => extract_zip_archive_overwriting_managed_files_with_limits_and_progress(
-            app,
-            &archive_path,
-            &target_root,
-            extraction_limits,
-            root_prefixes,
-            spec.progress + 0.01,
-            spec.progress + 0.03,
-        ),
-        _ => extract_zip_archive_with_limits_and_progress(
-            app,
-            &archive_path,
-            &target_root,
-            extraction_limits,
-            root_prefixes,
-            spec.progress + 0.01,
-            spec.progress + 0.03,
-        ),
-    };
+    let extraction_result = extract_zip_file_with_limits_and_progress(
+        &archive_path,
+        &target_root,
+        extraction_limits,
+        root_prefixes,
+        spec.archive_key == "config",
+        file_progress_reporter(app, spec.progress + 0.01, spec.progress + 0.03, "설치중"),
+    );
 
     if let Err(error) = extraction_result {
         let _ = remove_path_if_exists(&archive_path);
@@ -403,70 +410,62 @@ pub(crate) fn ensure_release_archives_synchronized(
     app: &tauri::AppHandle,
     data_directory: &Path,
     bundle_root: &Path,
-    archives: Option<&Value>,
-    force_archive_keys: &[&str],
+    channel: &Value,
+    reinstall_launcher_content: bool,
     install_checkpoint: &mut Value,
-) -> Result<usize, String> {
-    let Some(archives) = archives.and_then(Value::as_object) else {
-        return Ok(0);
+    verification: &FileVerification,
+) -> Result<(), String> {
+    let manifest = channel.get("modpackManifest");
+    if let Some(manifest) = manifest {
+        ensure_bundled_required_mods(bundle_root, manifest, verification)?;
+    }
+    verify_and_sync_archives(bundle_root, manifest, verification, |invalid| {
+        let Some(archives) = channel.get("releaseArchives").and_then(Value::as_object) else {
+            return Ok(false);
+        };
+        let mut changed = false;
+        for spec in RELEASE_ARCHIVES {
+            let key = spec.archive_key;
+            let force_install = invalid.contains(&key)
+                || (reinstall_launcher_content && matches!(key, "mods" | "shaderpacks"));
+            changed |= ensure_release_archive_installed(
+                app,
+                data_directory,
+                bundle_root,
+                spec,
+                archives.get(key),
+                force_install,
+            )?;
+            mark_install_checkpoint(install_checkpoint, spec.checkpoint_stage)?;
+        }
+        Ok(changed)
+    })
+}
+
+fn verify_and_sync_archives(
+    bundle_root: &Path,
+    manifest: Option<&Value>,
+    verification: &FileVerification,
+    install: impl FnOnce(&[&str]) -> Result<bool, String>,
+) -> Result<(), String> {
+    let Some(manifest) = manifest else {
+        install(&[])?;
+        return Ok(());
     };
-    let mut changed_count = 0;
-
-    if ensure_release_archive_installed(
-        app,
-        data_directory,
-        bundle_root,
-        ReleaseArchiveInstallSpec {
-            archive_key: "mods",
-            descriptor: archives.get("mods"),
-            fallback_name: "Mods.zip",
-            download_label: "모드 아카이브",
-            install_label: "모드 파일 설치",
-            progress: 0.89,
-            force_install: force_archive_keys.contains(&"mods"),
-        },
-    )? {
-        changed_count += 1;
+    let mut invalid = invalid_release_archive_keys(bundle_root, manifest, verification)?;
+    // The profile is locked for this launch. Recheck whenever an archive wrote files.
+    if install(&invalid)? {
+        verification.forget_under(&bundle_root.join("mods"));
+        verification.forget_under(&bundle_root.join("shaderpacks"));
+        invalid = invalid_release_archive_keys(bundle_root, manifest, verification)?;
     }
-    mark_install_checkpoint(install_checkpoint, "mods")?;
-
-    if ensure_release_archive_installed(
-        app,
-        data_directory,
-        bundle_root,
-        ReleaseArchiveInstallSpec {
-            archive_key: "config",
-            descriptor: archives.get("config"),
-            fallback_name: "config.zip",
-            download_label: "설정 아카이브",
-            install_label: "모드 설정 설치",
-            progress: 0.90,
-            force_install: force_archive_keys.contains(&"config"),
-        },
-    )? {
-        changed_count += 1;
+    if !invalid.is_empty() {
+        return Err(format!(
+            "release archive 설치 후 관리 파일 무결성 검증에 실패했습니다: {}",
+            invalid.join(", ")
+        ));
     }
-    mark_install_checkpoint(install_checkpoint, "config")?;
-
-    if ensure_release_archive_installed(
-        app,
-        data_directory,
-        bundle_root,
-        ReleaseArchiveInstallSpec {
-            archive_key: "shaderpacks",
-            descriptor: archives.get("shaderpacks"),
-            fallback_name: "shaderpacks.zip",
-            download_label: "쉐이더 아카이브",
-            install_label: "쉐이더 파일 설치",
-            progress: 0.91,
-            force_install: force_archive_keys.contains(&"shaderpacks"),
-        },
-    )? {
-        changed_count += 1;
-    }
-    mark_install_checkpoint(install_checkpoint, "shaders")?;
-
-    Ok(changed_count)
+    Ok(())
 }
 
 pub(crate) fn path_is_inside(root: &Path, target: &Path) -> bool {
@@ -534,37 +533,42 @@ pub(crate) fn resolve_managed_target_path(
 pub(crate) fn invalid_release_archive_keys(
     bundle_root: &Path,
     modpack_manifest: &Value,
+    verification: &FileVerification,
 ) -> Result<Vec<&'static str>, String> {
-    let mut invalid = HashSet::new();
-
-    for file_entry in modpack_manifest
+    let files = modpack_manifest
         .get("files")
         .and_then(Value::as_array)
         .map(Vec::as_slice)
-        .unwrap_or(&[])
-    {
+        .unwrap_or(&[]);
+    let invalid = verify_files_in_parallel(files, |file_entry| {
         let kind = descriptor_string(file_entry, "kind")?;
         let archive_key = match kind {
             "mod" => "mods",
             "shaderpack" => "shaderpacks",
-            "config" | "config-seed" | "resourcepack" => continue,
+            "config" | "config-seed" | "resourcepack" => return Ok(None),
             _ => return Err(format!("지원하지 않는 관리 파일 kind입니다: {kind}")),
         };
-        let target_path = resolve_managed_target_path(bundle_root, file_entry)?;
-        let expected_size = descriptor_size(file_entry, "size")?;
-        let expected_sha256 = descriptor_string(file_entry, "sha256")?;
-        let is_valid = fs::metadata(&target_path).is_ok_and(|metadata| {
-            metadata.is_file()
-                && metadata.len() == expected_size
-                && checksum_matches(&target_path, expected_sha256, ChecksumAlgorithm::Sha256)
-        });
-        if !is_valid {
-            invalid.insert(archive_key);
+        let active_path = resolve_managed_target_path(bundle_root, file_entry)?;
+        if verification.matches_verified_file(bundle_root, &active_path, file_entry)
+            || (kind == "mod"
+                && verification.matches_verified_file(
+                    bundle_root,
+                    &disabled_mod_path(&active_path),
+                    file_entry,
+                ))
+        {
+            return Ok(None);
         }
-    }
+        let target_path = installed_managed_file_path(bundle_root, file_entry)?;
+        let is_valid = verification
+            .check(bundle_root, &target_path, file_entry)
+            .is_ok();
+        Ok((!is_valid).then_some(archive_key))
+    })?;
 
-    let mut result = invalid.into_iter().collect::<Vec<_>>();
+    let mut result: Vec<_> = invalid.into_iter().flatten().collect();
     result.sort_unstable();
+    result.dedup();
     Ok(result)
 }
 
@@ -585,8 +589,9 @@ pub(crate) fn ensure_managed_file_installed(
     bundle_root: &Path,
     file_entry: &Value,
     seed_only: bool,
+    verification: &FileVerification,
 ) -> Result<bool, String> {
-    let target_path = resolve_managed_target_path(bundle_root, file_entry)?;
+    let target_path = installed_managed_file_path(bundle_root, file_entry)?;
 
     if seed_only && target_path.exists() {
         return Ok(false);
@@ -595,15 +600,12 @@ pub(crate) fn ensure_managed_file_installed(
     let expected_size = descriptor_size(file_entry, "size")?;
     let expected_sha256 = descriptor_string(file_entry, "sha256")?;
 
-    if target_path.exists() {
-        let metadata = fs::metadata(&target_path).map_err(|error| error.to_string())?;
-
-        if metadata.is_file()
-            && metadata.len() == expected_size
-            && checksum_matches(&target_path, expected_sha256, ChecksumAlgorithm::Sha256)
-        {
-            return Ok(false);
-        }
+    ensure_safe_profile_path(bundle_root, &target_path)?;
+    if verification
+        .check(bundle_root, &target_path, file_entry)
+        .is_ok()
+    {
+        return Ok(false);
     }
 
     let cache_path = modpack_file_cache_path(data_directory, file_entry);
@@ -615,67 +617,9 @@ pub(crate) fn ensure_managed_file_installed(
         descriptor_string(file_entry, "path")?,
     )?;
     copy_cache_file_to_target(&cache_path, &target_path)?;
+    verification.check(bundle_root, &target_path, file_entry)?;
 
     Ok(true)
-}
-
-pub(crate) fn reconcile_mods_directory(
-    bundle_root: &Path,
-    modpack_manifest: &Value,
-) -> Result<(), String> {
-    let mods_root = managed_file_allowed_root(bundle_root, "mod");
-    let mut expected_paths = HashSet::new();
-
-    for file_entry in modpack_manifest
-        .get("files")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-    {
-        if file_entry.get("kind").and_then(Value::as_str) == Some("mod") {
-            expected_paths.insert(resolve_managed_target_path(bundle_root, file_entry)?);
-        }
-    }
-
-    fs::create_dir_all(&mods_root).map_err(|error| error.to_string())?;
-    prune_unexpected_files(&mods_root, &mods_root, &expected_paths)
-}
-
-pub(crate) fn prune_unexpected_files(
-    root: &Path,
-    directory: &Path,
-    expected_paths: &HashSet<PathBuf>,
-) -> Result<(), String> {
-    for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let path = entry.path();
-        let file_type = entry.file_type().map_err(|error| error.to_string())?;
-
-        if file_type.is_symlink() {
-            if expected_paths.contains(&path) {
-                return Err(format!(
-                    "관리 대상 mods 경로에는 심볼릭 링크나 junction을 사용할 수 없습니다: {}",
-                    display_path(&path)
-                ));
-            }
-            fs::remove_file(&path).map_err(|error| error.to_string())?;
-        } else if file_type.is_dir() {
-            prune_unexpected_files(root, &path, expected_paths)?;
-
-            if path != root
-                && fs::read_dir(&path)
-                    .map_err(|error| error.to_string())?
-                    .next()
-                    .is_none()
-            {
-                fs::remove_dir(&path).map_err(|error| error.to_string())?;
-            }
-        } else if file_type.is_file() && !expected_paths.contains(&path) {
-            fs::remove_file(&path).map_err(|error| error.to_string())?;
-        }
-    }
-
-    Ok(())
 }
 
 pub(crate) fn ensure_modpack_synchronized(
@@ -685,6 +629,7 @@ pub(crate) fn ensure_modpack_synchronized(
     server_manifest: &Value,
     launch_plan: Option<&Value>,
     descriptor: Option<&Value>,
+    verification: &FileVerification,
 ) -> Result<(Option<Value>, Option<PathBuf>, usize), String> {
     let Some(descriptor) = descriptor.filter(|value| !value.is_null()) else {
         return Ok((None, None, 0));
@@ -715,16 +660,6 @@ pub(crate) fn ensure_modpack_synchronized(
     validate_modpack_manifest(&modpack_manifest, !embedded_manifest)?;
     assert_compatible_modpack(server_manifest, launch_plan, descriptor, &modpack_manifest)?;
 
-    if embedded_manifest {
-        let invalid_archives = invalid_release_archive_keys(bundle_root, &modpack_manifest)?;
-        if !invalid_archives.is_empty() {
-            return Err(format!(
-                "release archive 설치 후 관리 파일 무결성 검증에 실패했습니다: {}",
-                invalid_archives.join(", ")
-            ));
-        }
-    }
-
     let mut changed_count = 0;
     if !embedded_manifest {
         let files = modpack_manifest
@@ -738,14 +673,94 @@ pub(crate) fn ensure_modpack_synchronized(
             let kind = descriptor_string(file_entry, "kind")?;
             let seed_only = matches!(kind, "config" | "config-seed");
 
-            if ensure_managed_file_installed(data_directory, bundle_root, file_entry, seed_only)? {
+            if ensure_managed_file_installed(
+                data_directory,
+                bundle_root,
+                file_entry,
+                seed_only,
+                verification,
+            )? {
                 changed_count += 1;
             }
         }
     }
 
     emit_launch_state(app, "모드 구성 정리", 0.93);
-    reconcile_mods_directory(bundle_root, &modpack_manifest)?;
+    if reconcile_installed_mods(bundle_root, &modpack_manifest)? {
+        verification.forget_under(&bundle_root.join("mods"));
+        let invalid = invalid_release_archive_keys(bundle_root, &modpack_manifest, verification)?;
+        if !invalid.is_empty() {
+            return Err(format!(
+                "모드 구성 적용 후 관리 파일 무결성 검증에 실패했습니다: {}",
+                invalid.join(", ")
+            ));
+        }
+    }
 
     Ok((Some(modpack_manifest), manifest_path, changed_count))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn archive_sync_detects_same_size_damage_and_checks_newly_installed_bytes() {
+        let root = std::env::temp_dir().join(format!(
+            "egoverse-archive-check-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        let path = root.join("mods/test.jar");
+        ensure_parent_dir(&path).unwrap();
+        fs::write(&path, b"valid").unwrap();
+        let manifest = json!({"files": [{
+            "kind": "mod", "path": "mods/test.jar", "size": 5, "sha256": sha256_file(&path).unwrap()
+        }]});
+
+        verify_and_sync_archives(
+            &root,
+            Some(&manifest),
+            &FileVerification::default(),
+            |invalid| {
+                assert!(invalid.is_empty());
+                Ok(false)
+            },
+        )
+        .unwrap();
+        fs::write(&path, b"wrong").unwrap();
+        assert!(verify_and_sync_archives(
+            &root,
+            Some(&manifest),
+            &FileVerification::default(),
+            |invalid| {
+                assert_eq!(invalid, ["mods"]);
+                Ok(false)
+            }
+        )
+        .is_err());
+        verify_and_sync_archives(
+            &root,
+            Some(&manifest),
+            &FileVerification::default(),
+            |invalid| {
+                assert_eq!(invalid, ["mods"]);
+                fs::write(&path, b"valid").unwrap();
+                Ok(true)
+            },
+        )
+        .unwrap();
+        assert!(verify_and_sync_archives(
+            &root,
+            Some(&manifest),
+            &FileVerification::default(),
+            |invalid| {
+                assert!(invalid.is_empty());
+                fs::write(&path, b"wrong").unwrap();
+                Ok(true)
+            }
+        )
+        .is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
 }

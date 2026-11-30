@@ -54,10 +54,6 @@
     transition-duration: 80ms;
 }
 
-.account-stack .account-stack-add {
-    position: absolute;
-}
-
 .menu-button--link .button-icon {
     transition: transform 180ms ease;
 }
@@ -118,15 +114,5 @@
     :is(.menu-button, .primary-button, .secondary-button, .icon-button, .terminal-icon-button, .account-stack-add, .account-stack-profile-button, .window-control-button):is(:hover, :focus-visible):enabled::after {
         animation: none;
         transition: none;
-    }
-
-    .account-stack:not(.account-stack--empty) .account-stack-add:is(:hover, :focus-visible):enabled {
-        transform: translateY(-88px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) and (width <= 720px) {
-    .account-stack:not(.account-stack--empty) .account-stack-add:is(:hover, :focus-visible):enabled {
-        transform: translateY(-76px);
     }
 }

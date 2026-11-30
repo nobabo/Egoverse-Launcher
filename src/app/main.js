@@ -2,22 +2,26 @@ import { createLauncherBridge } from '../bridge/tauri-api.js'
 import { hideOverlay, showOverlay } from '../components/overlay.js'
 import { el } from '../components/dom.js'
 import { buildAccountAvatar } from '../components/account-avatar.js'
+import { buildLaunchProgress, updateLaunchProgress } from '../components/launch-progress.js'
+import { buildLaunchTransition, shouldHoldLaunchTransitionWave2, syncLaunchTransition } from '../components/launch-transition.js'
 import { bindSettingsSelectEvents } from '../components/settings-select.js'
 import { createLauncherController } from '../controllers/launcher.js'
 import { createSettingController } from '../controllers/settings.js'
-import { NOTICE_REFRESH_INTERVAL_MS, refreshNoticeCards as refreshNoticeCardsForState } from '../services/notices.js'
+import { createModsController } from '../controllers/mods.js'
+import { NOTICE_FEEDS, NOTICE_REFRESH_INTERVAL_MS, refreshNoticeCards as refreshNoticeCardsForState } from '../services/notices.js'
 import { createInitialState } from './state.js'
 import { views } from './views.js'
+import { getLandingLaunchProgress } from '../views/landing.js'
 
 window.egoverseLauncher = createLauncherBridge()
 
 const state = createInitialState()
+const launchTransition = buildLaunchTransition()
+const launchProgress = buildLaunchProgress(null)
+document.querySelector('.page-content').append(launchTransition, launchProgress)
 
 const PAGE_SCROLL_MULTIPLIER = 5
-const ACCOUNT_STACK_DRAG_THRESHOLD_PX = 8
 let mountedViewName = null
-let accountStackDrag = null
-let accountStackSuppressClick = false
 let renderedAccountStackSignature = null
 const launcherController = createLauncherController({
     state,
@@ -34,9 +38,22 @@ const settingController = createSettingController({
     showOverlay,
     onAfterSave: navigateToLanding
 })
+const modsController = createModsController({ state, render })
 
-async function refreshNoticeCards(){
-    await refreshNoticeCardsForState(state, { render })
+let noticeRefreshTimer
+
+async function refreshNoticeCards(force = false){
+    window.clearTimeout(noticeRefreshTimer)
+    if(document.hidden || state.activeView !== 'notices'){
+        return
+    }
+    await refreshNoticeCardsForState(state, { render, force })
+    const feed = state.noticeFeeds[state.noticeFeedId]
+    if(!document.hidden && state.activeView === 'notices' && feed?.requestUrl && !feed.loading){
+        window.clearTimeout(noticeRefreshTimer)
+        const delay = feed.failed ? NOTICE_REFRESH_INTERVAL_MS : Math.max(0, Math.ceil(feed.expiresAt - performance.now()))
+        noticeRefreshTimer = window.setTimeout(refreshNoticeCards, delay)
+    }
 }
 
 function getOverlayDemo(){
@@ -213,71 +230,6 @@ function openAccountContextMenu(profileId, clientX, clientY){
     menu.querySelector('.account-context-menu__item')?.focus()
 }
 
-function positionAccountStack(stack, left, top){
-    const boundedLeft = Math.max(8, Math.min(left, window.innerWidth - stack.offsetWidth - 8))
-    const boundedTop = Math.max(8, Math.min(top, window.innerHeight - stack.offsetHeight - 8))
-    stack.style.left = `${boundedLeft}px`
-    stack.style.top = `${boundedTop}px`
-    stack.style.right = 'auto'
-    stack.style.transform = 'none'
-}
-
-function startAccountStackDrag(event){
-    const stack = document.getElementById('account-stack')
-
-    if(stack == null || event.button !== 0 || event.isPrimary === false){
-        return
-    }
-
-    const rect = stack.getBoundingClientRect()
-    const captureTarget = event.target?.setPointerCapture != null ? event.target : stack
-    accountStackSuppressClick = false
-    accountStackDrag = {
-        pointerId: event.pointerId,
-        captureTarget,
-        startX: event.clientX,
-        startY: event.clientY,
-        offsetX: event.clientX - rect.left,
-        offsetY: event.clientY - rect.top,
-        moved: false
-    }
-    stack.classList.add('is-dragging')
-    captureTarget.setPointerCapture?.(event.pointerId)
-}
-
-function moveAccountStack(event){
-    const stack = document.getElementById('account-stack')
-
-    if(stack == null || accountStackDrag?.pointerId !== event.pointerId){
-        return
-    }
-
-    const drag = accountStackDrag
-    if(!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < ACCOUNT_STACK_DRAG_THRESHOLD_PX){
-        return
-    }
-
-    drag.moved = true
-    accountStackSuppressClick = true
-    event.preventDefault()
-    positionAccountStack(stack, event.clientX - drag.offsetX, event.clientY - drag.offsetY)
-}
-
-function endAccountStackDrag(event){
-    const stack = document.getElementById('account-stack')
-
-    if(stack == null || accountStackDrag?.pointerId !== event.pointerId){
-        return
-    }
-
-    const captureTarget = accountStackDrag.captureTarget
-    if(captureTarget?.hasPointerCapture?.(event.pointerId)){
-        captureTarget.releasePointerCapture(event.pointerId)
-    }
-    stack.classList.remove('is-dragging')
-    accountStackDrag = null
-}
-
 function renderAccountStack(){
     const stack = document.getElementById('account-stack')
     const auth = state.bootstrap?.authSummary
@@ -364,7 +316,7 @@ function renderAccountStack(){
     stack.classList.toggle('account-stack--empty', accounts.length === 0)
     stack.setAttribute('aria-label', accounts.length === 0 ? 'Minecraft 계정 추가' : `Minecraft 계정 ${accounts.length}개`)
     closeAccountContextMenu()
-    stack.replaceChildren(addButton, profileList)
+    stack.replaceChildren(profileList, addButton)
     renderedAccountStackSignature = renderSignature
 }
 
@@ -436,6 +388,9 @@ function patchDomNode(current, next){
 }
 
 function render(){
+    if(state.bootstrap == null){
+        return
+    }
     const renderer = views[state.activeView]
     const viewHost = document.getElementById('view-host')
 
@@ -449,12 +404,21 @@ function render(){
     const nextView = renderer(state)
 
     if(mountedViewName !== state.activeView || viewHost.firstChild == null){
+        if(mountedViewName === 'notices'){
+            window.clearTimeout(noticeRefreshTimer)
+        }
         viewHost.replaceChildren(nextView)
         mountedViewName = state.activeView
-        return
+    } else {
+        patchDomNode(viewHost.firstChild, nextView)
     }
 
-    patchDomNode(viewHost.firstChild, nextView)
+    updateLaunchProgress(launchProgress, state.activeView === 'landing' ? getLandingLaunchProgress(state) : null)
+    syncLaunchTransition(launchTransition, state.launchTransitionId, transitionId => {
+        if(state.launchTransitionId === transitionId){
+            state.launchTransitionId = null
+        }
+    }, { holdWave2: shouldHoldLaunchTransitionWave2(state) })
 }
 
 function renderAccountActions(){
@@ -485,7 +449,9 @@ async function refreshBootstrap(newBootstrap){
     state.bootstrap = newBootstrap
     syncBackgroundImage()
     render()
-    void refreshNoticeCards()
+    if(state.activeView === 'notices'){
+        void refreshNoticeCards()
+    }
 }
 
 async function handleSignIn({ launchAfterSignIn = false } = {}){
@@ -600,7 +566,7 @@ async function handleDelegatedViewClick(event){
     const viewHost = document.getElementById('view-host')
     const target = event.target.closest?.('button, input, [data-external-url], [data-nav-target], [data-managed-directory]')
 
-    if(target == null || !viewHost.contains(target)){
+    if(target == null || !viewHost.contains(target) || target.disabled){
         return
     }
 
@@ -623,6 +589,13 @@ async function handleDelegatedViewClick(event){
             return
         }
 
+        const noticeMedia = target.closest?.('[data-notice-media-type]')
+        if(noticeMedia != null){
+            const { noticeMediaType, noticeMediaUrl, noticeMediaLabel } = noticeMedia.dataset
+            await window.egoverseLauncher.openNoticeMedia(noticeMediaType, noticeMediaUrl, noticeMediaLabel)
+            return
+        }
+
         if(target.closest?.('.back-to-landing-button') != null){
             navigateToLanding()
             return
@@ -633,7 +606,23 @@ async function handleDelegatedViewClick(event){
             if(Object.hasOwn(views, navigationTarget)){
                 state.activeView = navigationTarget
                 render()
+                if(navigationTarget === 'mods'){
+                    await modsController.refreshMods()
+                } else if(navigationTarget === 'notices'){
+                    await refreshNoticeCards()
+                }
             }
+            return
+        }
+
+        if(state.activeView === 'notices' && Object.hasOwn(NOTICE_FEEDS, target.dataset.noticeFeed)){
+            const sameFeed = state.noticeFeedId === target.dataset.noticeFeed
+            if(!sameFeed){
+                state.noticeFeedId = target.dataset.noticeFeed
+                render()
+                viewHost.firstElementChild.scrollTop = 0
+            }
+            await refreshNoticeCards(sameFeed)
             return
         }
 
@@ -643,12 +632,17 @@ async function handleDelegatedViewClick(event){
             return
         }
 
+        if(target.dataset.modFile != null){
+            await modsController.toggleMod(target.dataset.modFile)
+            return
+        }
+
         switch(target.id){
         case 'landing-login-button':
             await launcherController.handleLaunchButtonClick()
             break
-        case 'landing-exit-button':
-            await window.egoverseLauncher.closeWindow()
+        case 'mods-refresh-button':
+            await modsController.refreshMods()
             break
         case 'sign-in-button':
             await handleSignIn()
@@ -679,11 +673,6 @@ function bindPersistentActions(){
     const accountStack = document.getElementById('account-stack')
     const accountContextMenu = document.getElementById('account-context-menu')
     accountStack.addEventListener('click', event => {
-        if(accountStackSuppressClick){
-            accountStackSuppressClick = false
-            return
-        }
-
         const addButton = event.target.closest?.('[data-account-add]')
         if(addButton != null){
             if(state.pendingAction === 'sign-in'){
@@ -717,10 +706,6 @@ function bindPersistentActions(){
         event.preventDefault()
         openAccountContextMenu(profileButton.dataset.accountProfileId, event.clientX, event.clientY)
     })
-    accountStack.addEventListener('pointerdown', startAccountStackDrag)
-    window.addEventListener('pointermove', moveAccountStack)
-    window.addEventListener('pointerup', endAccountStackDrag)
-    window.addEventListener('pointercancel', endAccountStackDrag)
     accountStack.addEventListener('contextmenu', event => {
         const profileButton = event.target.closest?.('[data-account-profile-id]')
 
@@ -756,6 +741,20 @@ function bindPersistentActions(){
             void settingController.handleSaveSettings(event)
         }
     })
+    viewHost.addEventListener('input', event => {
+        if(event.target.id === 'mods-search-input'){
+            state.modSearch = event.target.value
+            render()
+        }
+    })
+    window.addEventListener('focus', () => {
+        if(state.bootstrap != null){
+            void launcherController.refreshMinecraftLaunchState()
+        }
+        if(state.activeView === 'mods' && state.bootstrap != null && !state.modsLoading){
+            void modsController.refreshMods()
+        }
+    })
 
     document.getElementById('window-minimize-button').onclick = () => {
         window.egoverseLauncher.minimizeWindow()
@@ -778,17 +777,29 @@ async function initialize(){
         state.windowState = nextWindowState
         renderWindowControls()
     })
-    window.egoverseLauncher.onLaunchStateChanged(launcherController.handleLaunchStateChanged)
-
-    state.bootstrap = await window.egoverseLauncher.getBootstrap()
-    state.windowState = await window.egoverseLauncher.getWindowState()
-    void refreshNoticeCards()
+    const initialWindowState = state.windowState
+    const [bootstrap, windowState] = await Promise.all([
+        window.egoverseLauncher.getBootstrap(),
+        window.egoverseLauncher.getWindowState(),
+        window.egoverseLauncher.onLaunchStateChanged(launcherController.handleLaunchStateChanged)
+    ])
+    await launcherController.refreshMinecraftLaunchState()
+    state.bootstrap = bootstrap
+    if(state.windowState === initialWindowState){
+        state.windowState = windowState
+    }
     render()
-    window.setInterval(() => {
-        if(state.bootstrap != null){
-            refreshNoticeCards()
+    if(state.activeView === 'mods'){
+        void modsController.refreshMods()
+    } else if(state.activeView === 'notices'){
+        void refreshNoticeCards()
+    }
+    document.addEventListener('visibilitychange', () => {
+        if(!document.hidden){
+            void launcherController.refreshMinecraftLaunchState()
         }
-    }, NOTICE_REFRESH_INTERVAL_MS)
+        void refreshNoticeCards()
+    })
 
     if(getOverlayDemo() === 'liquid'){
         showOverlay(buildLiquidDemoOverlay())

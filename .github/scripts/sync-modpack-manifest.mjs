@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requiredModPolicy } from './mod-policy.mjs'
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DISTRIBUTION_PATH = path.join(ROOT_DIR, 'config', 'distribution.json')
@@ -37,7 +38,7 @@ function listFiles(rootDir) {
     visit(rootDir)
     return files
 }
-function sourceSpecs() {
+function sourceSpecs(sources, previousFiles) {
     return [
         { root: path.join(FILES_DIR, 'mods'), kind: 'mod' },
         { root: path.join(FILES_DIR, 'config'), kind: 'config-seed' },
@@ -53,6 +54,10 @@ function sourceSpecs() {
                 kind: spec.kind,
                 required: true
             }
+
+            const source = sources.find(source => source.targetPath === entry.path)
+            const previous = previousFiles.find(file => file.path === entry.path)
+            entry.required = requiredModPolicy(source, requiredModPolicy(previous))
 
             Object.assign(entry, digestFile(filePath))
 
@@ -74,7 +79,10 @@ try {
         version,
         minecraftVersion: serverManifest.minecraftVersion,
         loader: 'fabric',
-        files: sourceSpecs()
+        files: sourceSpecs(
+            readJson(path.join(ROOT_DIR, 'config', 'distribution.sources.json')).files ?? [],
+            stable.modpackManifest?.files ?? []
+        )
     }
 
     stable.modpackManifest = manifest

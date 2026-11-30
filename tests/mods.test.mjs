@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { JSDOM } from 'jsdom'
+import { createInitialState } from '../src/app/state.js'
+import { createModsController } from '../src/controllers/mods.js'
+import { renderLandingView } from '../src/views/landing.js'
+import { renderModsView, modrinthModsUrl } from '../src/views/mods.js'
+import { modManifestEntry, requiredModPolicy } from '../.github/scripts/mod-policy.mjs'
+
+const fixtureMods = [
+    { fileName: 'core.jar', name: '필수 모드', version: '1.0', enabled: true, required: true, managed: true },
+    { fileName: 'optional.jar', name: '선택 모드', version: '2.0', enabled: true, required: false, managed: true },
+    { fileName: 'local.jar', name: '추가 모드', version: null, enabled: false, required: false, managed: false }
+]
+
+function openMods(t){
+    const dom = new JSDOM()
+    Object.assign(globalThis, { window: dom.window, document: dom.window.document, Node: dom.window.Node })
+    t.after(() => {
+        dom.window.close()
+        delete globalThis.window
+        delete globalThis.document
+        delete globalThis.Node
+    })
+    const state = createInitialState()
+    state.activeView = 'mods'
+    state.bootstrap = { serverManifest: { minecraftVersion: '26.3' }, authSummary: { signedIn: true } }
+    const render = () => document.body.replaceChildren(renderModsView(state))
+    const getMods = t.mock.fn(async () => ({ mods: fixtureMods.map(mod => ({ ...mod })), canModify: true }))
+    const setModEnabled = t.mock.fn(async (fileName, enabled) => ({
+        mods: state.mods.map(mod => ({ ...mod, enabled: mod.fileName === fileName ? enabled : mod.enabled })),
+        canModify: true
+    }))
+    window.egoverseLauncher = { getMods, setModEnabled }
+    const controller = createModsController({ state, render })
+    render()
+    return { state, render, controller, getMods, setModEnabled }
+}
+
+test('the main menu opens Mods in place of Exit and retains icon labels', t => {
+    const { state } = openMods(t)
+    document.body.replaceChildren(renderLandingView(state))
+    const button = document.querySelector('#landing-mods-button')
+    assert.equal(button.dataset.navTarget, 'mods')
+    assert.equal(button.title, '모드')
+    assert.equal(button.getAttribute('aria-label'), '모드')
+    assert.equal(button.querySelector('img').getAttribute('src'), './assets/mods.svg')
+    assert.equal(document.querySelector('#landing-exit-button'), null)
+})
+
+test('installed mods show required locks, current state, search, folder and compatible Modrinth links', async t => {
+    const { state, controller, render } = openMods(t)
+    await controller.refreshMods()
+    assert.equal(document.querySelector('.mods-add__copy p').textContent, '26.3 패브릭 모드만 적용 가능합니다!')
+    assert.equal(document.querySelector('[data-managed-directory]').textContent, '모드 폴더 열기')
+    assert.equal(document.querySelector('[data-external-url]').textContent, '모드린스에서 찾기')
+    assert.equal(document.querySelectorAll('.mod-row').length, 3)
+    assert.equal(document.querySelector('[data-mod-file="core.jar"]').disabled, true)
+    assert.equal(document.querySelector('[data-mod-file="optional.jar"]').disabled, false)
+    assert.equal(document.querySelector('[data-mod-file="local.jar"]').getAttribute('aria-checked'), 'false')
+    assert.equal(document.querySelector('[data-managed-directory]').dataset.managedDirectory, 'mods')
+    const link = new URL(document.querySelector('[data-external-url]').dataset.externalUrl)
+    assert.equal(link.origin, 'https://modrinth.com')
+    assert.equal(link.searchParams.get('v'), '26.3')
+    assert.equal(link.searchParams.get('g'), 'categories:fabric')
+    assert.equal(document.querySelector('[name="required"]'), null)
+    state.modSearch = 'optional.jar'
+    render()
+    assert.equal(document.querySelectorAll('.mod-row').length, 1)
+    assert.match(document.querySelector('.mod-row').textContent, /선택 모드/)
+})
+
+test('toggles apply the backend result, prevent overlapping writes and reject required or running changes', async t => {
+    const { state, controller, setModEnabled } = openMods(t)
+    await controller.refreshMods()
+    await controller.toggleMod('core.jar')
+    assert.equal(setModEnabled.mock.callCount(), 0)
+    state.minecraftProcessId = 42
+    await controller.toggleMod('optional.jar')
+    assert.equal(setModEnabled.mock.callCount(), 0)
+    state.minecraftProcessId = null
+    const result = Promise.withResolvers()
+    setModEnabled.mock.mockImplementation(() => result.promise)
+    const pending = controller.toggleMod('optional.jar')
+    await controller.toggleMod('optional.jar')
+    assert.equal(setModEnabled.mock.callCount(), 1)
+    assert.deepEqual(setModEnabled.mock.calls[0].arguments, ['optional.jar', false])
+    assert.equal(document.querySelector('[data-mod-file="optional.jar"]').disabled, true)
+    result.resolve({ mods: fixtureMods.map(mod => ({ ...mod, enabled: mod.fileName === 'optional.jar' ? false : mod.enabled })), canModify: true })
+    await pending
+    assert.equal(state.pendingAction, null)
+    assert.equal(document.querySelector('[data-mod-file="optional.jar"]').getAttribute('aria-checked'), 'false')
+    assert.match(document.querySelector('[role="status"]').textContent, /비활성화했습니다/)
+})
+
+test('failed changes keep the existing list and display backend errors as text', async t => {
+    const { state, controller, setModEnabled } = openMods(t)
+    await controller.refreshMods()
+    setModEnabled.mock.mockImplementation(async () => { throw { message: '<img src=x onerror=alert(1)>' } })
+    await controller.toggleMod('optional.jar')
+    assert.equal(state.mods[1].enabled, true)
+    assert.equal(document.querySelector('[role="alert"]').textContent, '<img src=x onerror=alert(1)>')
+    assert.equal(document.querySelector('.mods-feedback img'), null)
+    assert.equal(state.pendingAction, null)
+})
+
+test('refresh recovers folder additions and ignores a superseded response', async t => {
+    const { state, controller, getMods } = openMods(t)
+    const old = Promise.withResolvers()
+    getMods.mock.mockImplementationOnce(() => old.promise)
+    const pending = controller.refreshMods()
+    await controller.refreshMods()
+    old.resolve({ mods: [], canModify: false })
+    await pending
+    assert.equal(state.mods.length, 3)
+    assert.equal(state.modsCanModify, true)
+    assert.equal(state.modsLoading, false)
+})
+
+test('policy failures disable stale switches and offer an inline retry', async t => {
+    const { controller, getMods } = openMods(t)
+    await controller.refreshMods()
+    getMods.mock.mockImplementation(async () => { throw new Error('서명 검증 실패') })
+    await controller.refreshMods()
+    assert.equal(document.querySelector('[data-mod-file="optional.jar"]').disabled, true)
+    assert.equal(document.querySelector('#mods-refresh-button').disabled, false)
+    assert.match(document.querySelector('[role="alert"]').textContent, /서명 검증 실패/)
+})
+
+test('administrator policy survives manifest generation and invalid boolean values fail closed', () => {
+    const source = { targetPath: 'mods/example.jar', kind: 'mod', size: 12, sha256: 'abc' }
+    assert.equal(modManifestEntry(source).required, true)
+    assert.equal(modManifestEntry({ ...source, required: true }).required, true)
+    assert.equal(modManifestEntry({ ...source, required: false }).required, false)
+    assert.equal(requiredModPolicy(undefined, false), false)
+    for(const required of ['false', 0, null]){
+        assert.throws(() => modManifestEntry({ ...source, required }), /boolean/)
+    }
+    const url = new URL(modrinthModsUrl('26.3&l=neoforge'))
+    assert.equal(url.searchParams.get('g'), 'categories:fabric')
+    assert.equal(url.searchParams.get('v'), '26.3&l=neoforge')
+})
+
+test('mod rows show icons and developer credits, keep toggles separate, and reject unsafe source links', async t => {
+    const { state, controller, render } = openMods(t)
+    await controller.refreshMods()
+    Object.assign(state.mods[1], {
+        authors: ['Developer A', '<Developer B>'],
+        icon: 'data:image/png;base64,iVBORw0KGgo=',
+        projectUrl: 'https://modrinth.com/mod/example'
+    })
+    state.mods[2].projectUrl = 'javascript:alert(1)'
+    state.mods[2].icon = 'https://untrusted.invalid/tracker.png'
+    render()
+    const row = document.querySelector('[data-mod-file="optional.jar"]').closest('.mod-row')
+    assert.match(row.querySelector('.mod-row__file').textContent, /Developer A, <Developer B>/)
+    assert.doesNotMatch(row.querySelector('.mod-row__file').textContent, /optional\.jar/)
+    assert.equal(row.querySelector('.mod-row__link').dataset.externalUrl, 'https://modrinth.com/mod/example')
+    assert.equal(row.querySelector('.mod-row__link').contains(row.querySelector('[role="switch"]')), false)
+    assert.equal(row.querySelector('img').getAttribute('src'), 'data:image/png;base64,iVBORw0KGgo=')
+    assert.equal(row.querySelector('.mod-row__file').children.length, 0)
+    const local = document.querySelector('[data-mod-file="local.jar"]').closest('.mod-row')
+    assert.equal(local.querySelector('.mod-row__link'), null)
+    assert.equal(local.querySelector('img').getAttribute('src'), './assets/mods.svg')
+    assert.match(local.textContent, /개발자 정보 없음/)
+    state.modSearch = 'Developer A'
+    render()
+    assert.equal(document.querySelectorAll('.mod-row').length, 1)
+    assert.equal(document.querySelector('[data-mod-file]').dataset.modFile, 'optional.jar')
+})

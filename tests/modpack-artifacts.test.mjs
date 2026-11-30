@@ -2,8 +2,33 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
+import fsSync from 'node:fs'
 import path from 'node:path'
 import { validateModSource, readModArtifact } from '../.github/scripts/modpack-artifacts.mjs'
+import { requiredModPolicy } from '../.github/scripts/mod-policy.mjs'
+
+test('the supplied Kokonut is pinned and the built inventory matches the source policy', async t => {
+    const sources = JSON.parse(await fs.readFile('config/distribution.sources.json', 'utf8'))
+    const distribution = JSON.parse(await fs.readFile('config/distribution.json', 'utf8'))
+    const file = sources.files.find(file => file.slug === 'kokonut-client')
+    assert.ok(file)
+    assert.equal(file.required, true)
+    assert.equal(file.updateRepository, 'https://github.com/onestarluv/Kokonut')
+    assert.equal(file.sourceType, 'bundled')
+    const inventory = distribution.channels.stable.modpackManifest.files
+    const requiredPaths = sources.files.filter(entry => requiredModPolicy(entry)).map(entry => entry.targetPath).sort()
+    assert.deepEqual(inventory.filter(entry => entry.required).map(entry => entry.path).sort(), requiredPaths)
+    const bytes = await readModArtifact(file, sources.minecraftVersion)
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), file.sha256)
+    for(const patch of [{ sourcePath: '../outside.jar' }, { sourcePath: 'config/mods/other.jar' }, { updateRepository: 'https://github.com/other/Kokonut' }]){
+        assert.throws(() => validateModSource({ ...file, ...patch }, sources.minecraftVersion))
+    }
+    const read = fsSync.readFileSync
+    t.mock.method(fsSync, 'readFileSync', (name, ...args) => name === file.sourcePath ? Buffer.from('tampered') : read(name, ...args))
+    const fetch = t.mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected request') })
+    await assert.rejects(readModArtifact(file, sources.minecraftVersion), /integrity mismatch/)
+    assert.equal(fetch.mock.callCount(), 0)
+})
 
 function fixture() {
     const bytes = Buffer.from('verified mod fixture')

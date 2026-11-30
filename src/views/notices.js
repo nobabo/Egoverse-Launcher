@@ -1,5 +1,8 @@
 import { el } from '../components/dom.js'
+import { renderNoticeMarkdown } from '../components/notice-markdown.js'
+import { renderNoticeMediaButton } from '../components/notice-media.js'
 import { viewHeader } from '../components/terminal.js'
+import { DEFAULT_NOTICE_FEED, NOTICE_FEEDS, discordNoticeMediaKey } from '../services/notices.js'
 
 function asPlainText(value){
     return typeof value === 'string' ? value.trim() : ''
@@ -11,12 +14,6 @@ function configuredFallbackCards(state){
     return Array.isArray(fallbackCards) && fallbackCards.length > 0
         ? fallbackCards
         : []
-}
-
-function noticeCardsForState(state){
-    return Array.isArray(state.noticeCards) && state.noticeCards.length > 0
-        ? state.noticeCards
-        : configuredFallbackCards(state)
 }
 
 function formatPublishedAt(value){
@@ -38,30 +35,22 @@ function formatPublishedAt(value){
     }).format(date)
 }
 
-function noticeImage(card){
-    const imageUrl = asPlainText(card.imageUrl)
-
-    if(imageUrl.length === 0){
-        return null
-    }
-
-    return el('img', {
-        className: 'notice-card__image',
-        attrs: {
-            src: imageUrl,
-            alt: ''
-        }
-    })
-}
-
 function noticeCard(card){
     const eyebrow = asPlainText(card.eyebrow) || '알림'
     const title = asPlainText(card.title) || '공지사항'
-    const body = asPlainText(card.body) || '공지 내용을 불러오는 중입니다.'
+    const media = card.media?.length > 0 ? card.media : [{ type: 'image', url: card.imageUrl }]
+    const body = asPlainText(card.body)
+    const renderedBody = body ? renderNoticeMarkdown(body, media) : null
+    const inlineMedia = new Set(Array.from(renderedBody?.querySelectorAll('[data-notice-media-url]') ?? [],
+        button => discordNoticeMediaKey(button.dataset.noticeMediaUrl)))
+    const mediaButtons = media.filter(item => !inlineMedia.has(discordNoticeMediaKey(item.url)))
+        .map(item => renderNoticeMediaButton(item, {
+            imageClassName: 'notice-card__image', fallbackLabel: title
+        })).filter(Boolean)
     const publishedAt = formatPublishedAt(card.publishedAt)
 
     return el('article', { className: 'notice-card' },
-        noticeImage(card),
+        mediaButtons.length > 0 ? el('div', { className: 'notice-card__media' }, mediaButtons) : null,
         el('div', { className: 'notice-card__content' },
             el('div', { className: 'notice-card__meta' },
                 el('span', { className: 'terminal-kicker', text: eyebrow }),
@@ -74,22 +63,81 @@ function noticeCard(card){
                     : null
             ),
             el('h3', { className: 'notice-card__title', text: title }),
-            el('p', { className: 'notice-card__body', text: body })
+            renderedBody ?? (mediaButtons.length === 0 ? renderNoticeMarkdown('공지 내용을 불러오는 중입니다.') : null)
         )
     )
 }
 
+function noticeFeedButtons(selectedFeed){
+    return el('div', { className: 'notice-feeds', attrs: { role: 'group', 'aria-label': '공지 분류' } },
+        Object.entries(NOTICE_FEEDS).map(([feedId, label]) =>
+            el('button', {
+                className: 'notice-feed',
+                attrs: { type: 'button', 'aria-pressed': feedId === selectedFeed, 'aria-controls': 'notice-feed-content' },
+                dataset: { noticeFeed: feedId },
+                text: label
+            })
+        )
+    )
+}
+
+function noticeFeedStatus(feed, feedId){
+    if(feed?.failed){
+        return el('div', { className: 'notice-feedback' },
+            el('p', {
+                attrs: { role: 'status' },
+                text: '최신 글을 불러오지 못했습니다.'
+            }),
+            el('button', {
+                className: 'notice-feed',
+                attrs: { type: 'button' },
+                dataset: { noticeFeed: feedId },
+                text: '다시 시도'
+            })
+        )
+    }
+
+    if(feed?.unavailableChannels?.length){
+        return el('p', {
+            className: 'notice-feedback',
+            attrs: { role: 'status' },
+            text: `${feed.unavailableChannels.join(', ')} 채널의 글을 불러오지 못했습니다.`
+        })
+    }
+
+    return null
+}
+
 export function renderNoticesView(state){
-    const cards = noticeCardsForState(state)
+    const { noticeFeedId } = state
+    const feed = state.noticeFeeds[noticeFeedId]
+    const fallbackCards = feed?.failed && noticeFeedId === DEFAULT_NOTICE_FEED ? configuredFallbackCards(state) : []
+    const cards = feed?.cards ?? fallbackCards
+    const pending = feed == null || (feed.loading && feed.cards == null)
+    const emptyMessage = pending
+        ? '글을 불러오는 중입니다.'
+        : feed?.unavailableChannels?.length
+            ? '불러온 채널에 등록된 글이 없습니다.'
+            : '아직 등록된 글이 없습니다.'
 
     return el('section', { className: 'terminal-view content-page notices-view' },
         viewHeader('공지사항', '// NOTICES'),
-        el('article', { className: 'terminal-panel content-page__panel' },
-            el('div', { className: 'content-page__meta-row' },
-                el('span', { className: 'content-page__badge', text: 'EGOVERSE' }),
-                el('span', { className: 'content-page__count', text: `${cards.length}건` })
-            ),
-            el('div', { className: 'notice-list' }, cards.map(noticeCard))
+        el('div', { className: 'notice-toolbar' },
+            noticeFeedButtons(noticeFeedId),
+            feed?.cards != null
+                ? el('span', { className: 'content-page__count', text: `${cards.length}건` })
+                : null
+        ),
+        el('div', {
+            className: 'notice-feed-content',
+            attrs: { id: 'notice-feed-content', 'aria-busy': pending }
+        },
+            noticeFeedStatus(feed, noticeFeedId),
+            cards.length > 0
+                ? el('div', { className: 'notice-list' }, cards.map(noticeCard))
+                : !feed?.failed
+                    ? el('p', { className: 'notice-empty', attrs: { role: 'status' }, text: emptyMessage })
+                    : null
         )
     )
 }

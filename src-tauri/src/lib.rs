@@ -35,12 +35,18 @@ mod install_paths;
 use install_paths::*;
 mod install_state;
 use install_state::*;
+mod verification_cache;
+use verification_cache::*;
 mod installation;
 use installation::*;
 mod modpack;
 use modpack::*;
+mod mods;
+use mods::*;
 mod launch_plan;
 use launch_plan::*;
+mod aot_cache;
+use aot_cache::*;
 mod minecraft_process;
 use minecraft_process::*;
 mod launch_guard;
@@ -49,6 +55,7 @@ mod minecraft;
 use minecraft::*;
 mod commands;
 use commands::*;
+mod notice_media;
 mod startup_context;
 use startup_context::*;
 
@@ -86,6 +93,21 @@ pub fn run() {
                 .initialization_script(startup_context_script())
                 .build()?;
             main_window.show()?;
+            if !cfg!(debug_assertions) {
+                tauri::async_runtime::spawn_blocking(|| {
+                    if let Err(error) = prefetch_distribution_manifest() {
+                        eprintln!("배포 manifest 사전 확인 실패: {error}");
+                    }
+                });
+            }
+            tauri::async_runtime::spawn_blocking(|| {
+                if let Err(error) = prefetch_auth_session() {
+                    eprintln!("인증 세션 사전 갱신 실패 ({})", error.code);
+                }
+            });
+            tauri::async_runtime::spawn_blocking(|| {
+                let _ = preverify_installed_files();
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -96,10 +118,15 @@ pub fn run() {
             commands::select_account,
             commands::select_data_directory,
             commands::open_managed_directory,
+            commands::get_mods,
+            commands::set_mod_enabled,
             commands::save_settings,
             commands::launch,
+            minecraft_process::get_minecraft_launch_state,
             commands::terminate_minecraft,
             commands::open_external,
+            notice_media::open_notice_media,
+            notice_media::prepare_notice_video,
             commands::get_window_state,
             commands::minimize_window,
             commands::toggle_maximize_window,

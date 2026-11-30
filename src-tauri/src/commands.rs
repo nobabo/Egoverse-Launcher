@@ -245,6 +245,7 @@ pub(crate) fn managed_directory_path(kind: &str) -> Result<PathBuf, String> {
         "profile" => managed_minecraft_profile_dir(),
         "logs" => Ok(launcher_logs_directory_path()),
         "screenshots" => Ok(managed_minecraft_profile_dir()?.join("screenshots")),
+        "mods" => Ok(managed_minecraft_profile_dir()?.join("mods")),
         _ => Err("알 수 없는 폴더 종류입니다.".to_string()),
     }
 }
@@ -281,6 +282,9 @@ pub(crate) fn open_directory(path: &Path) -> Result<(), String> {
 #[tauri::command]
 pub(crate) fn open_managed_directory(kind: String) -> Result<Value, CommandError> {
     let path = managed_directory_path(kind.trim()).map_err(command_error)?;
+    if kind.trim() == "mods" {
+        ensure_safe_profile_path(&profile_root_path(), &path).map_err(command_error)?;
+    }
     fs::create_dir_all(&path)
         .map_err(|error| command_error(io_error("폴더를 만들지 못했습니다", &path, error)))?;
     open_directory(&path).map_err(command_error)?;
@@ -289,6 +293,41 @@ pub(crate) fn open_managed_directory(kind: String) -> Result<Value, CommandError
         "ok": true,
         "path": path
     }))
+}
+
+#[tauri::command]
+pub(crate) async fn get_mods() -> Result<Value, CommandError> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let manifest = load_mod_policy()?;
+        installed_mods_catalog(
+            &profile_root_path(),
+            &manifest,
+            !LAUNCH_PENDING.load(Ordering::SeqCst)
+                && !MODS_PENDING.load(Ordering::SeqCst)
+                && GAME_PROCESS_ID.load(Ordering::SeqCst) == 0,
+        )
+    })
+    .await
+    .map_err(command_error)?
+    .map_err(command_error)
+}
+
+#[tauri::command]
+pub(crate) async fn set_mod_enabled(
+    file_name: String,
+    enabled: bool,
+) -> Result<Value, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _permit = acquire_mod_change_permit(&MODS_PENDING, &LAUNCH_PENDING, &GAME_PROCESS_ID)?;
+        let _profile_lock = lock_game_profile(&storage_root_path().join("profile.lock"))?;
+        let manifest = load_mod_policy()?;
+        let root = profile_root_path();
+        set_installed_mod_enabled(&root, &manifest, &file_name, enabled)?;
+        installed_mods_catalog(&root, &manifest, true)
+    })
+    .await
+    .map_err(command_error)?
+    .map_err(command_error)
 }
 
 pub(crate) const RISKY_JVM_ARG_PREFIXES: &[&str] = &[
@@ -511,12 +550,12 @@ pub(crate) fn launch_blocking(app: tauri::AppHandle) -> Result<Value, CommandErr
     let Some(_permit) = LaunchPermit::acquire(&LAUNCH_PENDING) else {
         return Ok(json!({ "ok": true, "mode": "ignored" }));
     };
-    let process_id = GAME_PROCESS_ID.load(Ordering::SeqCst);
-    if process_id != 0 {
+    if let Some(launch_state) = running_minecraft_launch_state() {
         return Ok(json!({
             "ok": true,
             "mode": "already-running",
-            "processId": process_id,
+            "processId": launch_state["processId"],
+            "launchState": launch_state,
             "message": "Minecraft가 이미 실행 중입니다."
         }));
     }

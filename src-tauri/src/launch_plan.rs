@@ -50,25 +50,6 @@ pub(crate) fn selected_distribution_channel<'a>(
     Ok((selected_name, channel))
 }
 
-pub(crate) fn load_instance_launch_plan(instance_dir: &Path) -> Option<(Value, PathBuf)> {
-    for file_name in [
-        "launch-profile.json",
-        "launcher-launch.json",
-        "launch-plan.json",
-        "launch.json",
-    ] {
-        let path = instance_dir.join(file_name);
-
-        if path.exists() {
-            if let Ok(plan) = read_json_file(&path) {
-                return Some((plan, instance_dir.to_path_buf()));
-            }
-        }
-    }
-
-    None
-}
-
 pub(crate) fn manifest_working_directory(server_manifest: &Value) -> String {
     server_manifest
         .pointer("/launch/workingDirectory")
@@ -373,13 +354,24 @@ pub(crate) fn append_game_resolution_args(args: &mut Vec<String>, settings: &Map
     }
 }
 
+pub(crate) struct LaunchArguments {
+    pub(crate) values: Vec<String>,
+    java_entry_end: usize,
+}
+
+impl LaunchArguments {
+    pub(crate) fn java_entry(&self) -> &[String] {
+        &self.values[..self.java_entry_end]
+    }
+}
+
 pub(crate) fn build_launch_arguments(
     bundle_root: &Path,
     server_manifest: &Value,
     user_config: &Value,
     app_config: &Value,
     launch_plan: Option<&Value>,
-) -> Result<Vec<String>, String> {
+) -> Result<LaunchArguments, String> {
     let settings = user_config
         .get("settings")
         .and_then(Value::as_object)
@@ -448,11 +440,6 @@ pub(crate) fn build_launch_arguments(
         } else {
             return Err("launch plan에 mainClass 또는 jar 항목이 없습니다.".to_string());
         }
-
-        args.extend(remove_managed_auth_args(expand_arguments(
-            value_string_vec(plan.get("gameArgs")),
-            &variables,
-        )));
     } else {
         let fallback_jar = bundle_root.join("client.jar");
 
@@ -468,6 +455,13 @@ pub(crate) fn build_launch_arguments(
         args.push(fallback_jar.to_string_lossy().into_owned());
     }
 
+    let java_entry_end = args.len();
+    if let Some(plan) = launch_plan {
+        args.extend(remove_managed_auth_args(expand_arguments(
+            value_string_vec(plan.get("gameArgs")),
+            &variables,
+        )));
+    }
     args.extend(remove_managed_auth_args(expand_arguments(
         value_string_vec(launch_config.get("gameArgs")),
         &variables,
@@ -492,7 +486,10 @@ pub(crate) fn build_launch_arguments(
     )));
     append_game_resolution_args(&mut args, settings);
 
-    Ok(args)
+    Ok(LaunchArguments {
+        values: args,
+        java_entry_end,
+    })
 }
 
 #[cfg(test)]
@@ -557,7 +554,9 @@ mod auto_connect_server_tests {
         .unwrap();
 
         assert!(args
+            .values
             .windows(2)
             .any(|pair| pair == ["--quickPlayMultiplayer", "gomsv.kr"]));
+        assert!(!args.java_entry().iter().any(|arg| arg == "test-token"));
     }
 }

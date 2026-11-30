@@ -5,18 +5,17 @@ export function updateLaunchProgress(panel, status){
         return
     }
     panel.hidden = status == null
-    if(panel.hidden){
-        return
-    }
 
     const label = panel.querySelector('.launch-progress__label')
-    const message = status.label || '게임 준비 중'
+    const message = status == null ? '' : status.label || '게임 준비 중'
     if(label.textContent !== message){
         label.textContent = message
     }
     const meter = panel.querySelector('progress')
-    meter.hidden = !Number.isFinite(status.progress)
-    if(!meter.hidden){
+    meter.hidden = !Number.isFinite(status?.progress)
+    if(meter.hidden){
+        meter.removeAttribute('value')
+    } else {
         meter.value = Math.round(Math.min(1, Math.max(0, status.progress)) * 100)
     }
 }

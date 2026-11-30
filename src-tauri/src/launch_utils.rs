@@ -1,4 +1,53 @@
 use crate::*;
+use std::io::BufRead;
+
+const FILE_HASH_BUFFER_SIZE: usize = 128 * 1024;
+const MAX_FILE_VERIFICATION_WORKERS: usize = 8;
+
+pub(crate) fn is_profile_link(metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x400 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        metadata.file_type().is_symlink()
+    }
+}
+
+// Overlay extraction and mod management operate on existing user directories.
+// Check every ancestor so an existing link cannot redirect a write elsewhere.
+pub(crate) fn ensure_safe_profile_path(root: &Path, path: &Path) -> Result<(), String> {
+    if !path_is_inside(root, path) {
+        return Err("파일 경로가 허용된 폴더 밖으로 나갑니다.".to_string());
+    }
+    let mut current = Some(path);
+    while let Some(candidate) = current {
+        match fs::symlink_metadata(candidate) {
+            Ok(metadata) if is_profile_link(&metadata) => {
+                return Err(format!(
+                    "파일 경로에 심볼릭 링크나 junction을 사용할 수 없습니다: {}",
+                    display_path(candidate)
+                ));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(io_error(
+                    "파일 경로를 확인하지 못했습니다",
+                    candidate,
+                    error,
+                ))
+            }
+        }
+        if candidate == root {
+            break;
+        }
+        current = candidate.parent();
+    }
+    Ok(())
+}
 
 pub(crate) const GAME_RESOLUTION_OPTIONS: &[&str] = &[
     "default",
@@ -41,6 +90,8 @@ pub(crate) fn split_user_args(value: Option<&Value>) -> Vec<String> {
 }
 
 pub(crate) fn emit_launch_state(app: &tauri::AppHandle, label: &str, progress: f64) {
+    let percent = (progress.clamp(0.0, 1.0) * 100.0).round() as u32;
+    log_launch_event(&format!("[stage {percent:>3}%] {label}"));
     let _ = app.emit(
         "launcher:launch-state-changed",
         json!({
@@ -63,21 +114,84 @@ pub(crate) fn contextual_error(context: &str, error: impl std::fmt::Display) -> 
 }
 
 pub(crate) fn sha256_file(path: &Path) -> Result<String, String> {
-    let mut file = File::open(path)
-        .map_err(|error| io_error("SHA-256 계산을 위해 파일을 열지 못했습니다", path, error))?;
-    let mut hasher = Sha256::new();
-    io::copy(&mut file, &mut hasher)
-        .map_err(|error| io_error("SHA-256 계산 중 파일을 읽지 못했습니다", path, error))?;
-    Ok(format!("{:x}", hasher.finalize()))
+    hash_file::<Sha256>(path, "SHA-256")
 }
 
 pub(crate) fn sha1_file(path: &Path) -> Result<String, String> {
-    let mut file = File::open(path)
-        .map_err(|error| io_error("SHA-1 계산을 위해 파일을 열지 못했습니다", path, error))?;
-    let mut hasher = Sha1::new();
-    io::copy(&mut file, &mut hasher)
-        .map_err(|error| io_error("SHA-1 계산 중 파일을 읽지 못했습니다", path, error))?;
+    hash_file::<Sha1>(path, "SHA-1")
+}
+
+fn hash_file<D: Digest>(path: &Path, algorithm: &str) -> Result<String, String>
+where
+    sha2::digest::Output<D>: std::fmt::LowerHex,
+{
+    let file = File::open(path).map_err(|error| {
+        io_error(
+            &format!("{algorithm} 계산을 위해 파일을 열지 못했습니다"),
+            path,
+            error,
+        )
+    })?;
+    let mut reader = io::BufReader::with_capacity(FILE_HASH_BUFFER_SIZE, file);
+    let mut hasher = D::new();
+    loop {
+        let bytes = match reader.fill_buf() {
+            Ok(bytes) if bytes.is_empty() => break,
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => {
+                return Err(io_error(
+                    &format!("{algorithm} 계산 중 파일을 읽지 못했습니다"),
+                    path,
+                    error,
+                ));
+            }
+        };
+        let count = bytes.len();
+        hasher.update(bytes);
+        reader.consume(count);
+    }
     Ok(format!("{:x}", hasher.finalize()))
+}
+
+pub(crate) fn verify_files_in_parallel<T, R>(
+    files: &[T],
+    verify: impl Fn(&T) -> Result<R, String> + Sync,
+) -> Result<Vec<R>, String>
+where
+    T: Sync,
+    R: Send,
+{
+    let worker_count = std::thread::available_parallelism()
+        .map_or(1, |count| count.get())
+        .min(MAX_FILE_VERIFICATION_WORKERS)
+        .min(files.len());
+    if worker_count <= 1 {
+        return files.iter().map(verify).collect();
+    }
+
+    std::thread::scope(|scope| {
+        let verify = &verify;
+        let handles: Vec<_> = files
+            .chunks(files.len().div_ceil(worker_count))
+            .map(|chunk| {
+                scope.spawn(move || chunk.iter().map(verify).collect::<Result<Vec<_>, _>>())
+            })
+            .collect();
+        let results: Vec<_> = handles
+            .into_iter()
+            .map(|handle| {
+                handle
+                    .join()
+                    .map_err(|_| "파일 무결성 검증 스레드가 중단되었습니다.".to_string())?
+            })
+            .collect();
+        let mut verified = Vec::with_capacity(files.len());
+        for result in results {
+            verified.extend(result?);
+        }
+        Ok(verified)
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -222,6 +336,7 @@ pub(crate) fn extract_zip_file_with_limits_and_progress<F>(
 where
     F: FnMut(usize, usize, &Path),
 {
+    ensure_safe_profile_path(destination, destination)?;
     let preflight_file_count = preserve_existing_files
         .then(|| validate_zip_archive_limits(zip_path, limits))
         .transpose()?;
@@ -298,6 +413,7 @@ where
         }
 
         let output_path = destination.join(relative_output_path);
+        ensure_safe_profile_path(destination, &output_path)?;
 
         if file.is_dir() {
             if !preserve_existing_files || !output_path.exists() {
@@ -441,106 +557,44 @@ pub(crate) fn extract_zip_archive(
     extract_zip_file_with_limits(zip_path, destination, limits)
 }
 
-pub(crate) fn progress_file_name(path: &Path) -> String {
-    path.file_name()
-        .and_then(|value| value.to_str())
-        .filter(|value| !value.trim().is_empty())
-        .unwrap_or("파일")
-        .to_string()
+const FILE_PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
+
+fn should_report_file_progress(
+    previous: &mut Option<std::time::Instant>,
+    now: std::time::Instant,
+    last_file: bool,
+) -> bool {
+    if !last_file && previous.is_some_and(|last| now.duration_since(last) < FILE_PROGRESS_INTERVAL)
+    {
+        return false;
+    }
+    *previous = Some(now);
+    true
 }
 
-pub(crate) fn extract_zip_archive_with_limits_and_progress(
-    app: &tauri::AppHandle,
-    zip_path: &Path,
-    destination: &Path,
-    limits: ZipExtractionLimits,
-    root_prefixes: &[&str],
-    progress_start: f64,
-    progress_end: f64,
-) -> Result<(), String> {
-    remove_path_if_exists_with_permission_repair(destination)?;
-    extract_zip_file_with_limits_and_progress(
-        zip_path,
-        destination,
-        limits,
-        root_prefixes,
-        false,
-        |file_index, total_file_count, output_path| {
-            let progress = if total_file_count > 0 {
-                let ratio = file_index as f64 / total_file_count as f64;
-                progress_start + ((progress_end - progress_start) * ratio)
-            } else {
-                progress_start
-            };
+pub(crate) fn file_progress_reporter<'a>(
+    app: &'a tauri::AppHandle,
+    start: f64,
+    end: f64,
+    action: &'static str,
+) -> impl FnMut(usize, usize, &Path) + 'a {
+    let mut previous = None;
+    move |completed, total, path| {
+        if should_report_file_progress(&mut previous, std::time::Instant::now(), completed == total)
+        {
+            let name = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or("파일");
+            let fraction = completed as f64 / total.max(1) as f64;
             emit_launch_state(
                 app,
-                &format!("{} 설치중", progress_file_name(output_path)),
-                progress,
+                &format!("{name} {action}"),
+                start + (end - start) * fraction,
             );
-        },
-    )
-}
-
-pub(crate) fn extract_zip_archive_preserving_existing_files_with_limits_and_progress(
-    app: &tauri::AppHandle,
-    zip_path: &Path,
-    destination: &Path,
-    limits: ZipExtractionLimits,
-    root_prefixes: &[&str],
-    progress_start: f64,
-    progress_end: f64,
-) -> Result<(), String> {
-    extract_zip_file_with_limits_and_progress(
-        zip_path,
-        destination,
-        limits,
-        root_prefixes,
-        true,
-        |file_index, total_file_count, output_path| {
-            let progress = if total_file_count > 0 {
-                let ratio = file_index as f64 / total_file_count as f64;
-                progress_start + ((progress_end - progress_start) * ratio)
-            } else {
-                progress_start
-            };
-            emit_launch_state(
-                app,
-                &format!("{} 설치중", progress_file_name(output_path)),
-                progress,
-            );
-        },
-    )
-}
-
-pub(crate) fn extract_zip_archive_overwriting_managed_files_with_limits_and_progress(
-    app: &tauri::AppHandle,
-    zip_path: &Path,
-    destination: &Path,
-    limits: ZipExtractionLimits,
-    root_prefixes: &[&str],
-    progress_start: f64,
-    progress_end: f64,
-) -> Result<(), String> {
-    extract_zip_file_with_limits_and_progress(
-        zip_path,
-        destination,
-        limits,
-        root_prefixes,
-        false,
-        |file_index, total_file_count, output_path| {
-            let progress = if total_file_count > 0 {
-                let ratio = file_index as f64 / total_file_count as f64;
-                progress_start + ((progress_end - progress_start) * ratio)
-            } else {
-                progress_start
-            };
-            emit_launch_state(
-                app,
-                &format!("{} 설치중", progress_file_name(output_path)),
-                progress,
-            );
-        },
-    )
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -656,11 +710,6 @@ pub(crate) fn grant_current_user_full_control(
     Ok(())
 }
 
-pub(crate) fn prepare_path_for_replacement(path: &Path) -> Result<(), String> {
-    clear_readonly_recursively(path)?;
-    grant_current_user_full_control(path, false)
-}
-
 pub(crate) fn repair_path_permissions_deep(path: &Path) -> Result<(), String> {
     clear_readonly_recursively(path)?;
     grant_current_user_full_control(path, true)
@@ -735,12 +784,6 @@ pub(crate) fn replace_directory_atomic(
                 error,
             )
         })?;
-        prepare_path_for_replacement(parent)?;
-    }
-
-    prepare_path_for_replacement(staged_path)?;
-    if current_path.exists() {
-        prepare_path_for_replacement(current_path)?;
     }
 
     let backup_path = current_path.with_file_name(format!(
@@ -754,8 +797,12 @@ pub(crate) fn replace_directory_atomic(
     let current_exists = current_path.exists();
 
     if current_exists {
-        prepare_path_for_replacement(&backup_path)?;
-        remove_path_if_exists(&backup_path)?;
+        if backup_path.exists() {
+            return Err(format!(
+                "설치 백업 위치가 이미 사용 중입니다: {}",
+                display_path(&backup_path)
+            ));
+        }
         rename_with_permission_repair(
             current_path,
             &backup_path,
@@ -768,21 +815,19 @@ pub(crate) fn replace_directory_atomic(
         current_path,
         "새 폴더를 현재 설치 위치로 이동하지 못했습니다",
     ) {
-        if current_path.exists() {
-            let _ = prepare_path_for_replacement(current_path);
-            let _ = remove_path_if_exists(current_path);
-        }
-
-        if backup_path.exists() {
-            let _ = prepare_path_for_replacement(&backup_path);
-            let _ = fs::rename(&backup_path, current_path);
+        if current_exists && !current_path.exists() {
+            rename_with_permission_repair(
+                &backup_path,
+                current_path,
+                "설치 백업을 복구하지 못했습니다",
+            )
+            .map_err(|rollback_error| format!("{error}\n{rollback_error}"))?;
         }
 
         return Err(error);
     }
 
-    prepare_path_for_replacement(&backup_path)?;
-    remove_path_if_exists(&backup_path)?;
+    remove_path_if_exists_with_permission_repair(&backup_path)?;
     Ok(())
 }
 
@@ -805,6 +850,53 @@ impl ChecksumAlgorithm {
             Self::Sha1 => sha1_file(path),
             Self::Sha256 => sha256_file(path),
         }
+    }
+}
+
+enum DownloadDigest {
+    Sha1(Sha1),
+    Sha256(Sha256),
+}
+
+impl DownloadDigest {
+    fn new(algorithm: ChecksumAlgorithm) -> Self {
+        match algorithm {
+            ChecksumAlgorithm::Sha1 => Self::Sha1(Sha1::new()),
+            ChecksumAlgorithm::Sha256 => Self::Sha256(Sha256::new()),
+        }
+    }
+
+    fn update(&mut self, bytes: &[u8]) {
+        match self {
+            Self::Sha1(digest) => digest.update(bytes),
+            Self::Sha256(digest) => digest.update(bytes),
+        }
+    }
+
+    fn finish(self) -> String {
+        match self {
+            Self::Sha1(digest) => format!("{:x}", digest.finalize()),
+            Self::Sha256(digest) => format!("{:x}", digest.finalize()),
+        }
+    }
+}
+
+struct DownloadWriter<W> {
+    file: W,
+    digest: Option<DownloadDigest>,
+}
+
+impl<W: Write> Write for DownloadWriter<W> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        let written = self.file.write(bytes)?;
+        if let Some(digest) = self.digest.as_mut() {
+            digest.update(&bytes[..written]);
+        }
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.file.flush()
     }
 }
 
@@ -836,19 +928,15 @@ pub(crate) fn partial_download_path(target_file_path: &Path) -> PathBuf {
     target_file_path.with_file_name(format!("{file_name}.partial"))
 }
 
-pub(crate) fn download_file_once(
+fn download_file_once(
     resource_url: &str,
     partial_file_path: &Path,
     maximum_size: u64,
-) -> Result<(), String> {
+    algorithm: Option<ChecksumAlgorithm>,
+) -> Result<(u64, Option<String>), String> {
     ensure_parent_dir(partial_file_path)?;
     let requested_url = validate_download_url(resource_url)?;
-    let client = reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(120))
-        .redirect(download_redirect_policy())
-        .build()
-        .map_err(|error| format!("다운로드 클라이언트를 만들지 못했습니다: {error}"))?;
+    let client = download_client()?;
 
     let mut existing_size = fs::metadata(partial_file_path)
         .ok()
@@ -884,6 +972,11 @@ pub(crate) fn download_file_once(
 
     let status = response.status();
     let append = existing_size > 0 && status == reqwest::StatusCode::PARTIAL_CONTENT;
+    if !append && status == reqwest::StatusCode::PARTIAL_CONTENT {
+        return Err(format!(
+            "요청하지 않은 부분 다운로드 응답입니다 ({resource_url})"
+        ));
+    }
     if existing_size > 0 && !append {
         existing_size = 0;
     }
@@ -917,24 +1010,12 @@ pub(crate) fn download_file_once(
         ));
     }
 
-    let mut options = OpenOptions::new();
-    options.create(true).write(true);
-    if append {
-        options.append(true);
-    } else {
-        options.truncate(true);
-    }
-    let mut partial_file = options.open(partial_file_path).map_err(|error| {
-        io_error(
-            "다운로드 임시 파일을 열지 못했습니다",
-            partial_file_path,
-            error,
-        )
-    })?;
-    let remaining_size = maximum_size.saturating_sub(existing_size);
-    let written_size = io::copy(
-        &mut response.take(remaining_size.saturating_add(1)),
-        &mut partial_file,
+    let (total_size, checksum) = write_download_body(
+        response,
+        partial_file_path,
+        existing_size,
+        maximum_size,
+        algorithm,
     )
     .map_err(|error| {
         contextual_error(
@@ -945,8 +1026,6 @@ pub(crate) fn download_file_once(
             error,
         )
     })?;
-    let total_size = existing_size.saturating_add(written_size);
-
     if total_size > maximum_size {
         remove_path_if_exists(partial_file_path)?;
         return Err(format!(
@@ -954,45 +1033,81 @@ pub(crate) fn download_file_once(
         ));
     }
 
-    partial_file.sync_all().map_err(|error| {
-        io_error(
-            "다운로드 임시 파일을 동기화하지 못했습니다",
-            partial_file_path,
-            error,
-        )
-    })?;
-
-    Ok(())
+    Ok((total_size, checksum))
 }
 
-pub(crate) fn copy_or_download_file(
+fn write_download_body(
+    body: impl Read,
+    partial_path: &Path,
+    existing_size: u64,
+    maximum_size: u64,
+    algorithm: Option<ChecksumAlgorithm>,
+) -> io::Result<(u64, Option<String>)> {
+    let mut options = OpenOptions::new();
+    options.read(existing_size > 0).write(true);
+    if existing_size == 0 {
+        options.create(true).truncate(true);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
+        options.share_mode(FILE_SHARE_READ);
+    }
+    let mut file = options.open(partial_path)?;
+    let mut digest = algorithm.map(DownloadDigest::new);
+    if existing_size > 0 {
+        if file.metadata()?.len() != existing_size {
+            return Err(io::Error::other("이어받기 파일 크기가 변경되었습니다."));
+        }
+        if let Some(digest) = digest.as_mut() {
+            let mut reader = io::BufReader::with_capacity(FILE_HASH_BUFFER_SIZE, &mut file);
+            let mut remaining = existing_size;
+            while remaining > 0 {
+                let bytes = reader.fill_buf()?;
+                if bytes.is_empty() {
+                    return Err(io::Error::from(io::ErrorKind::UnexpectedEof));
+                }
+                digest.update(bytes);
+                let count = bytes.len();
+                remaining -= count as u64;
+                reader.consume(count);
+            }
+        } else {
+            use std::io::{Seek, SeekFrom};
+            file.seek(SeekFrom::Start(existing_size))?;
+        }
+    }
+    let mut writer = DownloadWriter { file, digest };
+    let limit = maximum_size.saturating_sub(existing_size).saturating_add(1);
+    let written = io::copy(&mut body.take(limit), &mut writer)?;
+    Ok((
+        existing_size.saturating_add(written),
+        writer.digest.map(DownloadDigest::finish),
+    ))
+}
+
+fn copy_or_download_file(
     resource_url: &str,
     target_file_path: &Path,
     expected_size: Option<u64>,
+    checksum: Option<(&str, ChecksumAlgorithm)>,
 ) -> Result<(), String> {
     ensure_parent_dir(target_file_path)?;
     let partial_file_path = partial_download_path(target_file_path);
     validate_download_url(resource_url)?;
 
     if let (Some(expected_size), Ok(metadata)) = (expected_size, fs::metadata(&partial_file_path)) {
-        if metadata.is_file() && metadata.len() == expected_size {
-            if target_file_path.exists() {
-                remove_path_if_exists(target_file_path)?;
-            }
-            fs::rename(&partial_file_path, target_file_path).map_err(|error| {
-                contextual_error(
-                    &format!(
-                        "완료된 다운로드 임시 파일을 적용하지 못했습니다 (from: {}, to: {})",
-                        display_path(&partial_file_path),
-                        display_path(target_file_path)
-                    ),
-                    error,
-                )
-            })?;
-            return Ok(());
+        if metadata.is_file()
+            && metadata.len() == expected_size
+            && checksum.is_none_or(|(expected, algorithm)| {
+                checksum_matches(&partial_file_path, expected, algorithm)
+            })
+        {
+            return promote_download(&partial_file_path, target_file_path);
         }
 
-        if metadata.len() > expected_size {
+        if metadata.len() >= expected_size {
             remove_path_if_exists(&partial_file_path)?;
         }
     }
@@ -1003,27 +1118,27 @@ pub(crate) fn copy_or_download_file(
             resource_url,
             &partial_file_path,
             expected_size.unwrap_or(MAX_UNSIZED_DOWNLOAD_BYTES),
+            checksum.map(|(_, algorithm)| algorithm),
         ) {
-            Ok(()) => {
-                let downloaded_size = fs::metadata(&partial_file_path)
-                    .map_err(|error| {
-                        io_error(
-                            "다운로드 임시 파일 정보를 읽지 못했습니다",
-                            &partial_file_path,
-                            error,
-                        )
-                    })?
-                    .len();
-
-                if expected_size.is_none_or(|expected| downloaded_size == expected) {
-                    last_error = None;
-                    break;
-                }
-
+            Ok((downloaded_size, _))
+                if expected_size.is_some_and(|expected| downloaded_size != expected) =>
+            {
                 last_error = Some(format!(
                     "다운로드가 아직 완료되지 않았습니다 ({resource_url}): {downloaded_size}/{} bytes",
                     expected_size.unwrap_or_default()
                 ));
+            }
+            Ok((_, downloaded_checksum)) => {
+                if let Some((expected, algorithm)) = checksum {
+                    if !downloaded_checksum
+                        .is_some_and(|actual| actual.eq_ignore_ascii_case(expected))
+                    {
+                        remove_file_if_exists(&partial_file_path)?;
+                        last_error = Some(format!("{} checksum mismatch", algorithm.label()));
+                        continue;
+                    }
+                }
+                return promote_download(&partial_file_path, target_file_path);
             }
             Err(error) => {
                 last_error = Some(error);
@@ -1035,28 +1150,31 @@ pub(crate) fn copy_or_download_file(
         }
     }
 
-    if let Some(error) = last_error {
+    let error = last_error.unwrap_or_else(|| "다운로드를 완료하지 못했습니다.".to_string());
+    if partial_file_path.is_file() {
         return Err(format!(
             "{error} 이어받기 파일을 보존했습니다: {}",
             display_path(&partial_file_path)
         ));
     }
+    Err(error)
+}
 
+fn promote_download(partial_file_path: &Path, target_file_path: &Path) -> Result<(), String> {
     if target_file_path.exists() {
         remove_path_if_exists(target_file_path)?;
     }
 
-    fs::rename(&partial_file_path, target_file_path).map_err(|error| {
+    fs::rename(partial_file_path, target_file_path).map_err(|error| {
         contextual_error(
             &format!(
                 "다운로드 임시 파일을 대상 위치로 이동하지 못했습니다 (from: {}, to: {})",
-                display_path(&partial_file_path),
+                display_path(partial_file_path),
                 display_path(target_file_path)
             ),
             error,
         )
-    })?;
-    Ok(())
+    })
 }
 
 pub(crate) fn ensure_cached_artifact(
@@ -1102,44 +1220,58 @@ pub(crate) fn ensure_cached_artifact_with_checksum(
         remove_path_if_exists(target_path)?;
     }
 
-    copy_or_download_file(resource_url, target_path, size).map_err(|error| {
+    let checksum = checksum
+        .filter(|value| !value.trim().is_empty())
+        .map(|value| (value, checksum_algorithm));
+    copy_or_download_file(resource_url, target_path, size, checksum).map_err(|error| {
         format!(
             "{label} 다운로드/저장 실패 (url: {resource_url}, target: {}): {error}",
             display_path(target_path)
         )
     })?;
-    let metadata = fs::metadata(target_path).map_err(|error| {
-        io_error(
-            "다운로드된 캐시 파일 정보를 읽지 못했습니다",
-            target_path,
-            error,
-        )
-    })?;
-
-    if size.is_some_and(|expected_size| metadata.len() != expected_size) {
-        remove_path_if_exists(target_path)?;
-        return Err(format!("{label} size mismatch"));
-    }
-
-    if checksum
-        .filter(|value| !value.trim().is_empty())
-        .is_some_and(|expected_checksum| {
-            !checksum_matches(target_path, expected_checksum, checksum_algorithm)
-        })
-    {
-        remove_path_if_exists(target_path)?;
-        return Err(format!(
-            "{label} {} checksum mismatch",
-            checksum_algorithm.label()
-        ));
-    }
-
     Ok(target_path.to_path_buf())
 }
 
 #[cfg(test)]
 mod launch_download_resume_tests {
     use super::*;
+
+    #[test]
+    fn file_hashes_cover_the_full_and_partial_buffer_reads() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("checksum.bin");
+        let bytes: Vec<_> = (0..FILE_HASH_BUFFER_SIZE * 2 + 21)
+            .map(|index| (index % 251) as u8)
+            .collect();
+        fs::write(&path, &bytes).unwrap();
+        assert_eq!(
+            sha256_file(&path).unwrap(),
+            format!("{:x}", Sha256::digest(&bytes))
+        );
+        assert_eq!(
+            sha1_file(&path).unwrap(),
+            format!("{:x}", Sha1::digest(&bytes))
+        );
+    }
+
+    #[test]
+    fn a_burst_of_files_reports_the_first_last_and_spaced_updates() {
+        let start = std::time::Instant::now();
+        let mut previous = None;
+        let reported: Vec<_> = (0..1000)
+            .filter(|&ms| {
+                should_report_file_progress(
+                    &mut previous,
+                    start + Duration::from_millis(ms),
+                    ms == 999,
+                )
+            })
+            .collect();
+        assert_eq!(
+            reported,
+            [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 999]
+        );
+    }
 
     #[test]
     pub(crate) fn zip_budget_checks_depth_count_and_uncompressed_size() {
@@ -1225,12 +1357,28 @@ mod launch_download_resume_tests {
             "https://github.com/nobabo/Egoverse-Launcher",
             &target,
             Some(4),
+            Some((&sha256_file(&partial).unwrap(), ChecksumAlgorithm::Sha256)),
         )
         .expect("completed partial should be promoted");
 
         assert_eq!(fs::read(&target).expect("target should exist"), b"done");
         assert!(!partial.exists());
         fs::remove_dir_all(directory).expect("test directory should be removed");
+    }
+
+    #[test]
+    fn streamed_checksum_includes_the_existing_prefix_on_resume() {
+        let directory = tempfile::tempdir().unwrap();
+        let partial = directory.path().join("download.partial");
+        for algorithm in [ChecksumAlgorithm::Sha1, ChecksumAlgorithm::Sha256] {
+            let (size, _) =
+                write_download_body(&b"first"[..], &partial, 0, 11, Some(algorithm)).unwrap();
+            let (size, digest) =
+                write_download_body(&b"second"[..], &partial, size, 11, Some(algorithm)).unwrap();
+            assert_eq!(size, 11);
+            assert_eq!(fs::read(&partial).unwrap(), b"firstsecond");
+            assert_eq!(digest.unwrap(), algorithm.hash_file(&partial).unwrap());
+        }
     }
 
     #[test]

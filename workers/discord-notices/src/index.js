@@ -1,14 +1,29 @@
 import { notices } from './notices.js'
 
 const DISCORD_API_BASE_URL = 'https://discord.com/api/v10'
+const DISCORD_MEDIA_HOSTS = new Set(['cdn.discordapp.com', 'media.discordapp.net'])
 const MAX_NOTICE_LIMIT = 20
+const DEFAULT_NOTICE_PATH = '/notices'
+const FEED_SOURCES = new Map([
+    [DEFAULT_NOTICE_PATH, [{ binding: 'DISCORD_CHANNEL_ID', label: 'DISCORD' }]],
+    ['/notices/maintenance', [{ binding: 'DISCORD_MAINTENANCE_CHANNEL_ID', label: '점검' }]],
+    [
+        '/notices/patch-notes',
+        [
+            { binding: 'DISCORD_PATCH_NOTES_CHANNEL_ID', label: '패치노트' },
+            { binding: 'DISCORD_BUG_LIST_CHANNEL_ID', label: '버그 목록' },
+            { binding: 'DISCORD_HOTFIX_CHANNEL_ID', label: '핫픽스' }
+        ]
+    ],
+    ['/notices/preview', [{ binding: 'DISCORD_PREVIEW_CHANNEL_ID', label: '미리보기' }]]
+])
 
 function applyCorsHeaders(headers) {
     headers.set('access-control-allow-origin', '*')
     headers.set('access-control-allow-methods', 'GET, OPTIONS')
     headers.set('access-control-allow-headers', 'content-type')
 }
-function jsonResponse(payload, init = {}, _env = {}, _request) {
+function jsonResponse(payload, init = {}) {
     const headers = new Headers(init.headers)
     headers.set('content-type', 'application/json; charset=utf-8')
     applyCorsHeaders(headers)
@@ -39,15 +54,6 @@ function positiveInteger(value, fallback) {
     return parsed
 }
 
-function publicAttachmentUrl(message) {
-    const attachment = message.attachments?.find((item) => {
-        const contentType = item.content_type || ''
-        return contentType.startsWith('image/') || /\.(png|jpe?g|webp|gif)(?:[?#]|$)/i.test(item.url || '')
-    })
-
-    return attachment?.url
-}
-
 function firstText(...values) {
     for (const value of values) {
         if (typeof value !== 'string') {
@@ -62,6 +68,36 @@ function firstText(...values) {
     }
 
     return ''
+}
+
+function discordMediaUrl(value) {
+    if (typeof value !== 'string' || !URL.canParse(value)) {
+        return null
+    }
+
+    const url = new URL(value)
+    return url.protocol === 'https:' && DISCORD_MEDIA_HOSTS.has(url.hostname) &&
+        !url.username && !url.password && !url.port ? url : null
+}
+
+function normalizeMedia(item, assumeImage = false) {
+    const url = discordMediaUrl(item?.url) ?? discordMediaUrl(item?.proxy_url)
+    if (url == null) {
+        return null
+    }
+
+    const contentType = firstText(item.content_type).split(';', 1)[0].trim().toLowerCase()
+    const filename = firstText(item.filename, url.pathname)
+    const isMp4 = contentType === 'video/mp4' ||
+        ((!contentType || contentType === 'application/octet-stream') && /\.mp4$/i.test(filename))
+    const isImage = contentType.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif)$/i.test(filename) ||
+        (assumeImage && !contentType)
+
+    if (!isMp4 && !isImage) {
+        return null
+    }
+
+    return { type: isMp4 ? 'video' : 'image', url: url.href, label: firstText(item.description, item.filename) || undefined }
 }
 
 function embedBody(embed) {
@@ -88,14 +124,6 @@ function embedBody(embed) {
     return firstText(embed.description, fieldText, embed.title)
 }
 
-function embedImageUrl(embed) {
-    if (embed == null || typeof embed !== 'object') {
-        return undefined
-    }
-
-    return embed.image?.url || embed.thumbnail?.url
-}
-
 function componentText(component) {
     if (component == null || typeof component !== 'object') {
         return ''
@@ -115,14 +143,9 @@ function componentText(component) {
     return firstText(ownText, childText)
 }
 
-function componentImageUrl(component) {
+function componentMedia(component) {
     if (component == null || typeof component !== 'object') {
-        return undefined
-    }
-
-    const mediaUrl = firstText(component.media?.proxy_url, component.media?.url)
-    if (mediaUrl) {
-        return mediaUrl
+        return []
     }
 
     const children = [
@@ -130,7 +153,11 @@ function componentImageUrl(component) {
         ...(Array.isArray(component.components) ? component.components : []),
         component.accessory
     ]
-    return children.map(componentImageUrl).find(Boolean)
+    return [
+        normalizeMedia(component.media, true),
+        normalizeMedia(component.file),
+        ...children.flatMap(componentMedia)
+    ].filter(Boolean)
 }
 
 function messageSources(message) {
@@ -160,17 +187,20 @@ function messageBody(message) {
         const componentTexts = Array.isArray(source.components)
             ? source.components.map(componentText).filter(Boolean).join('\n')
             : ''
+        const pollText = firstText(source.poll?.question?.text)
+        const body = firstText(source.content, embedBody(embed), componentTexts, pollText)
+        if (body.length > 0) {
+            return body
+        }
+
         const attachmentText = Array.isArray(source.attachments)
             ? source.attachments
-                  .map((attachment) => firstText(attachment.description, attachment.filename))
+                  .map((attachment) => firstText(attachment.description, normalizeMedia(attachment) ? '' : attachment.filename))
                   .filter(Boolean)
                   .join('\n')
             : ''
-        const pollText = firstText(source.poll?.question?.text)
-        const body = firstText(source.content, embedBody(embed), componentTexts, pollText, attachmentText)
-
-        if (body.length > 0) {
-            return body
+        if (attachmentText.length > 0) {
+            return attachmentText
         }
     }
 
@@ -190,65 +220,71 @@ function messageTitle(message) {
     return '공지사항'
 }
 
-function messageImageUrl(message) {
+function messageMedia(message) {
     for (const source of messageSources(message)) {
-        const imageUrl =
-            publicAttachmentUrl(source) ||
-            embedImageUrl(source.embeds?.[0]) ||
-            source.components?.map(componentImageUrl).find(Boolean)
+        const media = [
+            ...(source.attachments ?? []).map((attachment) => normalizeMedia(attachment)),
+            ...(source.embeds ?? []).map((embed) =>
+                normalizeMedia(embed?.video) ?? normalizeMedia(embed?.image, true) ?? normalizeMedia(embed?.thumbnail, true)
+            ),
+            ...(source.components ?? []).flatMap(componentMedia)
+        ].filter(Boolean)
 
-        if (imageUrl != null) {
-            return imageUrl
+        if (media.length > 0) {
+            const seen = new Set()
+            return media.filter(({ url }) => {
+                const { pathname } = new URL(url)
+                // The CDN and media proxy can both refer to the same attachment.
+                const key = pathname.startsWith('/attachments/') ? pathname : url
+                if (seen.has(key)) {
+                    return false
+                }
+                seen.add(key)
+                return true
+            })
         }
     }
 
-    return undefined
+    return []
 }
 
-function normalizeMessage(message, env) {
+function normalizeMessage(message, guildId, channelId, label) {
     const body = messageBody(message)
+    const media = messageMedia(message)
 
-    if (body.length === 0) {
+    if (body.length === 0 && media.length === 0) {
         return null
     }
 
     return {
-        eyebrow: 'DISCORD',
+        eyebrow: label,
         title: messageTitle(message),
         body,
-        imageUrl: messageImageUrl(message),
-        url: env.DISCORD_GUILD_ID
-            ? `https://discord.com/channels/${env.DISCORD_GUILD_ID}/${env.DISCORD_CHANNEL_ID}/${message.id}`
-            : undefined,
+        imageUrl: media.find(({ type }) => type === 'image')?.url,
+        media: media.length > 0 ? media : undefined,
+        url: guildId ? `https://discord.com/channels/${guildId}/${channelId}/${message.id}` : undefined,
         publishedAt: message.timestamp
     }
 }
 
-async function fetchDiscordNotices(env) {
-    const token = env.DISCORD_BOT_TOKEN
-    const channelId = env.DISCORD_CHANNEL_ID
-
-    if (!token || !channelId) {
-        return {
-            ok: false,
-            status: 503,
-            payload: {
-                notices: [],
-                error: 'DISCORD_BOT_TOKEN and DISCORD_CHANNEL_ID must be configured.'
-            }
-        }
-    }
-
-    const limit = clampNoticeLimit(env.NOTICE_LIMIT)
+async function fetchDiscordNotices(env, channelId, label, limit) {
     const response = await fetch(`${DISCORD_API_BASE_URL}/channels/${channelId}/messages?limit=${limit}`, {
+        redirect: 'manual',
         signal: AbortSignal.timeout(8_000),
         headers: {
-            authorization: `Bot ${token}`,
+            authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
             accept: 'application/json'
         }
     })
 
     if (!response.ok) {
+        if (response.status >= 300 && response.status < 400) {
+            return {
+                ok: false,
+                status: 502,
+                payload: { notices: [], error: 'Discord returned an unexpected redirect.' }
+            }
+        }
         return {
             ok: false,
             status: response.status,
@@ -268,7 +304,9 @@ async function fetchDiscordNotices(env) {
             payload: { notices: [], error: 'Discord returned an invalid message list.' }
         }
     }
-    const notices = messages.map((message) => normalizeMessage(message, env)).filter(Boolean)
+    const notices = messages
+        .map((message) => normalizeMessage(message, env.DISCORD_GUILD_ID, channelId, label))
+        .filter(Boolean)
 
     return {
         ok: true,
@@ -281,17 +319,21 @@ async function fetchDiscordNotices(env) {
     }
 }
 
-async function handleNotices(request, env, _ctx) {
-    if (env.NOTICE_SOURCE === 'bundled') {
-        return jsonResponse({ notices, source: 'egoverse' }, { headers: { 'cache-control': 'public, max-age=60' } })
+async function cachedChannelNotices(request, env, path, { binding, label }, limit) {
+    const channelId = env[binding]
+    if (!env.DISCORD_BOT_TOKEN || !/^[0-9]+$/.test(channelId ?? '')) {
+        return jsonResponse(
+            { notices: [], error: 'The notice channel or bot token is not configured.' },
+            { status: 503, headers: { 'cache-control': 'no-store' } }
+        )
     }
 
     const cache = caches.default
     // Ignore all caller query parameters, including refresh from older launchers.
-    const url = new URL('/notices', request.url)
-    url.searchParams.set('channel', env.DISCORD_CHANNEL_ID ?? '')
+    const url = new URL(path, request.url)
+    url.searchParams.set('channel', channelId)
     url.searchParams.set('guild', env.DISCORD_GUILD_ID ?? '')
-    url.searchParams.set('limit', String(clampNoticeLimit(env.NOTICE_LIMIT)))
+    url.searchParams.set('limit', String(limit))
     const cacheKey = new Request(url.toString())
     const cachedResponse = await cache.match(cacheKey)
     if (cachedResponse != null) {
@@ -301,9 +343,7 @@ async function handleNotices(request, env, _ctx) {
     if (env.NOTICE_UPSTREAM_LIMITER == null) {
         return jsonResponse({ notices: [], error: 'Notice rate limiter is not configured.' }, { status: 503 })
     }
-    const { success } = await env.NOTICE_UPSTREAM_LIMITER.limit({
-        key: 'discord-notices:' + (env.DISCORD_CHANNEL_ID ?? '')
-    })
+    const { success } = await env.NOTICE_UPSTREAM_LIMITER.limit({ key: 'discord-notices:' + channelId })
     if (!success) {
         return jsonResponse(
             { notices: [], error: 'Please retry shortly.' },
@@ -316,7 +356,7 @@ async function handleNotices(request, env, _ctx) {
 
     let result
     try {
-        result = await fetchDiscordNotices(env)
+        result = await fetchDiscordNotices(env, channelId, label, limit)
     } catch {
         result = {
             ok: false,
@@ -343,8 +383,46 @@ async function handleNotices(request, env, _ctx) {
     return response
 }
 
+async function handleNotices(request, env, path, sources) {
+    if (env.NOTICE_SOURCE === 'bundled') {
+        return jsonResponse(
+            { notices: path === DEFAULT_NOTICE_PATH ? notices : [], source: 'egoverse' },
+            { headers: { 'cache-control': 'public, max-age=60' } }
+        )
+    }
+
+    const limit = clampNoticeLimit(env.NOTICE_LIMIT)
+    if (sources.length === 1) {
+        return cachedChannelNotices(request, env, path, sources[0], limit)
+    }
+
+    const responses = await Promise.all(
+        sources.map((source) => cachedChannelNotices(request, env, path, source, limit))
+    )
+    if (responses.every((response) => !response.ok)) {
+        return responses[0]
+    }
+
+    const available = await Promise.all(responses.filter((response) => response.ok).map((response) => response.json()))
+    const unavailableChannels = sources.filter((_, index) => !responses[index].ok).map(({ label }) => label)
+    const merged = available
+        .flatMap((payload) => payload.notices)
+        .sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0))
+        .slice(0, limit)
+
+    return jsonResponse(
+        {
+            source: 'discord',
+            channelIds: available.map((payload) => payload.channelId),
+            notices: merged,
+            ...(unavailableChannels.length > 0 ? { unavailableChannels } : {})
+        },
+        { headers: { 'cache-control': 'no-store' } }
+    )
+}
+
 export default {
-    async fetch(request, env, ctx) {
+    async fetch(request, env) {
         if (request.method === 'OPTIONS') {
             const headers = new Headers()
             applyCorsHeaders(headers)
@@ -354,7 +432,7 @@ export default {
         const url = new URL(request.url)
 
         if (request.method !== 'GET') {
-            return jsonResponse({ error: 'Method not allowed.' }, { status: 405 }, env, request)
+            return jsonResponse({ error: 'Method not allowed.' }, { status: 405 })
         }
 
         if (url.pathname === '/' || url.pathname === '/health') {
@@ -378,10 +456,11 @@ export default {
             )
         }
 
-        if (url.pathname === '/notices') {
-            return handleNotices(request, env, ctx)
+        const sources = FEED_SOURCES.get(url.pathname)
+        if (sources != null) {
+            return handleNotices(request, env, url.pathname, sources)
         }
 
-        return jsonResponse({ error: 'Not found.' }, { status: 404 }, env, request)
+        return jsonResponse({ error: 'Not found.' }, { status: 404 })
     }
 }

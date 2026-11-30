@@ -1,6 +1,6 @@
 [package]
 name = "egoverse-tauri"
-version = "1.0.2"
+version = "1.0.3"
 description = "Windows dedicated server launcher for Egoverse"
 authors = ["nobabo"]
 edition = "2021"
@@ -29,13 +29,18 @@ zip = { version = "8", default-features = false, features = ["deflate-flate2-zli
 ed25519-dalek = "3.0.0"
 
 [target.'cfg(windows)'.dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_SystemInformation"] }
+tempfile = "3"
+windows = { version = "0.61.3", features = ["Media_MediaProperties", "Media_Transcoding", "Storage_Streams", "Win32_System_WinRT"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(windows)'.build-dependencies]
 tauri-build = { version = "2", features = [] }
+
+[build-dependencies]
+serde_json = "1"
 
 [profile.dev]
 opt-level = 0
@@ -43,3 +48,18 @@ debug = "line-tables-only"
 incremental = true
 codegen-units = 256
 lto = false
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.sha1]
+opt-level = 3
+
+[profile.dev.package.ed25519-dalek]
+opt-level = 3
+
+[profile.dev.package.flate2]
+opt-level = 3
+
+[profile.dev.package.zip]
+opt-level = 3

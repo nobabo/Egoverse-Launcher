@@ -3,8 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.2",
-  "sequence": 3,
+  "releaseTag": "1.0.4",
+  "sequence": 5,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -26,7 +26,8 @@
       "sha256": "83dc62fb83cf6ff60f56bf4359004cce936a5c7a724d1aa38c0e8d95644e1efc",
       "sha512": "ee4271a466bdcfa22541b28fb82db581bff4c20c2e941e951718207a296cb23db03defeba7002d44317656cec6f827f382ae2bf540940b6b38f8628abfe2e345",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "PuTjrq4T",
@@ -53,7 +54,8 @@
       "sha256": "e86426a70784cc2a552bc8f9d1b53f2cf9458c0afe7050bb5a3d47daaea02134",
       "sha512": "715ac37c2097b4a5e464cd71a5ae45ce423bd4935d8c5d70639116dcfe1d960728dca2aa6c2457da16d7dced255508a99814f1b6f0fcaff060fee470081cd7af",
       "license": "GPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "EsAfCjCV",
@@ -75,14 +77,15 @@
       "sha256": "cb05087c39f0d860611aa1fae7cf63560214d1b71378a7c903c18dc370b5c3ce",
       "sha512": "17d257af419b7530aa8617c2e8c0e4bbfabcf888f26655790e0188e7957e0bcd931f85f9a4c69fd27e889dee5082cf7b2b8741a14a6ed4425e9ef4bfe13a8b8c",
       "license": "Unlicense",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "lhGA9TYQ",
       "slug": "architectury-api",
       "title": "Architectury API",
-      "versionId": "1pMaB6So",
-      "version": "22.0.5+fabric",
+      "versionId": "BqvOgTp1",
+      "version": "22.1.7+fabric",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -90,14 +93,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1pMaB6So/architectury-fabric-22.0.5.jar",
-      "targetPath": "mods/architectury-fabric-22.0.5.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/BqvOgTp1/architectury-fabric-22.1.7.jar",
+      "targetPath": "mods/architectury-fabric-22.1.7.jar",
       "kind": "mod",
-      "size": 622542,
-      "sha256": "c6a60979f75fdf07a97971711b42529bc84cd7e4c873625d2ce0faf34278ecda",
-      "sha512": "14c61af2088b80b465f06edd3b3005038fa5be1c95a2161ce712c8da408a358038b7cd7ae4acf3198f6d47c693e4fdf65d646dac7e124f7cdd7f32bbc0dcd0ce",
+      "size": 652866,
+      "sha256": "06b9e9cf5395789a00c47332dbb8d502e91286f77974f650a0267440dc401d52",
+      "sha512": "fb3f351c63ce6dea91b71b596a63a540e72c964522d537af1ca0f12ca09e57d06d418f9d89463cc5042ad0f6ec4ca9db07dae9f1225928ebdb1669d7bb902bdb",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "FuRR0tKd",
@@ -119,7 +123,8 @@
       "sha256": "9c973dc6b791112e261d0cb0d39a938e71eb396dc2bde93b54caea01823bc28a",
       "sha512": "a72d8026d82ef00ea386e838a46f2cef458f54aecd724a0d1994431653dbd0e62acaebb50695b864b66bf06da13d32e20cc92b86c239d9573fa1cfdf061632c7",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "OKM2WWl3",
@@ -145,7 +150,8 @@
       "sha256": "d87ecb4e41caaa5568c21d393cd6c6201301e05dbbed9f8989a002f53348efb8",
       "sha512": "5e00af0d0ee59d86f6425f43e5196abdbcca94f955fb7549896528505a95a26dc6f67274651b18634c418d147d37027052602461edc699dfaeb217d0986a5c19",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "6tlhZmC5",
@@ -168,7 +174,8 @@
       "sha256": "01853898330ca842af085102a1cfac42c7af5e27949ac2f768c1791ba65df938",
       "sha512": "10398ac7689223f7a121cc998b231a280ca3a0039380c18f16e327ab938c283308ff4c8b0c83e275f7ab86cbdb4d2625d0b6d3dab532608aed5e6899dda344ba",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "kqJFAPU9",
@@ -191,7 +198,8 @@
       "sha256": "3d4f56c46e61e86ecd5f411809a01af7c40b25aead6791b716befcf33e1e3336",
       "sha512": "c7fff6ddc463178f7154d433a9dfe21443732d1f70f450a5e03860f631adb2f6a445d72fb59ac017f014add4881edf59d9960e9163d6d497d117bd16a8ae5295",
       "license": "GPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "BdKIyOLe",
@@ -213,7 +221,8 @@
       "sha256": "41bc0f04e01b38e683c781694002d3e917fac4d00b6bb2d64b700fdebe9ac23d",
       "sha512": "1d8f405f3b585a0d7f7d8a6ed77ced62950c9a9bd534427805111d71091ae8b67c2fe4e82144cf0319b2d1e7e50f2d051818df0aa4582b574313d95531b84b0a",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "rOrXjyPb",
@@ -235,14 +244,15 @@
       "sha256": "27fad92c3c6757033c7303b1366bc8c4bc630ef29466ae6dab432838310e6af3",
       "sha512": "728d525f2a0babe85ba6367922b7f0807a5285e9c6a249d6761a181a8095d0dc25ccb1a32c2561355bb895582b9c8fda790c43070d413f6c0c6bcedbaa41073c",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "Wb5oqrBJ",
       "slug": "chat-heads",
       "title": "Chat Heads",
-      "versionId": "i3gcElvQ",
-      "version": "1.3.2",
+      "versionId": "9O2ZSOkh",
+      "version": "1.3.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -250,14 +260,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/i3gcElvQ/chat_heads-1.3.2-fabric-26.3.jar",
-      "targetPath": "mods/chat_heads-1.3.2-fabric-26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/Wb5oqrBJ/versions/9O2ZSOkh/chat_heads-1.3.3-fabric-26.3.jar",
+      "targetPath": "mods/chat_heads-1.3.3-fabric-26.3.jar",
       "kind": "mod",
-      "size": 98686,
-      "sha256": "1da6f5e86ba3920e096509e1d6d7bb5613b7458ff5b2d4be7144925e0d3f545d",
-      "sha512": "2e18d30d38fde2417d9b18a6a7065333f80313e6b73430a82b657ecf4322127587dd0f63da90f93d718ffeef67f104c56c1ef169cf2cde362c11ab2cdfefcc47",
+      "size": 98703,
+      "sha256": "bd19c42f17a263a9cc37c038770ceb9f7dcb31fcb00584672d3d0bd4c6503b6f",
+      "sha512": "8f6d3c42128ca54252090c5b5c06cf68c98c106b454aaec9dd94aa1ccd499fd2603b44d559f4ee9b8124c1eaf86233ba2290ba2f93d07480fe2e9fe3c534bfb5",
       "license": "MPL-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "6KrNtW32",
@@ -280,7 +291,8 @@
       "sha256": "18b1ae6b02a16f22da149f20316dc488c53c5fabeb7def46d9166678564157ff",
       "sha512": "355feb849d790f1e95bb2401c76d3abac1fc360c1f4c334fc9a370bb5171811d6d8821c0abbdf2b81c6df2d2947e5a7232b9ee94aad6912b8f61e708a1837f88",
       "license": "LicenseRef-All-Rights-Reserved",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "F2h37xwP",
@@ -306,14 +318,15 @@
       "sha256": "f9b48a9d8badce8ec00278e46dfa606251b9e598af00e2a49ac2e9f97642cbdd",
       "sha512": "6d258b061521b4eb708702e41854323c259956aed501375b4a8199695716e7879657ff7b5b71875eaa16c281f3e0ac1cc03462bfb3043da6aaa2effc41c6868c",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "9s6osm5g",
       "slug": "cloth-config",
       "title": "Cloth Config API",
-      "versionId": "fg2uyxOW",
-      "version": "26.3.159+fabric",
+      "versionId": "x10ElkQ0",
+      "version": "26.3.161+fabric",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -321,14 +334,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/9s6osm5g/versions/fg2uyxOW/cloth-config-fabric-26.3.159.jar",
-      "targetPath": "mods/cloth-config-fabric-26.3.159.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/9s6osm5g/versions/x10ElkQ0/cloth-config-fabric-26.3.161.jar",
+      "targetPath": "mods/cloth-config-fabric-26.3.161.jar",
       "kind": "mod",
-      "size": 1135009,
-      "sha256": "1716b9964f90d2b885f9bd3887f8824b71b55c32a4123a5853486e722f7c2e4b",
-      "sha512": "8924e19d41845096724fa10f3717bc51964a0edbbbcad0ff1e6c6187a398b08f356e49579a657c2dc44a7f92e3850771f3ca70bf8c1f654de60425163b91dbb1",
+      "size": 1135028,
+      "sha256": "fcc63f434593d996c601402e019476014ed9e7562acefd27f764ead740aef4a4",
+      "sha512": "6c258fd152cc37d54d08e39a28bcf1e0bf663079f5c49dcd38d4065d9ec74b902de0c65f2bcea0525ed35e4a25da76b0f4c5e88255799e3abca3426d838f86d5",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "4alTd2ag",
@@ -350,7 +364,8 @@
       "sha256": "f4b578769e3b3346d7d9ef2dcb2c72b948d0c497e9cd417373f10c51183bb277",
       "sha512": "6d2ed373a00d81816a7522bfa850e505c9aa753424855a61d91e20582f4ccb4cb444f9249ffb4b0a3973a6fc48769143b4a1bc03f3d69aae57093e3bde61da82",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "1IjD5062",
@@ -372,7 +387,8 @@
       "sha256": "429fb0946118e86cce8ace8b57d07e1971088fb3f8115439bb0f2f12df14f511",
       "sha512": "1ec1e3b2f73c26b19445d664822a8936e9076f4d8855a2ed5fac19786daa8da42da8fdc9526c4a53c227a82819a87ad8e73d5b4fc003f6519c50454c33014f04",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "xv94TkTM",
@@ -394,7 +410,8 @@
       "sha256": "5035cb0b29ad3b2e8513b3de061d90c00cd1e5d3a816f9ef22efd6cff74e0611",
       "sha512": "a3b4d3f5d764421c247c61251a0ee60a612dd2c2df35a998341b910f2e502a514b20aad3cb47df0a202a62e84edaf512bb27331406553e6ea9203410e9c04751",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "QwxR6Gcd",
@@ -416,7 +433,8 @@
       "sha256": "88c86804997207a6438782fe4d42467cc797bec7de6e6a051cf8e2026a828f63",
       "sha512": "921a2f31531990df93af4099cd7bece26886b7fc38021642ae32032e435b8686a0ee208dba4eb1ed0057e6e0b3332f990fb77778781afccfe0e52d28dfb07c26",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "T8MMXTpr",
@@ -438,14 +456,15 @@
       "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86",
       "sha512": "d8da93003f109aaa0d55a3705f8c32f60a1f51ea722a2c329b770ad0b1c4d847e493ae39b60db34c23f04ecfcb48030f4d037de0973186666d690e28e681d790",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "4I1XuqiY",
       "slug": "entity-model-features",
       "title": "[EMF] Entity Model Features",
-      "versionId": "vF6qLXsA",
-      "version": "3.3.12-fabric-26.3",
+      "versionId": "nFpkhGzf",
+      "version": "3.3.15-fabric-26.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -454,21 +473,22 @@
         "fabric",
         "quilt"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/4I1XuqiY/versions/vF6qLXsA/entity_model_features-3.3.12-26.3-fabric.jar",
-      "targetPath": "mods/entity_model_features-3.3.12-26.3-fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/4I1XuqiY/versions/nFpkhGzf/entity_model_features-3.3.15-26.3-fabric.jar",
+      "targetPath": "mods/entity_model_features-3.3.15-26.3-fabric.jar",
       "kind": "mod",
-      "size": 665386,
-      "sha256": "4a8b04d26c94909a3ba9f08972fb475e7d39f715f666f99a294017baaa37cb69",
-      "sha512": "4572fc065e757264947aff35a96d17d5e45d4b43e8e385b9a207f5380a8f43da5dbf8e10f30a7bc7cc4c0c8f7999717b4dd22d325667bdf8a0de6e839ad81efc",
+      "size": 677760,
+      "sha256": "2986351f367715403843f483aaee1b6405696a51e2835bbb9ecc8e613174fae4",
+      "sha512": "55866b8c2513d48b1cbb0fcbf116aea0c287abd8177da5a182c3aef65299490178ef077355df28e837bb1ea0b1aafcdcf5fcf49a90931e41a2a8528bfc0b5ee2",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "BVzZfTc1",
       "slug": "entitytexturefeatures",
       "title": "[ETF] Entity Texture Features",
-      "versionId": "svwZ2o4d",
-      "version": "7.2.7-fabric-26.3",
+      "versionId": "tQx5oshc",
+      "version": "7.2.8-fabric-26.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -477,21 +497,22 @@
         "fabric",
         "quilt"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/BVzZfTc1/versions/svwZ2o4d/entity_texture_features-7.2.7-26.3-fabric.jar",
-      "targetPath": "mods/entity_texture_features-7.2.7-26.3-fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/BVzZfTc1/versions/tQx5oshc/entity_texture_features-7.2.8-26.3-fabric.jar",
+      "targetPath": "mods/entity_texture_features-7.2.8-26.3-fabric.jar",
       "kind": "mod",
-      "size": 798322,
-      "sha256": "3c9d7640d53e01f4f09ac10547b02bd66aaf552c49b77581de0daa214cd36223",
-      "sha512": "69193c58d4d05e08fea9afa34cc47563e9b9e95aa2da276441085ade44ed36f8123b9cc1a2938f9ecac9aea6fd9ceb51120dd20f7284337a3bb592bc3b904336",
+      "size": 806738,
+      "sha256": "015a95b4c5c21fb5bb14504dbbd790fc6da02de841336b079587e4ae4f8485b0",
+      "sha512": "ee824e8c748a3900b121945374aa90d1d19a08615e1b670fee8c12a26541984cecd969549db552385fb71671e6c62ceb403ff09623efdbc5c4c4409ceaa11249",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "P7dR8mSH",
       "slug": "fabric-api",
       "title": "Fabric API",
-      "versionId": "nJlcvFfj",
-      "version": "0.165.2+26.3",
+      "versionId": "Zns5SSRA",
+      "version": "0.166.2+26.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -499,14 +520,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nJlcvFfj/fabric-api-0.165.2%2B26.3.jar",
-      "targetPath": "mods/fabric-api-0.165.2+26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Zns5SSRA/fabric-api-0.166.2%2B26.3.jar",
+      "targetPath": "mods/fabric-api-0.166.2+26.3.jar",
       "kind": "mod",
-      "size": 1779306,
-      "sha256": "2612a078a5daa06d9a14cabad40fe66de36b8cb22ee8cdf346d5d9894478c392",
-      "sha512": "21ce87863ed73c4c871e072f13c5a7b00bd148a098c5064a5f381479d1ddd7c54b0f40ef7d17ce2ae5712deb647c5fcaf12cb72fb663fe8d958188e870b33de0",
+      "size": 1797523,
+      "sha256": "e8acacc7836f39237c83c2a664b039647ee36f93822797acc40cda44666002ea",
+      "sha512": "fb686a9fa923248328107a12498229d6951e316257f18b7d0e4cbd6885ba447ed50a44076a8a5ba47cfe2043b329db3587ab000aeab1face26b2587a5d4ba6b5",
       "license": "Apache-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "Ha28R6CL",
@@ -575,7 +597,8 @@
       "sha256": "fbdbf5286ab9d65fedb49e6e01c15e338ae303eb7b9d8c7423d0a9bcfe526ef9",
       "sha512": "7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d",
       "license": "Apache-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "nSRLvOHG",
@@ -598,84 +621,61 @@
       "sha256": "04f3a9110602c329bb6f3402f06e3564147279eeb2f5638cb2914d916701d853",
       "sha512": "e89d733559a429aa511eb26b521468ceef411ce24ebeb5dab03fe6c86d1eed51f07925b1b03e28adaa7633355f4a6dc2cd7a8bc54ba7faf245c8812aa47a3caf",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "5eVpQJSP",
       "slug": "fastserverpings",
       "title": "Fast Server Pings",
-      "versionId": "mOd3UYYH",
-      "version": "1.1.5+26.3",
+      "versionId": "ULVx1pVA",
+      "version": "1.1.5+26.4",
       "releaseType": "release",
       "gameVersions": [
-        "26.1",
-        "26.1-pre-1",
-        "26.1-pre-2",
-        "26.1-pre-3",
-        "26.1-rc-1",
-        "26.1-rc-2",
-        "26.1-rc-3",
-        "26.1-snapshot-1",
-        "26.1-snapshot-10",
-        "26.1-snapshot-11",
-        "26.1-snapshot-2",
-        "26.1-snapshot-3",
-        "26.1-snapshot-4",
-        "26.1-snapshot-5",
-        "26.1-snapshot-6",
-        "26.1-snapshot-7",
-        "26.1-snapshot-8",
-        "26.1-snapshot-9",
-        "26.1.1",
-        "26.1.1-rc-1",
-        "26.1.2",
-        "26.1.2-rc-1",
-        "26.2",
-        "26.2-pre-1",
-        "26.2-pre-2",
-        "26.2-pre-3",
-        "26.2-pre-4",
-        "26.2-pre-5",
-        "26.2-pre-6",
-        "26.2-rc-1",
-        "26.2-rc-2",
-        "26.2-snapshot-1",
-        "26.2-snapshot-2",
-        "26.2-snapshot-3",
-        "26.2-snapshot-4",
-        "26.2-snapshot-5",
-        "26.2-snapshot-6",
-        "26.2-snapshot-7",
-        "26.2-snapshot-8",
         "26.3",
-        "26.3-pre-1",
-        "26.3-pre-2",
+        "26.2",
+        "26.1.2",
+        "26.1.1",
+        "26.1",
+        "26.4-snapshot-2",
+        "26.4-snapshot-5",
+        "26.4-snapshot-8",
+        "26.4-snapshot-7",
+        "26.4-snapshot-1",
+        "26.4-snapshot-4",
+        "26.4-snapshot-3",
+        "26.4-snapshot-6",
         "26.3-pre-3",
+        "26.3-snapshot-7",
+        "26.3-snapshot-1",
+        "26.3-snapshot-4",
+        "26.3-snapshot-2",
+        "26.3-snapshot-5",
+        "26.3-snapshot-8",
+        "26.3-snapshot-10",
         "26.3-rc-1",
         "26.3-rc-2",
+        "26.3-pre-1",
         "26.3-rc-3",
-        "26.3-snapshot-1",
-        "26.3-snapshot-10",
-        "26.3-snapshot-2",
+        "26.3-pre-2",
+        "26.3-snapshot-9",
         "26.3-snapshot-3",
-        "26.3-snapshot-4",
-        "26.3-snapshot-5",
         "26.3-snapshot-6",
-        "26.3-snapshot-7",
-        "26.3-snapshot-8",
-        "26.3-snapshot-9"
+        "26.4-snapshot-9",
+        "26.4-snapshot-10"
       ],
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/5eVpQJSP/versions/mOd3UYYH/FastServerPings-1.1.5%2B26.3.jar",
-      "targetPath": "mods/FastServerPings-1.1.5+26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/5eVpQJSP/versions/ULVx1pVA/FastServerPings-1.1.5%2B26.4.jar",
+      "targetPath": "mods/FastServerPings-1.1.5+26.4.jar",
       "kind": "mod",
-      "size": 61723,
-      "sha256": "8252f7cc55e88dcabd1950b3a554dc335569efbeeb3a660164d7ec392e4d4af6",
-      "sha512": "33987a90a3951b6069cdd7df5544bdf8b7465004666c19e0de294414038bf178e87d26e059379f1a944f8b05354fe35767d0705da689d05d3bd373c78361db8a",
+      "size": 63143,
+      "sha256": "1e132c6624690ab6751ecd44cd6a188e6b8211bfd6b62d8c5bd5c2a217d6c0c9",
+      "sha512": "0281c57eb13e1031d8a6ca7d423a8f2f054304ff5d4e74ccfcb6ab3bde5e129b08087c2baa79d6b081e915216f1d2760ef8d9e4814599e8c245d424aad2d005f",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "uXXizFIs",
@@ -701,7 +701,8 @@
       "sha256": "213966c72ed967acc7392beb28a866fba301ff56b9976c2e7801c2db7de6bf22",
       "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "ohNO6lps",
@@ -723,7 +724,8 @@
       "sha256": "95cc2bd7a943f910a54baf2f65acde301dcfb3d8aeff2c989c04c416d5a4a1cd",
       "sha512": "b9339c21e14beec2eae0ca215317284bcaacef72e1d1dee8b3dfbe2de0eefaa758a172446df85419b6534557c479abe972d7d21f4ec194f2d436f9ed4329cb9f",
       "license": "MPL-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "hYykXjDp",
@@ -745,7 +747,8 @@
       "sha256": "3d98c61215ae5eb2fe08db5cac6b0da08dc1b6f0a9ac082a3a9ead8eed736b2a",
       "sha512": "bbf47ab921fec1215d6e59ab0d875b565c22bbf039ae985b6e64313412b66835c443006c428ac9b8ef7ba396a4e0aa2bb0d65126c95a595bc56376655cb1c9ee",
       "license": "LicenseRef-TDL-M",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "pOinkRyW",
@@ -767,7 +770,8 @@
       "sha256": "c5e9440bb6d4a0e661680c3aeee0abee3e449f35297b8bc8fb724657cd018fcc",
       "sha512": "a37f649df14f9a839ac312ed6db6620c0eedab346e4157eebf269b021b19d89332a1c565dfba3dda7c295cc200287474888e1666cbd1872ff53d5d349a61fabd",
       "license": "LicenseRef-Handful-Non-Commercial-License",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "tEcWzCZz",
@@ -790,7 +794,8 @@
       "sha256": "28bee15c1c3e98ca7c1757933131d9e517abb2b7b8c6a36c1f6a4dd0e85823e4",
       "sha512": "25c929a0be5f6af5c0b6549c150083d14c9ed39be24a46b2aafda62e82f0e992d19d426ccbc0990a99364bc675b74289b3cbff87b7ebdfd6033a36248057aaa5",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "5faXoLqX",
@@ -812,7 +817,8 @@
       "sha256": "9d725cc2790c072619bf58846089f33615292af914bcd7b195cda4c5ae07387e",
       "sha512": "22ab9c3394a289b16463c00116c44013e421bfca16f5370b92f32a193675322a9f47be47b21058721ecb2ce9ba534723bb1f39fd83e0c17dd0573d228a44ad4f",
       "license": "CC-BY-NC-ND-4.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "5ZwdcRci",
@@ -835,7 +841,8 @@
       "sha256": "4b346661cd0811d98a6df8c9faeb8fafd9326ab88248430e8bec845ef1ff6dca",
       "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
       "license": "LGPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "YL57xq9U",
@@ -857,7 +864,8 @@
       "sha256": "83ab4d3013dd56ac05ae503a2f596968911001c4ef3d82c59c5c79e64c34dd98",
       "sha512": "d8d3312f77fc52a48e4a6cd836fda33669bdebcb4de0b8c0d30adc808b287330a533e0baef355cc1ce6336a26851d9775369a802a4666b7b7a6266af20088f42",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "b1fMg6sH",
@@ -879,7 +887,8 @@
       "sha256": "954a772493561a86f96513cc7480dd614eb1ec085844ee9a5dda2be307f1863d",
       "sha512": "434f79b4a7f3791a6646ddc7761050e7538b7558ad1ceb8ad8f03afd2367afad674c11c4caa2638e902a0242e6bb3646d0610ccac2e3c97fc46b3c1cef99d79d",
       "license": "CC-BY-NC-ND-4.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "u6dRKJwZ",
@@ -901,7 +910,8 @@
       "sha256": "79d222604dd70517d2bd4c7e9cc3687ea5e777e0e249f4e9de6f0965bb0856fc",
       "sha512": "5bbf0499207292d1e47fdc03139adec6dd90302b10648e7b283e4737631524d8c2b17ca9b7263b13f1fcdde9fd3f5867874b0a9c333c02bc55466dbbf8ce8ead",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "fQEb0iXm",
@@ -923,7 +933,8 @@
       "sha256": "0b4a648b9c2f048247f849712aff58b2bac5b27b60c0072bb6bf493ad8b79fef",
       "sha512": "d1d57ebd41395b75b01f130cd9503eb8d208212424a399ff9f367f50be8fbc1c6472442b33c686e777c3148f6a609520e8fb732c755157c358cb207fd4d1123a",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "yBW8D80W",
@@ -947,14 +958,15 @@
       "sha256": "b7550288423affed86370acd80d064876d7e256f5489461b7ff7941627552ab2",
       "sha512": "67c37ca7d619bd7f2b0dc02217070c20e34fb3bb3363d4e23f5ef9ca90b1b58adb223fab73639a3499d366497316f1eb297d2759f3ffb976467b4759f784619d",
       "license": "LicenseRef-Lambda-License",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "WKwQAwke",
       "slug": "libjf",
       "title": "LibJF",
-      "versionId": "S0d8Wc3k",
-      "version": "26.3.1",
+      "versionId": "vUThiK23",
+      "version": "26.3.2",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -962,21 +974,22 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/WKwQAwke/versions/S0d8Wc3k/libjf-26.3.1.jar",
-      "targetPath": "mods/libjf-26.3.1.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/WKwQAwke/versions/vUThiK23/libjf-26.3.2.jar",
+      "targetPath": "mods/libjf-26.3.2.jar",
       "kind": "mod",
-      "size": 1720205,
-      "sha256": "1b236e7f12ec4cf78e1c7db6406638492abab99f106f7af18d38a245e40e07e2",
-      "sha512": "5ec5183fbf8b045b986cf0534dac39dee62934fd86dd1255286f5b6a55f6ee499782d4a4d873fc81cde3ec8337af5f0e36125f3b67fa39744a9b2082dc6d6051",
+      "size": 1758379,
+      "sha256": "39031450453412872587d2dba7d71653edee611028222b3e4550bcee18ab7fab",
+      "sha512": "a83a308a9fa67835a9c5bd7933e179b4dfcc03e267822f7b7d5aab5c19d85bf0dc5592d4bbdf6798d3bb65d898229606e8b11e2b78f39e788eeb0537ace35f36",
       "license": "LGPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "gvQqBUqZ",
       "slug": "lithium",
       "title": "Lithium",
-      "versionId": "fWv5bnZk",
-      "version": "mc26.3-0.26.3-fabric",
+      "versionId": "Lal8mJGR",
+      "version": "mc26.3-0.26.4-fabric",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -985,14 +998,15 @@
         "fabric",
         "quilt"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/fWv5bnZk/lithium-fabric-0.26.3%2Bmc26.3.jar",
-      "targetPath": "mods/lithium-fabric-0.26.3+mc26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar",
+      "targetPath": "mods/lithium-fabric-0.26.4+mc26.3.jar",
       "kind": "mod",
-      "size": 919892,
-      "sha256": "103b6aab3932f119155565254a3f33b1be0da26b9bf7a5eec24851542144fc78",
-      "sha512": "2ca92fb530135d2baddf0ba4cc4f93976234876a38c4aa02b487b2552400f005afcfbeebf5373fb4396fe2020537a42d7597b8da5a52b904355ef51d5fef07ad",
+      "size": 921530,
+      "sha256": "d4677707fd539d778382deaaea4a466243a81062432ee85f8d62a0eedb49f114",
+      "sha512": "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "gPCdW0Wr",
@@ -1015,7 +1029,8 @@
       "sha256": "00beaad4e7e0b8265f8177dc8e581906cd2fd65beab65d991bd1707f6d84235a",
       "sha512": "c5f4e6ecf5029014a6f3ca4fea156700dca522cb91ce3bca8f1b1c58c6d4e70239821b1bd55964d44ef06c82f31affbcbe392637f1a429cbf8b817536b88ea28",
       "license": "LicenseRef-Custom-License",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "7tEfOcA7",
@@ -1037,7 +1052,8 @@
       "sha256": "7bae47ddbe2c8a135fb583fe9a5b1eeb21024d054e680a426b8f0f25c3f3bd41",
       "sha512": "c8084e5f77c396fed196565f9fae88cde356a8fd10d5a94677515ef3b761e2c74d8d205fddfddc21700105e7dfc8729b3d93ee6a8d0c041c6f2e18f6aca8928a",
       "license": "MIT",
-      "addedDependency": true
+      "addedDependency": true,
+      "required": false
     },
     {
       "projectId": "codAaoxh",
@@ -1060,14 +1076,15 @@
       "sha256": "026883c754e53e13726c3dbe31bd661533ece702c0c20bbc9415a5deb1b74b29",
       "sha512": "e9988e031aca82ea8f9171df706cd4307a4ccc66a133642ab20c2c65c241bc7aa506699d6d9901bc1305f0070e45c9dcd40e5e1f474e0ddf6092320ff4b6b517",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "mOgUt4GM",
       "slug": "modmenu",
       "title": "Mod Menu",
-      "versionId": "kyy7dbrZ",
-      "version": "21.0.0",
+      "versionId": "Gu63yAGP",
+      "version": "21.0.2",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1076,14 +1093,15 @@
         "fabric",
         "quilt"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/mOgUt4GM/versions/kyy7dbrZ/modmenu-21.0.0.jar",
-      "targetPath": "mods/modmenu-21.0.0.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/mOgUt4GM/versions/Gu63yAGP/modmenu-21.0.2.jar",
+      "targetPath": "mods/modmenu-21.0.2.jar",
       "kind": "mod",
-      "size": 856779,
-      "sha256": "837812c6c98d66141db7b5dcae668f27fb78d557e8f4c0c89912985fc26a5e6f",
-      "sha512": "588c0c557963f4778572ee81bfafc190b332c26d5926c5fe7e3e1614dcf8e14f58e3bc80a97694521dd05907e9753a7c8575048ea769e4dbf40a3db74a4e2606",
+      "size": 864098,
+      "sha256": "2c2d1f85f74658f550bf8940ff6625ae529a9dd9a780a2dde1149dc3832d16ef",
+      "sha512": "981670d772d33c463f817d7c93b2197ff3aad482a891795c12ce1d58f9415df436844f6ac8ebad48c15ec450e52c35964dd303aef8bcd53ff773104e0760688d",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "8qkXwOnk",
@@ -1109,7 +1127,8 @@
       "sha256": "5a98a8c5b5ab9f6e34393ea62ba462e17c696d4319fdeeaf98f516e11afc3587",
       "sha512": "e85558f3effe8baee6394b61f48981989d22e181a3b8772c0f521022914d4c3603785e0e23a8df4a5e6ce9407c6abb8cf7d73183901908227a5623daadf30d67",
       "license": "CC0-1.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "51shyZVL",
@@ -1132,7 +1151,8 @@
       "sha256": "29dae8871d97b44ea353957a5b758b90753f4a9d8502d004a5308269dcdf5eb2",
       "sha512": "93ae8cfe7b07391ca2966a86a60798fe7f37c2092545ed52a74d01a405b66cc5ecb236e303dc5c966a5d1ac20480e88c4f35b1d7b75a31c790a32bf58551a909",
       "license": "GPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "aC3cM3Vq",
@@ -1154,14 +1174,15 @@
       "sha256": "7fa35df568c870c45fd144dc9a54139459ded823615dda32bc09d9025831e655",
       "sha512": "61c011308b5d1d0b2163473cbbc1ad0f1b3ac873b77e3e9ff67ccb437a946fbe5f34077281ebd2b91647324969d319f6499ac4b319cfcb9ea027bac47a52c081",
       "license": "BSD-3-Clause",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "AtOSAunf",
       "slug": "obe",
       "title": "Optimized Block Entities [OBE]",
-      "versionId": "CCh1GsUc",
-      "version": "1.2.1",
+      "versionId": "butCDqu2",
+      "version": "1.2.16",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1170,14 +1191,15 @@
         "fabric",
         "quilt"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/AtOSAunf/versions/CCh1GsUc/obe%2B26.3-1.2.1.jar",
-      "targetPath": "mods/obe+26.3-1.2.1.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/AtOSAunf/versions/butCDqu2/obe%2B26.3-1.2.16.jar",
+      "targetPath": "mods/obe+26.3-1.2.16.jar",
       "kind": "mod",
-      "size": 257621,
-      "sha256": "95f302b14a76e0b22e859759e081b8362ebae71f5af4dea81f15d4ac36e7e632",
-      "sha512": "689729cb7eb49e29f5da99ce35b3ee3282e42cd2c803b5cddfc1ed24a68dc6d6f1888b2ad65bc334086975cd95764753e9ef25244bcf3faa94d1b543561c7f6b",
+      "size": 278527,
+      "sha256": "50113263262380e38e2f0aa805d0f8fe702ea10ddf2b6b8a9441fcd1e9842e2b",
+      "sha512": "502e1f00074b125c0cb8c6e2817711e15fa972aa661841cbf092b4945d7b3ff87c9bf23cddb0528e4c74c126d1d32f6f547d7d87a6079b847885964fde39f10b",
       "license": "LGPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "XD7XOrAF",
@@ -1199,7 +1221,8 @@
       "sha256": "f1e2b6f718cdf4d7a068bf929d6f894e7dbb7cfce0e801ff7144f700028688b5",
       "sha512": "afb3597a47618c7b7395418322271c0500f2c438f7fe97e4b107c745f9e035a18701309ddbf61244f072dbc83b41c90fbb7eadf68d921a356cd84e96560ff48d",
       "license": "MPL-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "RSeLon5O",
@@ -1222,7 +1245,8 @@
       "sha256": "63faafcec078ea567a410f75fe449ae6895d29028686a144c18e5121c9552a6b",
       "sha512": "7818227221913c2be92f7ef2882abfa85629e126fdd86c5715772df27334c1774aa30a87e88cd373d7d65cebdde2576592b10767ac62fcb5de2cf54d41a8bca5",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "eXts2L7r",
@@ -1245,7 +1269,8 @@
       "sha256": "d9a5351b42a8d79cfc2e7f2a471472f9e4dff3b13874c8d420dbb93600b91a85",
       "sha512": "eb2bb31e51068aad2581b7864ea7b11b1209ba1c2b27551cd5837d9b312b818b73bb47c06374b46b99b73401c62c6b6c115f702c55aed6afd467ad8ad6448de4",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "aaRl8GiW",
@@ -1267,7 +1292,8 @@
       "sha256": "87e1559cdb66684784e25eb08e096f6918e81f6b3c473588a491295ea8bf9682",
       "sha512": "8ac58d09d441e6c88c39b3e1f069ae674959c991389e35b27fa1f3e3a18ea1424d095697751e5618dd296b4eb120fe622ada7cd2214fd6bcfb2cafe398f9bffb",
       "license": "LGPL-2.1-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "1OE8wbN0",
@@ -1289,14 +1315,15 @@
       "sha256": "2abadba0325de2e50d428f6275d7c21a67c6b4a3fa3020f06c127f0523e0dbb5",
       "sha512": "fe6c9760c85ca6157e3219b1d61004ab8b2190a5ae9ccd1475a4ed2eec121dcf6c02883bb7575b4a31667c4f2d477d92081656c582f5274ee85a262fa9fb874f",
       "license": "CC-BY-NC-ND-4.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "QAGBst4M",
       "slug": "puzzles-lib",
       "title": "Puzzles Lib",
-      "versionId": "b1UA02v8",
-      "version": "26.3.17",
+      "versionId": "DD11hxwX",
+      "version": "26.3.19",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1304,14 +1331,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/QAGBst4M/versions/b1UA02v8/puzzleslib-v26.3.17-mc26.3.x%2Bfabric.jar",
-      "targetPath": "mods/puzzleslib-v26.3.17-mc26.3.x+fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar",
+      "targetPath": "mods/puzzleslib-v26.3.19-mc26.3.x+fabric.jar",
       "kind": "mod",
-      "size": 1094042,
-      "sha256": "f5ce767fb44b9f791ea8dde092248b9e5479942421ff9165b4c8561b3a04519b",
-      "sha512": "6366724a2eb5320b02feacb0983fdd66bf8615c17d7a44426264434222acbc7462ab0c0b81756ae3a11aa82e32a584fae774fccd0f4abfd0db5535747ff74c40",
+      "size": 1097860,
+      "sha256": "b62a832449faeddf8025813514c746104420cd6e7fd17ac758d190866039906b",
+      "sha512": "fe974d66f6ab0390de5f1893e13abcfb5566430c7d188f3a38f034b8d3ffc8d004ea8335b472085a4b19313085474f7d4aa471d628774122feb6c1546bd940f9",
       "license": "MPL-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "Bh37bMuy",
@@ -1333,15 +1361,16 @@
       "sha256": "b692acb0f84d7477deae48e2ba0908e1913c0d87db53daa4d23cbe646e9028f0",
       "sha512": "9c6f335618c1ec03cf9030cd88cdc32be5457bf4fbabd49c76ed68df53530730cf4681ec3742f2c6efbd48cb2b784f24c636977a95d78df62af1214ec5488be0",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "ZP7xHXtw",
       "slug": "rrls",
       "title": "Remove Reloading Screen",
-      "versionId": "CAVJGGfj",
-      "version": "5.2.8+mc26.3",
-      "releaseType": "alpha",
+      "versionId": "KWzRPho7",
+      "version": "5.3.0+mc26.3",
+      "releaseType": "release",
       "gameVersions": [
         "26.3"
       ],
@@ -1349,14 +1378,15 @@
         "fabric",
         "neoforge"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/CAVJGGfj/rrls-5.2.8%2Bmc.26.3.jar",
-      "targetPath": "mods/rrls-5.2.8+mc.26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/KWzRPho7/rrls-5.3.0%2Bmc.26.3.jar",
+      "targetPath": "mods/rrls-5.3.0+mc.26.3.jar",
       "kind": "mod",
-      "size": 117764,
-      "sha256": "ab0fda8a8421da7dce8921da30d4dd634a9863b25d99fde5488270e57b95d572",
-      "sha512": "642eea5dac162c7273f2426cbe3c38d7239a4630924ce05e91ea43bb1e8bca4d780594c4bd8728bd9239eda6859c167b79e6dee3cdb4ed3f0b118186c4e311a9",
+      "size": 125449,
+      "sha256": "513ffdadf7b92a372fe5535729f012f705fb432b26e63775d08bba1739ce4c6e",
+      "sha512": "f3e8a53ac51cc611ce12fa74f3e87ada485629cc2acd93fc4a00934f4009ba8197d5bfa966750b6eb893adf834eed4296a2cca390b13656e7359510180db650e",
       "license": "OSL-3.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "fuuu3xnx",
@@ -1378,7 +1408,8 @@
       "sha256": "63747116b8903a6ea877c89fc5930c8e366a2abeabc376dc8c00e1b64b05c6b0",
       "sha512": "70d4b55990beaa0a5902d8d1b92243430a0e3abaab177dd2273c0996fba6eac566f727802f78be3a9498feac71f7e83b500d0844ae30f33666cf90ee7f167b35",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "zV5r3pPn",
@@ -1400,7 +1431,8 @@
       "sha256": "82450ed109221b571f60f6115c31a384f9cfb072deb5135b11c16febce672387",
       "sha512": "1a93ba9f726f8053e111abbe225f67b85e74bdfb78955711218ef103e670bc2c0f011f5911bf725686b79a1b85cecbb1ba733bf1b2eaa2856e53c4f842680627",
       "license": "LicenseRef-tr7zw-Protective-License",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "PtjYWJkn",
@@ -1422,7 +1454,8 @@
       "sha256": "486d54cd1914e8c8e49c2f02b3e760f1a0d64c0d242ae175870784582b374dc2",
       "sha512": "785632a8e0081a207124ad72f0862216902b89f40d4133d91b9f9553c0fe345478685630505eaba2fd6e49fdcc388414dd1ad9694cd15a0c29a8fbe0bec8d022",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "AANobbMI",
@@ -1444,7 +1477,8 @@
       "sha256": "87a5bb39f7e6e41106e77f122f82fc93f9d3bc0b6ebcb746b314172a446a287a",
       "sha512": "f3f260f204b8ce5e8777c2c73f537956755ec61f3817b0b78b5e5568e8aa40f14891f146475075109747665c7c88a45ca0ca9a8df3c68d79c58ecdaa8d8c4b93",
       "license": "LicenseRef-Polyform-Shield-1.0.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "696WgnvT",
@@ -1471,7 +1505,8 @@
       "sha256": "4e3116dbe78ab6de35fa3bdac3b28b4fd6e0a959d227c641888b410560b531ac",
       "sha512": "5b90a10bb9832846014a71e287294ed5bd1f463925bd2ed5353eae53cdbbb829025b7c0f3dfdeecca4f4f43fe0cc6f6c0c8ea3d8a07ffc6ab7af8b8f6313106b",
       "license": "GPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "sBn7rVvc",
@@ -1493,14 +1528,15 @@
       "sha256": "c7ec714ad95e87afc5b80916b988b3f7b9c002e4bb59298752ff384d265434f6",
       "sha512": "297d3c0ae2d5baa1967092a9b72ebfd90b78ecba5254563d989be32cb82d65f195352e8ddea25ddd555e7670b2e384f77913d41038cdc4defd3d60a4e8e34c02",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "CYQ7VYrM",
       "slug": "toadlib",
       "title": "ToadLib",
-      "versionId": "vgv1SzFq",
-      "version": "1.5.2-26.3-fabric",
+      "versionId": "uwd9qFDK",
+      "version": "1.5.3-26.3-fabric",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1508,14 +1544,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/CYQ7VYrM/versions/vgv1SzFq/ToadLib-1.5.2-26.3-fabric.jar",
-      "targetPath": "mods/ToadLib-1.5.2-26.3-fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/CYQ7VYrM/versions/uwd9qFDK/ToadLib-1.5.3-26.3-fabric.jar",
+      "targetPath": "mods/ToadLib-1.5.3-26.3-fabric.jar",
       "kind": "mod",
-      "size": 437845,
-      "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
-      "sha512": "92b88ecd45791c68767e2918669da5aff4c9693679028d930a56bef7571ff337cdebd24b20e43f0667a10ec516e3f7d9b6e6cecd57c4351fdecd45d2356f5f4f",
+      "size": 467283,
+      "sha256": "b2e2c2c925957e798166d346ef385bf290b7a629ce43af2ba0e81debc7f62a9c",
+      "sha512": "bb218e55376d5b0697aa5f7c8b864a6d56b11d186825309df7b545b3e4216838293a5c700dd4b5a2835ca3db462afa247d72266e4d34ae0433e606b11c7beb57",
       "license": "GPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "rI0hvYcd",
@@ -1538,7 +1575,8 @@
       "sha256": "9810f96dc433719eb0c6e02229930308e708b5698c12c596e44c7d563b789f63",
       "sha512": "90145cad547d329d5134eabbf45c7f35b1d0ce3ff2bcef8a1b187dc33723121b1a235c0cc259043588835b0cb7b31cba4aa84d738be810f0ea073308bec2eb4a",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "kfqD1JRw",
@@ -1560,7 +1598,8 @@
       "sha256": "4fb89de55a51567c2bae98041bbdfb1f746eb9c0fa3a590ddd186ede94cf1de1",
       "sha512": "52006eaa57053a2f6cba75a0032a81d179f1a47cc4982e391ea5a380179b9b7aaf349afcd5ac3344dcd05e1b0e224f91cf6b1a1135698a7685f1321470966ad0",
       "license": "MPL-2.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "9eGKb6K1",
@@ -1582,14 +1621,15 @@
       "sha256": "9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153",
       "sha512": "f2de66761c0f249bb0f9a4b348f98b97ab4e89d3ed3fd37638420364b7431b757933aa08c0cc3e7ba3dd85a602d6c2de313c2309fc587e93cabf31fc5f6df27e",
       "license": "LicenseRef-All-Rights-Reserved",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "7P86n6Vg",
       "slug": "walksylib",
       "title": "WalksyLib",
-      "versionId": "xWphfskv",
-      "version": "2.0.5+26.3",
+      "versionId": "cq777LFS",
+      "version": "2.0.7+26.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1597,14 +1637,15 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/7P86n6Vg/versions/xWphfskv/WalksyLib-2.0.5%2B26.3.jar",
-      "targetPath": "mods/WalksyLib-2.0.5+26.3.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/7P86n6Vg/versions/cq777LFS/WalksyLib-2.0.7%2B26.3.jar",
+      "targetPath": "mods/WalksyLib-2.0.7+26.3.jar",
       "kind": "mod",
-      "size": 1797682,
-      "sha256": "6f2027557354f60a05564fa3bd87047d28d9421c3964ee91d36f299ed50593d3",
-      "sha512": "b7b77dd6201b36c81280271ca2b64cec2ddba4ecfb7ec1987ee4b74a331dc07c4643e8f082bea7284ab93e78178e8d783b7f11fb08f95c7f62341f28c3fcee4e",
+      "size": 1947954,
+      "sha256": "74bd516d6bd98e9baf33ba8f6a54d770b6d629ccd9322cc4cf7137c35febcbd0",
+      "sha512": "08b171ef10ae4d264257b376efe5ace6c0ed9a6b82e2e742d0e4450acf8ce8aadbd576c4b8a865f81980253de3f6d7f84adf1c9d4ffe4601c6a0935e99c06fd8",
       "license": "MIT",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "1bokaNcj",
@@ -1627,7 +1668,8 @@
       "sha256": "418f8b1481cfa133d366c2224ecddec79cc466152754febcb1b386137e2d5f71",
       "sha512": "edf57b80cfe0e0fe229728a6babc3b25c364c07a0406bcdb3a21f73fc225b98954c68ff456c7b1af3182c48512f29d47238ddc501dbfd5eaca0a4609fddcc280",
       "license": "LicenseRef-All-Rights-Reserved",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "NcUtCpym",
@@ -1650,7 +1692,8 @@
       "sha256": "815fbfd7da1e0c3b6a7a05227b7b342c7857fe6ab0fe42f072e14f8dfc19e1f8",
       "sha512": "cac3c0fb3121ddebc7f073571dcbce5f1811ca001ea94ef03c1da667e8a3413144f570c4b593f632358eff98fa138631ed7907fd1bd5da7d43c037ea782125fb",
       "license": "LicenseRef-All-Rights-Reserved",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "SeCuopwJ",
@@ -1676,7 +1719,8 @@
       "sha256": "db6283890c681ee2a0fccaa1a2c68a90b25d05c8c3c2719e7d087e3fbcd9fdfb",
       "sha512": "9fc6eda261ebeb3a972d36fdbc10be654c182574ec3950baf7f721b1f131e699d47b4be1a8326b90e2c37a3a895c20be514f14b2cf6b3736b3a904b9f47920bd",
       "license": "CC0-1.0",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "1eAoo2KR",
@@ -1698,14 +1742,15 @@
       "sha256": "c52d41d444522d9abba994cd4c4ee2e71a065d7c31010f92a9959b80ccb4b0f5",
       "sha512": "f3957028dd31cae78f08aee3e768f61bd12c4c8423257d357bc3c1a2172047c769d37901f99775c7ffff1e5ee794025dc72738b2869cab06f1c2811841d68b24",
       "license": "LGPL-3.0-or-later",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
     },
     {
       "projectId": "w7ThoJFB",
       "slug": "zoomify",
       "title": "Zoomify (Zoom)",
-      "versionId": "RUBpNu00",
-      "version": "2.17.0+mc26.3",
+      "versionId": "x1VV74PR",
+      "version": "2.17.1+mc26.3",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1714,14 +1759,36 @@
         "fabric",
         "neoforge"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/w7ThoJFB/versions/RUBpNu00/zoomify-2.17.0%2Bmc26.3-universal.jar",
-      "targetPath": "mods/zoomify-2.17.0+mc26.3-universal.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/w7ThoJFB/versions/x1VV74PR/zoomify-2.17.1%2Bmc26.3-universal.jar",
+      "targetPath": "mods/zoomify-2.17.1+mc26.3-universal.jar",
       "kind": "mod",
-      "size": 579146,
-      "sha256": "134edcc2992d2f6c3793746101dec1aba3ef02f046024fd280afb09094593027",
-      "sha512": "1c5bc8e46a3575847584bb6993034dbe7d8060be32ee676c473d36bd4bbbc4df21d03a8f3b3f8904e42312667e9716050cca2cf7a098c8ebf6985d52eea4d637",
+      "size": 580539,
+      "sha256": "70907af2a23f6480dcedad4212204e122ae11948bc3d663f6d9babde8d3c0750",
+      "sha512": "f1f66b905c651bb54b51c22c39cc49073bc59b326e78994dc739396327bb9c50bdc7d4ee07047465339938ee54b039e988d4993a240b5773f846718f7593c746",
       "license": "LGPL-3.0-only",
-      "addedDependency": false
+      "addedDependency": false,
+      "required": false
+    },
+    {
+      "sourceType": "bundled",
+      "sourcePath": "config/mods/kokonut-client-1.1.0.jar",
+      "updateRepository": "https://github.com/onestarluv/Kokonut",
+      "slug": "kokonut-client",
+      "title": "Kokonut Client",
+      "version": "1.1.0",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "targetPath": "mods/kokonut-client-1.1.0.jar",
+      "kind": "mod",
+      "required": true,
+      "size": 134779,
+      "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
+      "sha512": "b20fb07af695c04439062c06856dac96c02a051a161a53eff4cc01e40dd40597f0aa02555f21d963d2f8502b5f1a1551183c5ea6c7500d285d1c19bd3349ee70",
+      "license": "All-Rights-Reserved"
     }
   ]
 }

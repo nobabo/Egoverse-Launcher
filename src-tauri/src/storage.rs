@@ -6,6 +6,7 @@ pub(crate) const EMBEDDED_DISTRIBUTION_CONFIG: &str =
     include_str!("../../config/distribution.json");
 pub(crate) const EMBEDDED_SERVER_MANIFEST: &str = include_str!("../../config/server.manifest.json");
 const APP_CONFIG_VERSION_KEY: &str = "configVersion";
+const SERVER_MANIFEST_VERSION_KEY: &str = "configVersion";
 const CLIENT_CONFIG_VERSION_KEY: &str = "schemaVersion";
 const LEGACY_EGOVERSE_SERVER_ADDRESS: &str = "map.gomsv.kr:20002";
 
@@ -168,6 +169,7 @@ pub(crate) const TRUSTED_BROWSER_HOSTS: &[&str] = &[
     "minecraft.net",
     "mojang.com",
     "github.com",
+    "modrinth.com",
 ];
 
 pub(crate) const TRUSTED_DOWNLOAD_HOSTS: &[&str] = &[
@@ -459,7 +461,41 @@ fn migrate_seeded_server_manifest(
 ) -> Result<(Value, bool), String> {
     let mut migrated = seeded.clone();
     let changed = migrate_legacy_server_address(&mut migrated, embedded, "address");
-    Ok((migrated, changed))
+    let version = |config: &Value| {
+        config
+            .get(SERVER_MANIFEST_VERSION_KEY)
+            .and_then(Value::as_u64)
+            .unwrap_or_default()
+    };
+    let embedded_version = version(embedded);
+    if version(seeded) >= embedded_version {
+        return Ok((migrated, changed));
+    }
+
+    let config = migrated
+        .as_object_mut()
+        .ok_or_else(|| "로컬 server manifest는 JSON object여야 합니다.".to_string())?;
+    config.insert(
+        SERVER_MANIFEST_VERSION_KEY.to_string(),
+        json!(embedded_version),
+    );
+    if let Some(args) = migrated
+        .pointer_mut("/launch/jvmArgs")
+        .and_then(Value::as_array_mut)
+    {
+        args.retain(|arg| {
+            !matches!(
+                arg.as_str(),
+                Some("-XX:+AlwaysPreTouch" | "-XX:+UseStringDeduplication")
+            )
+        });
+        for arg in args {
+            if arg.as_str() == Some("-Xms2G") {
+                *arg = json!("-Xms512M");
+            }
+        }
+    }
+    Ok((migrated, true))
 }
 
 pub(crate) fn load_server_manifest() -> Result<Value, String> {
@@ -529,6 +565,7 @@ pub(crate) fn merge_defaults(defaults: &Value, current: &Value) -> Value {
 }
 
 pub(crate) fn load_or_create_user_config() -> Result<Value, String> {
+    let _io_guard = lock_user_config_io()?;
     let path = user_config_path();
     let defaults = default_user_config();
 
@@ -536,7 +573,7 @@ pub(crate) fn load_or_create_user_config() -> Result<Value, String> {
 
     if !path.exists() {
         seed_default_config_files_for_first_run()?;
-        save_user_config(&defaults)?;
+        write_user_config(&defaults)?;
         return Ok(defaults);
     }
 
@@ -638,7 +675,7 @@ pub(crate) fn load_or_create_user_config() -> Result<Value, String> {
     }
 
     if needs_save {
-        save_user_config(&merged)?;
+        write_user_config(&merged)?;
     }
     Ok(merged)
 }
@@ -725,10 +762,13 @@ pub(crate) fn write_config_file_atomically(path: &Path, content: &str) -> Result
     Ok(())
 }
 
-pub(crate) fn save_user_config(config: &Value) -> Result<(), String> {
-    let _guard = USER_CONFIG_WRITE_LOCK
+fn lock_user_config_io() -> Result<std::sync::MutexGuard<'static, ()>, String> {
+    USER_CONFIG_WRITE_LOCK
         .lock()
-        .map_err(|_| "사용자 설정 저장 잠금이 손상되었습니다.".to_string())?;
+        .map_err(|_| "사용자 설정 파일 잠금이 손상되었습니다.".to_string())
+}
+
+fn write_user_config(config: &Value) -> Result<(), String> {
     let path = user_config_path();
 
     if let Some(parent) = path.parent() {
@@ -749,7 +789,8 @@ pub(crate) fn save_user_config_if_changed(
     if previous == current {
         return Ok(false);
     }
-    save_user_config(current)?;
+    let _io_guard = lock_user_config_io()?;
+    write_user_config(current)?;
     Ok(true)
 }
 
@@ -902,6 +943,37 @@ mod user_config_migration_tests {
         assert_eq!(migrated["schemaVersion"], 2);
         assert_eq!(migrated["options"]["lang"], "ko_kr");
         assert_eq!(migrated["options"]["renderDistance"], "24");
+    }
+
+    #[test]
+    fn migrates_only_legacy_server_jvm_defaults() {
+        let embedded = read_embedded_json_file("config/server.manifest.json").unwrap();
+        for old_version in [None, Some(1)] {
+            let mut seeded = json!({
+                "address": "my-server.example:25570",
+                "launch": { "jvmArgs": ["-Xms2G", "-XX:+AlwaysPreTouch", "-XX:+UseStringDeduplication", "-Dcustom=one two", "-Xms4G"], "gameArgs": ["--debug"] },
+                "custom": { "enabled": true }
+            });
+            if let Some(old_version) = old_version {
+                seeded["configVersion"] = json!(old_version);
+            }
+            let (migrated, changed) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
+            assert!(changed);
+            seeded["launch"]["jvmArgs"] = json!(["-Xms512M", "-Dcustom=one two", "-Xms4G"]);
+            seeded["configVersion"] = json!(2);
+            assert_eq!(migrated, seeded);
+            assert_eq!(
+                migrate_seeded_server_manifest(&embedded, &seeded).unwrap(),
+                (seeded, false)
+            );
+        }
+
+        let newer =
+            json!({"configVersion": 3, "launch": {"jvmArgs": ["-Xms2G", "-XX:+AlwaysPreTouch"]}});
+        assert_eq!(
+            migrate_seeded_server_manifest(&embedded, &newer).unwrap(),
+            (newer, false)
+        );
     }
 
     #[test]

@@ -216,7 +216,19 @@ pub(crate) fn install_checkpoint_completed(checkpoint: &Value, stage: &str) -> b
 }
 
 pub(crate) fn mark_install_checkpoint(checkpoint: &mut Value, stage: &str) -> Result<(), String> {
-    let object = checkpoint
+    mark_install_checkpoint_at(&launcher_install_checkpoint_path(), checkpoint, stage)
+}
+
+fn mark_install_checkpoint_at(
+    path: &Path,
+    checkpoint: &mut Value,
+    stage: &str,
+) -> Result<(), String> {
+    if install_checkpoint_completed(checkpoint, stage) {
+        return Ok(());
+    }
+    let mut updated = checkpoint.clone();
+    let object = updated
         .as_object_mut()
         .ok_or_else(|| "설치 체크포인트 형식이 올바르지 않습니다.".to_string())?;
     let completed_stages = object
@@ -225,24 +237,47 @@ pub(crate) fn mark_install_checkpoint(checkpoint: &mut Value, stage: &str) -> Re
         .as_array_mut()
         .ok_or_else(|| "설치 체크포인트 completedStages 형식이 올바르지 않습니다.".to_string())?;
 
-    if !completed_stages
-        .iter()
-        .any(|value| value.as_str() == Some(stage))
-    {
-        completed_stages.push(Value::String(stage.to_string()));
-    }
-
+    completed_stages.push(Value::String(stage.to_string()));
     object.insert("updatedAt".to_string(), Value::String(now_ms().to_string()));
-    write_json_state_atomic(
-        &launcher_install_checkpoint_path(),
-        checkpoint,
-        "설치 체크포인트",
-    )
+    write_json_state_atomic(path, &updated, "설치 체크포인트")?;
+    *checkpoint = updated;
+    Ok(())
 }
 
 #[cfg(test)]
 mod install_checkpoint_tests {
     use super::*;
+
+    #[test]
+    fn completed_checkpoints_skip_writes_and_failed_saves_can_be_retried() {
+        let root = std::env::temp_dir().join(format!(
+            "egoverse-checkpoint-write-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let path = root.join("checkpoint.json");
+        let mut checkpoint = json!({"completedStages": [], "updatedAt": "old"});
+        let original = checkpoint.clone();
+        fs::write(&path, b"blocked parent").unwrap();
+        assert!(
+            mark_install_checkpoint_at(&path.join("child"), &mut checkpoint, "runtime").is_err()
+        );
+        assert_eq!(checkpoint, original);
+        fs::remove_file(&path).unwrap();
+        mark_install_checkpoint_at(&path, &mut checkpoint, "runtime").unwrap();
+        assert_eq!(read_json_file(&path).unwrap(), checkpoint);
+
+        let file = File::options().write(true).open(&path).unwrap();
+        file.set_modified(UNIX_EPOCH + Duration::from_secs(60))
+            .unwrap();
+        let modified = file.metadata().unwrap().modified().unwrap();
+        drop(file);
+        mark_install_checkpoint_at(&path, &mut checkpoint, "runtime").unwrap();
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
+        assert_eq!(checkpoint["completedStages"], json!(["runtime"]));
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     pub(crate) fn minecraft_install_has_five_ordered_stages() {

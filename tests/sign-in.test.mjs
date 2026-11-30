@@ -28,6 +28,7 @@ test('cancelling sign-in clears the connecting state and lets Play retry', async
             switch(command){
             case 'get_bootstrap': return bootstrap
             case 'get_window_state': return { maximized: false }
+            case 'get_minecraft_launch_state': return null
             case 'plugin:event|listen': return 1
             case 'sign_in': return startSignIn()
             case 'cancel_sign_in': return cancelSignIn()
@@ -36,6 +37,7 @@ test('cancelling sign-in clears the connecting state and lets Play retry', async
         }
     }
     await import('../src/app/main.js')
+    await new Promise(resolve => setImmediate(resolve))
 
     const play = document.querySelector('#landing-login-button')
     play.click()

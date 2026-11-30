@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yazl from 'yazl'
 import { readModArtifact } from './modpack-artifacts.mjs'
+import { modManifestEntry } from './mod-policy.mjs'
 
 const sources = JSON.parse(fs.readFileSync('config/distribution.sources.json', 'utf8'))
 const distributionPath = 'config/distribution.json'
@@ -66,7 +67,7 @@ const modpackManifest = {
     version: distribution.channels.stable.version,
     minecraftVersion: sources.minecraftVersion,
     loader: 'fabric',
-    files: sources.files.map(file => ({ path: file.targetPath, kind: file.kind, required: true, size: file.size, sha256: file.sha256 }))
+    files: sources.files.map(modManifestEntry)
 }
 if (process.argv.includes('--write')) {
     Object.assign(distribution.channels.stable, { releaseArchives, modpackManifest })

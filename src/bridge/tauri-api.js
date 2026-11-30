@@ -53,6 +53,12 @@ export function createLauncherBridge(){
         openManagedDirectory(kind){
             return invoke('open_managed_directory', { kind })
         },
+        getMods(){
+            return invoke('get_mods')
+        },
+        setModEnabled(fileName, enabled){
+            return invoke('set_mod_enabled', { fileName, enabled })
+        },
         saveSettings(patch, options = {}){
             return invoke('save_settings', {
                 patch,
@@ -62,14 +68,20 @@ export function createLauncherBridge(){
         launch(){
             return invoke('launch')
         },
+        getMinecraftLaunchState(){
+            return invoke('get_minecraft_launch_state')
+        },
         terminateMinecraft(){
             return invoke('terminate_minecraft')
         },
         onLaunchStateChanged(callback){
-            return onTauriEvent('launcher:launch-state-changed', callback)
+            return listen('launcher:launch-state-changed', event => callback(event.payload))
         },
         openExternal(url){
             return invoke('open_external', { url })
+        },
+        openNoticeMedia(mediaType, url, label){
+            return invoke('open_notice_media', { mediaType, url, label })
         },
         getWindowState(){
             return invoke('get_window_state')

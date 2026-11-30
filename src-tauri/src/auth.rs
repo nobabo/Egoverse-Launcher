@@ -576,15 +576,11 @@ pub(crate) fn set_active_auth_session(user_config: &mut Value, session: Value) {
     config.insert("authSession".to_string(), session);
 }
 
+// Hold the user config mutation lock across loading, refreshing and saving.
 pub(crate) fn refresh_auth_session_if_needed(
     user_config: &mut Value,
-    app_config: &Value,
+    app_config: Option<&Value>,
 ) -> Result<bool, AuthError> {
-    let _mutation_guard =
-        lock_user_config_mutation().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
-    *user_config = load_or_create_user_config()
-        .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
-    let previous = user_config.clone();
     let Some(session) = user_config.get("authSession").and_then(Value::as_object) else {
         return Ok(false);
     };
@@ -605,7 +601,12 @@ pub(crate) fn refresh_auth_session_if_needed(
                 "Saved auth session does not include a refresh token.",
             )
         })?;
-    let (client_id, _) = microsoft_auth_config(app_config)?;
+    let (client_id, _) = match app_config {
+        Some(config) => microsoft_auth_config(config)?,
+        None => microsoft_auth_config(
+            &load_app_config().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?,
+        )?,
+    };
     let client = auth_http_client()?;
     let microsoft_tokens = exchange_refresh_token(&client, &client_id, &refresh_token)?;
     let microsoft_access_token = string_field(&microsoft_tokens, "access_token")?;
@@ -620,11 +621,24 @@ pub(crate) fn refresh_auth_session_if_needed(
         exchange_microsoft_tokens_for_minecraft(&client, &microsoft_access_token)?;
     let refreshed_session = auth_session_payload(next_refresh_token, minecraft_session, true);
 
+    let previous = user_config.clone();
     set_active_auth_session(user_config, refreshed_session);
 
     save_user_config_if_changed(&previous, user_config)
         .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
     Ok(true)
+}
+
+pub(crate) fn prefetch_auth_session() -> Result<(), AuthError> {
+    if !user_config_path().is_file() {
+        return Ok(());
+    }
+    let _mutation_guard =
+        lock_user_config_mutation().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    let mut user_config = load_or_create_user_config()
+        .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    refresh_auth_session_if_needed(&mut user_config, None)?;
+    Ok(())
 }
 
 pub(crate) fn is_external_loopback_redirect(redirect_url: &Url) -> bool {
@@ -1144,6 +1158,21 @@ pub(crate) fn build_bootstrap_payload() -> Result<Value, String> {
 #[cfg(test)]
 mod auth_account_tests {
     use super::*;
+
+    #[test]
+    fn fresh_sessions_skip_refresh_and_keep_the_loaded_config() {
+        let config = json!({"authSession": {
+            "profileId": "profile-a",
+            "expiresAt": now_ms() + AUTH_REFRESH_MARGIN_MS + 60_000
+        }});
+        let mut fresh = config.clone();
+        assert!(!refresh_auth_session_if_needed(&mut fresh, None).unwrap());
+        assert_eq!(fresh, config);
+
+        fresh["authSession"]["expiresAt"] = json!(now_ms());
+        let error = refresh_auth_session_if_needed(&mut fresh, None).unwrap_err();
+        assert_eq!(error.code, "AUTH_REFRESH_REQUIRED");
+    }
 
     fn test_session(player_name: &str, profile_id: &str, access_token: &str) -> Value {
         json!({

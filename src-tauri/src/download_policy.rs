@@ -1,5 +1,24 @@
 use crate::*;
 
+pub(crate) fn download_client() -> Result<reqwest::blocking::Client, String> {
+    static CLIENT: Mutex<Option<reqwest::blocking::Client>> = Mutex::new(None);
+    let mut cached = CLIENT.lock().map_err(|error| error.to_string())?;
+    if let Some(client) = cached.as_ref() {
+        return Ok(client.clone());
+    }
+
+    let client = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(120))
+        .pool_idle_timeout(Duration::from_secs(30))
+        .pool_max_idle_per_host(MINECRAFT_DOWNLOAD_CONCURRENCY)
+        .redirect(download_redirect_policy())
+        .build()
+        .map_err(|error| format!("다운로드 클라이언트를 만들지 못했습니다: {error}"))?;
+    *cached = Some(client.clone());
+    Ok(client)
+}
+
 pub(crate) fn download_redirect_policy() -> reqwest::redirect::Policy {
     reqwest::redirect::Policy::custom(|attempt| {
         if attempt.previous().len() >= 8 {

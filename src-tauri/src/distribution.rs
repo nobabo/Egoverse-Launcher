@@ -1,8 +1,12 @@
 use crate::*;
 use ed25519_dalek::{Signature, VerifyingKey};
-use reqwest::header::{ACCEPT, LOCATION, USER_AGENT};
+use reqwest::blocking::{Client, RequestBuilder, Response};
+use reqwest::header::{HeaderValue, ACCEPT, ETAG, IF_NONE_MATCH, LOCATION, USER_AGENT};
+use reqwest::StatusCode;
 use serde::Deserialize;
 use std::collections::HashMap;
+use std::sync::OnceLock;
+use std::time::Instant;
 
 const DISTRIBUTION_REPOSITORY: &str = "nobabo/Egoverse-Launcher";
 const DISTRIBUTION_RELEASES_API: &str =
@@ -15,6 +19,7 @@ const MAX_RELEASES_RESPONSE_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_MANIFEST_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 16 * 1024;
 const MAX_DISTRIBUTION_REDIRECTS: usize = 8;
+const DISTRIBUTION_PREFETCH_MAX_AGE: Duration = Duration::from_secs(60);
 const MAX_SAFE_SEQUENCE: u64 = 9_007_199_254_740_991;
 const PINNED_DISTRIBUTION_KEYS: &str = include_str!("../../config/distribution.public-keys.json");
 
@@ -57,7 +62,7 @@ struct ReleaseCandidate {
 
 #[derive(Clone, Debug)]
 struct VerifiedManifest {
-    manifest: Value,
+    manifest: Arc<Value>,
     manifest_bytes: Vec<u8>,
     signature_bytes: Vec<u8>,
     manifest_sha256: String,
@@ -65,6 +70,61 @@ struct VerifiedManifest {
     release_tag: String,
     sequence: u64,
 }
+
+pub(crate) struct DistributionManifests {
+    pub(crate) selected: Arc<Value>,
+    pub(crate) previous: Option<Arc<Value>>,
+}
+
+#[derive(Default)]
+struct ReleaseCheck {
+    newer: Option<VerifiedManifest>,
+    etag: Option<HeaderValue>,
+}
+
+struct PrefetchedReleaseCheck {
+    completed_at: Instant,
+    minimum_sequence: u64,
+    cached_digest: Option<String>,
+    result: Result<ReleaseCheck, String>,
+}
+
+struct ReleaseCheckState {
+    etag: Option<(String, HeaderValue)>,
+    prefetched: Option<PrefetchedReleaseCheck>,
+}
+
+impl ReleaseCheckState {
+    fn etag_for(&self, current: Option<&VerifiedManifest>) -> Option<&HeaderValue> {
+        let current = current?;
+        self.etag
+            .as_ref()
+            .filter(|(digest, _)| digest == &current.manifest_sha256)
+            .map(|(_, etag)| etag)
+    }
+
+    fn take_prefetched(
+        &mut self,
+        minimum_sequence: u64,
+        cached_digest: Option<&str>,
+        requested_at: Instant,
+    ) -> Option<Result<ReleaseCheck, String>> {
+        self.prefetched
+            .take()
+            .filter(|check| {
+                check.completed_at.elapsed() <= DISTRIBUTION_PREFETCH_MAX_AGE
+                    && check.minimum_sequence == minimum_sequence
+                    && check.cached_digest.as_deref() == cached_digest
+                    && (check.result.is_ok() || check.completed_at >= requested_at)
+            })
+            .map(|check| check.result)
+    }
+}
+
+static RELEASE_CHECK_STATE: Mutex<ReleaseCheckState> = Mutex::new(ReleaseCheckState {
+    etag: None,
+    prefetched: None,
+});
 
 fn is_lower_hex_sha256(value: &str) -> bool {
     value.len() == 64
@@ -300,6 +360,13 @@ pub(crate) fn validate_distribution_manifest(
             ));
         }
         descriptor_sha256_and_size(file, &format!("modpackManifest.files[{index}]"))?;
+        if file.get("kind").and_then(Value::as_str) == Some("mod")
+            && file.get("required").and_then(Value::as_bool).is_none()
+        {
+            return Err(format!(
+                "modpackManifest.files[{index}].required는 boolean이어야 합니다."
+            ));
+        }
     }
 
     Ok(())
@@ -395,7 +462,7 @@ fn verify_manifest_bytes(
         .ok_or_else(|| "검증된 배포 manifest에 sequence가 없습니다.".to_string())?;
 
     Ok(VerifiedManifest {
-        manifest,
+        manifest: Arc::new(manifest),
         manifest_bytes,
         signature_bytes,
         manifest_sha256: actual_digest,
@@ -428,24 +495,63 @@ fn validate_distribution_request_url(url: &Url) -> Result<(), String> {
     Ok(())
 }
 
-fn fetch_distribution_bytes(
+fn distribution_client() -> Result<&'static Client, String> {
+    static CLIENT: OnceLock<Result<Client, String>> = OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            Client::builder()
+                .connect_timeout(Duration::from_secs(5))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .map_err(|error| error.to_string())
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+fn request_distribution(
     url: &str,
-    maximum_size: u64,
-    client: &reqwest::blocking::Client,
-    deadline: std::time::Instant,
-) -> Result<Vec<u8>, String> {
+    client: &Client,
+    deadline: Instant,
+    etag: Option<&HeaderValue>,
+) -> Result<Response, String> {
+    request_distribution_with(url, client, deadline, etag, |request| {
+        request
+            .send()
+            .map_err(|error| format!("배포 메타데이터 요청에 실패했습니다: {error}"))
+    })
+}
+
+fn request_distribution_with(
+    url: &str,
+    client: &Client,
+    deadline: Instant,
+    etag: Option<&HeaderValue>,
+    mut send: impl FnMut(RequestBuilder) -> Result<Response, String>,
+) -> Result<Response, String> {
     let mut current =
         Url::parse(url).map_err(|_| "배포 메타데이터 URL 형식이 올바르지 않습니다.".to_string())?;
     for redirect_count in 0..=MAX_DISTRIBUTION_REDIRECTS {
         validate_distribution_request_url(&current)?;
         let remaining = remaining_distribution_time(deadline)?;
-        let response = client
+        let mut request = client
             .get(current.clone())
             .timeout(remaining)
             .header(USER_AGENT, DISTRIBUTION_USER_AGENT)
-            .header(ACCEPT, "application/vnd.github+json")
-            .send()
-            .map_err(|error| format!("배포 메타데이터 요청에 실패했습니다: {error}"))?;
+            .header(ACCEPT, "application/vnd.github+json");
+        let request_etag =
+            etag.filter(|_| redirect_count == 0 && current.as_str() == DISTRIBUTION_RELEASES_API);
+        if let Some(etag) = request_etag {
+            request = request.header(IF_NONE_MATCH, etag.clone());
+        }
+        let response = send(request)?;
+        if response.status() == StatusCode::NOT_MODIFIED {
+            return if request_etag.is_some() {
+                Ok(response)
+            } else {
+                Err("조건부 요청 없이 배포 메타데이터가 HTTP 304를 반환했습니다.".to_string())
+            };
+        }
         if response.status().is_redirection() {
             if redirect_count == MAX_DISTRIBUTION_REDIRECTS {
                 return Err("배포 메타데이터 redirect 횟수가 제한을 초과했습니다.".to_string());
@@ -466,23 +572,53 @@ fn fetch_distribution_bytes(
                 response.status().as_u16()
             ));
         }
-        if response
-            .content_length()
-            .is_some_and(|size| size > maximum_size)
-        {
-            return Err("배포 메타데이터 응답 크기가 제한을 초과했습니다.".to_string());
-        }
-        let mut bytes = Vec::new();
-        response
-            .take(maximum_size.saturating_add(1))
-            .read_to_end(&mut bytes)
-            .map_err(|error| format!("배포 메타데이터 응답을 읽지 못했습니다: {error}"))?;
-        if bytes.len() as u64 > maximum_size {
-            return Err("배포 메타데이터 응답 크기가 제한을 초과했습니다.".to_string());
-        }
-        return Ok(bytes);
+        return Ok(response);
     }
     Err("배포 메타데이터 redirect 처리에 실패했습니다.".to_string())
+}
+
+fn read_distribution_bytes(response: Response, maximum_size: u64) -> Result<Vec<u8>, String> {
+    if response
+        .content_length()
+        .is_some_and(|size| size > maximum_size)
+    {
+        return Err("배포 메타데이터 응답 크기가 제한을 초과했습니다.".to_string());
+    }
+    let mut bytes = Vec::new();
+    response
+        .take(maximum_size.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("배포 메타데이터 응답을 읽지 못했습니다: {error}"))?;
+    if bytes.len() as u64 > maximum_size {
+        return Err("배포 메타데이터 응답 크기가 제한을 초과했습니다.".to_string());
+    }
+    Ok(bytes)
+}
+
+fn fetch_distribution_bytes(
+    url: &str,
+    maximum_size: u64,
+    client: &Client,
+    deadline: Instant,
+) -> Result<Vec<u8>, String> {
+    read_distribution_bytes(
+        request_distribution(url, client, deadline, None)?,
+        maximum_size,
+    )
+}
+
+fn is_single_etag(value: &HeaderValue) -> bool {
+    value.to_str().is_ok_and(|value| {
+        value
+            .strip_prefix("W/")
+            .unwrap_or(value)
+            .strip_prefix('"')
+            .and_then(|tag| tag.strip_suffix('"'))
+            .is_some_and(|tag| {
+                tag.bytes()
+                    .all(|byte| byte == b'!' || (b'#'..=b'~').contains(&byte))
+            })
+    })
 }
 
 fn release_candidates(releases_bytes: &[u8]) -> Result<Vec<ReleaseCandidate>, String> {
@@ -551,23 +687,26 @@ fn distribution_cache_root() -> PathBuf {
     storage_root_path().join("config").join("distribution-v2")
 }
 
-fn sequence_floor_path(copy: &str) -> PathBuf {
-    distribution_cache_root().join(format!("sequence-floor-{copy}.json"))
+fn sequence_floor_path(root: &Path, copy: &str) -> PathBuf {
+    root.join(format!("sequence-floor-{copy}.json"))
 }
 
-fn read_sequence_floor() -> u64 {
-    [sequence_floor_path("a"), sequence_floor_path("b")]
-        .iter()
-        .filter_map(|path| read_json_file(path).ok())
-        .filter_map(|value| value.get("sequence").and_then(Value::as_u64))
-        .max()
-        .unwrap_or(0)
+fn read_sequence_floor(root: &Path) -> u64 {
+    [
+        sequence_floor_path(root, "a"),
+        sequence_floor_path(root, "b"),
+    ]
+    .iter()
+    .filter_map(|path| read_json_file(path).ok())
+    .filter_map(|value| value.get("sequence").and_then(Value::as_u64))
+    .max()
+    .unwrap_or(0)
 }
 
 fn cached_verified_manifest(
+    root: &Path,
     keys: &HashMap<String, VerifyingKey>,
 ) -> Result<VerifiedManifest, String> {
-    let root = distribution_cache_root();
     let pointer = read_json_file(&root.join("current.json"))?;
     let digest = pointer
         .get("manifestSha256")
@@ -584,7 +723,7 @@ fn cached_verified_manifest(
     let signature_bytes = fs::read(generation.join(DISTRIBUTION_SIGNATURE_ASSET))
         .map_err(|error| format!("캐시된 배포 signature를 읽지 못했습니다: {error}"))?;
     let verified = verify_manifest_bytes(manifest_bytes, signature_bytes, release_tag, keys)?;
-    if verified.manifest_sha256 != digest || verified.sequence < read_sequence_floor() {
+    if verified.manifest_sha256 != digest || verified.sequence < read_sequence_floor(root) {
         return Err(
             "캐시된 배포 manifest가 sequence floor보다 오래되었거나 digest가 다릅니다.".to_string(),
         );
@@ -604,8 +743,7 @@ fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
         .map_err(|error| io_error("배포 캐시 파일을 동기화하지 못했습니다", path, error))
 }
 
-fn cache_verified_manifest(verified: &VerifiedManifest) -> Result<(), String> {
-    let root = distribution_cache_root();
+fn cache_verified_manifest(root: &Path, verified: &VerifiedManifest) -> Result<(), String> {
     let generations = root.join("generations");
     fs::create_dir_all(&generations)
         .map_err(|error| io_error("배포 캐시 폴더를 만들지 못했습니다", &generations, error))?;
@@ -648,14 +786,22 @@ fn cache_verified_manifest(verified: &VerifiedManifest) -> Result<(), String> {
     });
     write_json_state_atomic(&root.join("current.json"), &pointer, "배포 캐시 pointer")?;
     let floor = json!({ "schemaVersion": 1, "sequence": verified.sequence });
-    write_json_state_atomic(&sequence_floor_path("a"), &floor, "배포 sequence floor A")?;
-    write_json_state_atomic(&sequence_floor_path("b"), &floor, "배포 sequence floor B")?;
+    write_json_state_atomic(
+        &sequence_floor_path(root, "a"),
+        &floor,
+        "배포 sequence floor A",
+    )?;
+    write_json_state_atomic(
+        &sequence_floor_path(root, "b"),
+        &floor,
+        "배포 sequence floor B",
+    )?;
     Ok(())
 }
 
-fn remaining_distribution_time(deadline: std::time::Instant) -> Result<Duration, String> {
+fn remaining_distribution_time(deadline: Instant) -> Result<Duration, String> {
     deadline
-        .checked_duration_since(std::time::Instant::now())
+        .checked_duration_since(Instant::now())
         .filter(|remaining| !remaining.is_zero())
         .ok_or_else(|| "배포 업데이트 확인 제한 시간을 초과했습니다.".to_string())
 }
@@ -721,25 +867,35 @@ fn write_candidate_cache(
 }
 
 fn fetch_highest_verified_manifest(
+    root: &Path,
     keys: &HashMap<String, VerifyingKey>,
     minimum_sequence: u64,
     current: Option<&VerifiedManifest>,
-) -> Result<Option<VerifiedManifest>, String> {
-    let deadline =
-        std::time::Instant::now() + Duration::from_secs(if current.is_some() { 12 } else { 30 });
-    let client = reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(5))
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(|error| error.to_string())?;
-    let releases_bytes = fetch_distribution_bytes(
+    state: &ReleaseCheckState,
+) -> Result<ReleaseCheck, String> {
+    let deadline = Instant::now() + Duration::from_secs(if current.is_some() { 12 } else { 30 });
+    let client = distribution_client()?;
+    let response = request_distribution(
         DISTRIBUTION_RELEASES_API,
-        MAX_RELEASES_RESPONSE_BYTES,
-        &client,
+        client,
         deadline,
+        state.etag_for(current),
     )?;
+    if response.status() == StatusCode::NOT_MODIFIED {
+        return Ok(ReleaseCheck::default());
+    }
+    let etag = if response.url().as_str() == DISTRIBUTION_RELEASES_API {
+        response
+            .headers()
+            .get(ETAG)
+            .filter(|value| is_single_etag(value))
+            .cloned()
+    } else {
+        None
+    };
+    let releases_bytes = read_distribution_bytes(response, MAX_RELEASES_RESPONSE_BYTES)?;
     let candidates = release_candidates(&releases_bytes)?;
-    let root = distribution_cache_root().join("candidates");
+    let root = root.join("candidates");
     let mut highest: Option<VerifiedManifest> = None;
     let mut errors = Vec::new();
     let mut sequences = HashMap::new();
@@ -762,13 +918,13 @@ fn fetch_highest_verified_manifest(
             let manifest_bytes = fetch_distribution_bytes(
                 &candidate.manifest_url,
                 MAX_MANIFEST_BYTES,
-                &client,
+                client,
                 deadline,
             )?;
             let signature_bytes = fetch_distribution_bytes(
                 &candidate.signature_url,
                 MAX_SIGNATURE_BYTES,
-                &client,
+                client,
                 deadline,
             )?;
             let verified =
@@ -798,7 +954,11 @@ fn fetch_highest_verified_manifest(
         }
     }
     if highest.is_some() || errors.is_empty() {
-        return Ok(highest);
+        return Ok(ReleaseCheck {
+            newer: highest,
+            // A partial check must retry unverified candidates on the next refresh.
+            etag: etag.filter(|_| errors.is_empty()),
+        });
     }
     Err(format!(
         "배포 업데이트 확인에 실패했습니다: {}",
@@ -806,48 +966,270 @@ fn fetch_highest_verified_manifest(
     ))
 }
 
-pub(crate) fn read_distribution_manifest() -> Result<Value, String> {
-    let keys = pinned_public_keys()?;
-    let cached = cached_verified_manifest(&keys).ok();
-    let minimum_sequence = read_sequence_floor().max(
-        cached
-            .as_ref()
-            .map(|verified| verified.sequence)
-            .unwrap_or(0),
-    );
+pub(crate) fn read_cached_distribution_manifest() -> Result<Arc<Value>, String> {
+    cached_verified_manifest(&distribution_cache_root(), &pinned_public_keys()?)
+        .map(|verified| verified.manifest)
+}
 
-    match fetch_highest_verified_manifest(&keys, minimum_sequence, cached.as_ref()) {
-        Ok(Some(verified)) => {
-            cache_verified_manifest(&verified)?;
-            eprintln!(
-                "서명된 immutable GitHub 배포 manifest 사용 (tag: {}, sequence: {})",
-                verified.release_tag, verified.sequence
-            );
-            Ok(verified.manifest)
-        }
-        Ok(None) => cached.map(|verified| verified.manifest).ok_or_else(|| {
-            "서명된 배포 manifest와 유효한 캐시가 없습니다. 다운로드와 실행을 차단합니다."
-                .to_string()
-        }),
-        Err(update_error) => {
-            if let Some(cached) = cached {
-                eprintln!(
-                    "배포 manifest 갱신 실패; 마지막 검증 캐시 사용 (sequence: {}): {}",
-                    cached.sequence, update_error
-                );
-                return Ok(cached.manifest);
+pub(crate) fn read_bundled_distribution_manifest() -> Result<Arc<Value>, String> {
+    static BUNDLED: OnceLock<Result<Arc<Value>, String>> = OnceLock::new();
+    BUNDLED
+        .get_or_init(|| {
+            #[derive(Deserialize)]
+            #[serde(rename_all = "camelCase")]
+            struct BundleHeader {
+                release_tag: String,
             }
-            Err(format!(
-                "서명된 배포 manifest를 확인하지 못했고 유효한 캐시도 없습니다. 다운로드와 실행을 차단합니다: {update_error}"
-            ))
+            let manifest = include_bytes!("../../config/distribution.json");
+            let header: BundleHeader = serde_json::from_slice(manifest)
+                .map_err(|error| format!("내장 배포 정책을 읽지 못했습니다: {error}"))?;
+            verify_manifest_bytes(
+                manifest.to_vec(),
+                include_bytes!("../../config/distribution.json.sig").to_vec(),
+                &header.release_tag,
+                &pinned_public_keys()?,
+            )
+            .map(|verified| verified.manifest)
+        })
+        .clone()
+}
+
+fn local_debug_manifest(
+    cached: Option<&VerifiedManifest>,
+    sequence_floor: u64,
+) -> Option<Arc<Value>> {
+    cached
+        .map(|verified| verified.manifest.clone())
+        .or_else(|| {
+            // With no verified current digest, require a new sequence just like a remote update.
+            read_bundled_distribution_manifest()
+                .ok()
+                .filter(|manifest| {
+                    manifest
+                        .get("sequence")
+                        .and_then(Value::as_u64)
+                        .is_some_and(|sequence| sequence > sequence_floor)
+                })
+        })
+}
+
+pub(crate) fn prefetch_distribution_manifest() -> Result<(), String> {
+    let mut state = RELEASE_CHECK_STATE
+        .lock()
+        .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())?;
+    let root = distribution_cache_root();
+    let keys = pinned_public_keys()?;
+    let cached = cached_verified_manifest(&root, &keys).ok();
+    let minimum_sequence = cached
+        .as_ref()
+        .map_or_else(|| read_sequence_floor(&root), |verified| verified.sequence);
+    let result =
+        fetch_highest_verified_manifest(&root, &keys, minimum_sequence, cached.as_ref(), &state);
+    // The launch still needs the current signed inventory to migrate existing mods.
+    state.prefetched = Some(PrefetchedReleaseCheck {
+        completed_at: Instant::now(),
+        minimum_sequence,
+        cached_digest: cached.map(|verified| verified.manifest_sha256),
+        result,
+    });
+    Ok(())
+}
+
+pub(crate) fn read_distribution_manifest() -> Result<DistributionManifests, String> {
+    let requested_at = Instant::now();
+    let mut state = RELEASE_CHECK_STATE
+        .lock()
+        .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())?;
+    let root = distribution_cache_root();
+    let keys = pinned_public_keys()?;
+    let cached = cached_verified_manifest(&root, &keys).ok();
+    let minimum_sequence = cached
+        .as_ref()
+        .map_or_else(|| read_sequence_floor(&root), |verified| verified.sequence);
+    let previous = cached.as_ref().map(|verified| verified.manifest.clone());
+    if cfg!(debug_assertions) {
+        if let Some(selected) = local_debug_manifest(cached.as_ref(), minimum_sequence) {
+            return Ok(DistributionManifests { selected, previous });
         }
     }
+
+    let cached_digest = cached
+        .as_ref()
+        .map(|verified| verified.manifest_sha256.as_str());
+    let prefetched = state.take_prefetched(minimum_sequence, cached_digest, requested_at);
+    let result = match prefetched {
+        Some(result) => result,
+        None => {
+            fetch_highest_verified_manifest(&root, &keys, minimum_sequence, cached.as_ref(), &state)
+        }
+    };
+
+    let selected = match result {
+        Ok(check) => {
+            let verified = if let Some(newer) = check.newer {
+                if newer.sequence <= read_sequence_floor(&root) {
+                    return Err(
+                        "새 배포 manifest가 현재 sequence floor를 넘지 않습니다.".to_string()
+                    );
+                }
+                cache_verified_manifest(&root, &newer)?;
+                eprintln!(
+                    "서명된 immutable GitHub 배포 manifest 사용 (tag: {}, sequence: {})",
+                    newer.release_tag, newer.sequence
+                );
+                newer
+            } else {
+                cached.ok_or_else(|| {
+                    "서명된 배포 manifest와 유효한 캐시가 없습니다. 다운로드와 실행을 차단합니다."
+                        .to_string()
+                })?
+            };
+            if let Some(etag) = check.etag {
+                state.etag = Some((verified.manifest_sha256, etag));
+            }
+            verified.manifest
+        }
+        Err(update_error) => {
+            let cached = cached.ok_or_else(|| format!(
+                "서명된 배포 manifest를 확인하지 못했고 유효한 캐시도 없습니다. 다운로드와 실행을 차단합니다: {update_error}"
+            ))?;
+            eprintln!(
+                "배포 manifest 갱신 실패; 마지막 검증 캐시 사용 (sequence: {}): {}",
+                cached.sequence, update_error
+            );
+            cached.manifest
+        }
+    };
+    Ok(DistributionManifests { selected, previous })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
+
+    #[test]
+    fn local_debug_prefers_verified_cache_and_rejects_a_rolled_back_bundle() {
+        let bundle = read_bundled_distribution_manifest().unwrap();
+        assert!(Arc::ptr_eq(
+            &bundle,
+            &read_bundled_distribution_manifest().unwrap()
+        ));
+        let bundle_sequence = bundle["sequence"].as_u64().unwrap();
+        assert!(Arc::ptr_eq(
+            &bundle,
+            &local_debug_manifest(None, bundle_sequence - 1).unwrap()
+        ));
+        assert!(local_debug_manifest(None, bundle_sequence).is_none());
+
+        let root = tempfile::tempdir().unwrap();
+        let (manifest, signature, keys) = signed_fixture(2, "1.0.1");
+        let verified = verify_manifest_bytes(manifest, signature, "1.0.1", &keys).unwrap();
+        cache_verified_manifest(root.path(), &verified).unwrap();
+        let cached = cached_verified_manifest(root.path(), &keys).unwrap();
+        let selected =
+            local_debug_manifest(Some(&cached), read_sequence_floor(root.path())).unwrap();
+        assert!(Arc::ptr_eq(&cached.manifest, &selected));
+
+        let installed_manifest = root
+            .path()
+            .join("generations")
+            .join(&cached.manifest_sha256)
+            .join(DISTRIBUTION_MANIFEST_ASSET);
+        fs::write(installed_manifest, b"tampered").unwrap();
+        assert!(cached_verified_manifest(root.path(), &keys).is_err());
+    }
+
+    #[test]
+    fn conditional_304_requires_a_matching_verified_cache_and_the_releases_url() {
+        let (manifest, signature, keys) = signed_fixture(2, "1.0.1");
+        let cached = verify_manifest_bytes(manifest, signature, "1.0.1", &keys).unwrap();
+        let (manifest, signature, _) = signed_fixture(3, "1.0.2");
+        let other = verify_manifest_bytes(manifest, signature, "1.0.2", &keys).unwrap();
+        let etag = HeaderValue::from_static(r#"W/"verified-list""#);
+        assert!(is_single_etag(&etag));
+        assert!(!is_single_etag(&HeaderValue::from_static("*")));
+        let state = ReleaseCheckState {
+            etag: Some((cached.manifest_sha256.clone(), etag.clone())),
+            prefetched: None,
+        };
+        assert!(state.etag_for(None).is_none());
+        assert!(state.etag_for(Some(&other)).is_none());
+        let client = distribution_client().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let not_modified = || {
+            Ok(tauri::http::Response::builder()
+                .status(StatusCode::NOT_MODIFIED)
+                .body(Vec::<u8>::new())
+                .unwrap()
+                .into())
+        };
+        let response = request_distribution_with(
+            DISTRIBUTION_RELEASES_API,
+            client,
+            deadline,
+            state.etag_for(Some(&cached)),
+            |request| {
+                assert_eq!(
+                    request.build().unwrap().headers().get(IF_NONE_MATCH),
+                    Some(&etag)
+                );
+                not_modified()
+            },
+        )
+        .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
+        let error = request_distribution_with(
+            "https://github.com/release/distribution.json",
+            client,
+            deadline,
+            Some(&etag),
+            |request| {
+                assert!(!request
+                    .build()
+                    .unwrap()
+                    .headers()
+                    .contains_key(IF_NONE_MATCH));
+                not_modified()
+            },
+        )
+        .unwrap_err();
+        assert!(error.contains("HTTP 304"));
+    }
+
+    #[test]
+    fn prefetched_checks_are_bound_to_the_verified_cache_and_sequence() {
+        let mut state = ReleaseCheckState {
+            etag: None,
+            prefetched: None,
+        };
+        for (sequence, digest, age, matches) in [
+            (4, Some("current"), Duration::ZERO, true),
+            (5, Some("current"), Duration::ZERO, false),
+            (4, Some("different"), Duration::ZERO, false),
+            (
+                4,
+                Some("current"),
+                DISTRIBUTION_PREFETCH_MAX_AGE + Duration::from_secs(1),
+                false,
+            ),
+        ] {
+            let requested_at = Instant::now();
+            state.prefetched = Some(PrefetchedReleaseCheck {
+                completed_at: requested_at - age,
+                minimum_sequence: 4,
+                cached_digest: Some("current".to_string()),
+                result: Ok(ReleaseCheck::default()),
+            });
+            assert_eq!(
+                state
+                    .take_prefetched(sequence, digest, requested_at)
+                    .is_some(),
+                matches
+            );
+            assert!(state.prefetched.is_none());
+        }
+    }
 
     #[test]
     fn immutable_candidate_cache_reverifies_signatures_and_separates_release_identity() {

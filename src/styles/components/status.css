@@ -8,21 +8,6 @@
     background: rgb(255 255 255 / 4%);
     border: 1px solid transparent;
     user-select: none;
-    transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
-}
-
-.status-pill.success {
-    cursor: pointer;
-}
-
-.status-pill.success:hover,
-.status-pill.success:focus-visible {
-    background: rgb(0 0 0 / 10%);
-    border-color: rgb(0 0 0 / 24%);
-}
-
-.status-pill.success:active {
-    transform: translateY(1px) scale(0.98);
 }
 
 .status-dot {

@@ -1,6 +1,8 @@
 import { el, fragment } from '../components/dom.js'
 import { updateLaunchProgress } from '../components/launch-progress.js'
 
+const GAME_WINDOW_CHECK_INTERVAL_MS = 1000
+
 function overlayParagraph(text){
     return el('p', { text: text ?? '' })
 }
@@ -65,24 +67,66 @@ export function createLauncherController({
     showOverlay,
     hideOverlay
 }){
-    let lastEndedProcessId = null
+    let latestGameSequence = 0
+    let launchStartSequence = 0
+    let transitionSequence = 0
+    let windowCheckTimer
+
+    async function refreshMinecraftLaunchState(){
+        try {
+            const snapshot = await window.egoverseLauncher.getMinecraftLaunchState()
+            if(snapshot != null){
+                await handleLaunchStateChanged(snapshot)
+            }
+        } catch {
+            // The event listener stays active and the next check can recover a missed update.
+        }
+    }
+
+    function scheduleGameWindowCheck(){
+        window.clearTimeout(windowCheckTimer)
+        windowCheckTimer = undefined
+        if(state.launchProgress?.stage !== 'game-window-pending'){
+            return
+        }
+
+        const timer = window.setTimeout(async () => {
+            await refreshMinecraftLaunchState()
+            if(windowCheckTimer === timer){
+                scheduleGameWindowCheck()
+            }
+        }, GAME_WINDOW_CHECK_INTERVAL_MS)
+        windowCheckTimer = timer
+    }
 
     async function handleLaunchEnded(launchState){
-        lastEndedProcessId = launchState?.processId ?? null
+        const exitCode = launchState.exitCode
+        const abnormalExit = launchState.terminationRequested !== true
+            && (Number.isInteger(exitCode) && exitCode !== 0 || typeof launchState.errorDetail === 'string')
+        const notify = state.minecraftProcessId != null || state.pendingAction === 'launch'
         state.launchProgress = null
         state.minecraftProcessId = null
+        scheduleGameWindowCheck()
+        if(!notify){
+            return
+        }
+        if(abnormalExit){
+            state.launchTransitionId = null
+        }
         render()
+        const launchAtExit = transitionSequence
         await hideOverlay()
-        const exitCode = launchState?.exitCode
-        const abnormalExit = launchState?.terminationRequested !== true
-            && Number.isInteger(exitCode)
-            && exitCode !== 0
+        if(transitionSequence !== launchAtExit || latestGameSequence !== launchState.sequence){
+            return
+        }
 
         showOverlay({
             title: abnormalExit ? '비정상 종료' : '실행 종료',
             body: abnormalExit
                 ? fragment(
-                    overlayParagraph(`마인크래프트가 종료 코드 ${exitCode}(으)로 종료되었습니다.`),
+                    overlayParagraph(Number.isInteger(exitCode)
+                        ? `마인크래프트가 종료 코드 ${exitCode}(으)로 종료되었습니다.`
+                        : '마인크래프트 실행 상태를 확인하지 못했습니다.'),
                     overlayList(
                         typeof launchState?.errorDetail === 'string' && launchState.errorDetail.length > 0
                             ? overlayListItem('충돌 원인', launchState.errorDetail)
@@ -105,10 +149,12 @@ export function createLauncherController({
         }
 
         state.pendingAction = 'launch'
+        state.launchTransitionId = ++transitionSequence
         state.launchProgress = { label: '실행 설정을 불러오는 중', progress: 0.06 }
-        lastEndedProcessId = null
+        launchStartSequence = latestGameSequence
         render()
 
+        let accepted = false
         try {
             const result = await window.egoverseLauncher.launch()
 
@@ -117,9 +163,8 @@ export function createLauncherController({
             }
 
             if(['launched', 'already-running'].includes(result.mode) && result.processId != null){
-                if(result.processId !== lastEndedProcessId){
-                    state.minecraftProcessId = result.processId
-                }
+                accepted = true
+                await handleLaunchStateChanged(result.launchState)
                 return
             }
 
@@ -129,7 +174,13 @@ export function createLauncherController({
             })
         } finally {
             state.pendingAction = null
-            state.launchProgress = null
+            if(!accepted){
+                state.launchTransitionId = null
+            }
+            if(!accepted || state.launchProgress?.stage !== 'game-window-pending'){
+                state.launchProgress = null
+                scheduleGameWindowCheck()
+            }
             render()
         }
     }
@@ -170,6 +221,8 @@ export function createLauncherController({
 
             if(result.mode === 'not-running'){
                 state.minecraftProcessId = null
+                state.launchProgress = null
+                scheduleGameWindowCheck()
             }
 
             showOverlay({
@@ -203,12 +256,27 @@ export function createLauncherController({
     }
 
     async function handleLaunchStateChanged(launchState){
-        if(launchState?.stage === 'game-ended'){
-            await handleLaunchEnded(launchState)
+        if(launchState == null){
             return
         }
 
-        if(state.pendingAction !== 'launch' || lastEndedProcessId != null){
+        if(Number.isSafeInteger(launchState.sequence)){
+            if(launchState.sequence <= latestGameSequence){
+                return
+            }
+            latestGameSequence = launchState.sequence
+            if(launchState.stage === 'game-ended'){
+                await handleLaunchEnded(launchState)
+                return
+            }
+            state.minecraftProcessId = launchState.processId
+            state.launchProgress = launchState.stage === 'game-window-pending' ? launchState : null
+            scheduleGameWindowCheck()
+            render()
+            return
+        }
+
+        if(state.pendingAction !== 'launch' || latestGameSequence !== launchStartSequence){
             return
         }
 
@@ -219,8 +287,8 @@ export function createLauncherController({
     return {
         handleLaunch,
         handleLaunchButtonClick,
-        handleLaunchEnded,
         handleLaunchStateChanged,
+        refreshMinecraftLaunchState,
         handleTerminateMinecraft,
         promptTerminateMinecraft,
         cancelTerminateMinecraft: dismissOverlay

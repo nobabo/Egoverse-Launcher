@@ -44,13 +44,46 @@ pnpm build
 - 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
 - 개인키·토큰·로컬 설정·빌드 산출물은 커밋하지 않습니다. 인증 변경 시 PKCE, 로그 비밀정보 제거, DPAPI 복구, URL allowlist를 검토합니다.
 
+## 모드 관리와 필수 모드 지정
+
+메인 화면의 **모드**에서 설치된 JAR의 이름·버전·활성화 상태를 확인하고 검색할 수 있습니다. 선택 모드는 파일을 `이름.jar` ↔ `이름.jar.disabled`로 바꿔 켜고 끕니다. 추가한 모드와 선택 상태는 게임 파일 복구·업데이트 때도 유지되며, 게임 실행·준비 중에는 전환할 수 없습니다.
+
+목록은 JAR의 `fabric.mod.json`에서 개발자와 아이콘을 읽어 이름·버전과 함께 표시합니다. 아이콘 파일이나 개발자 정보가 없으면 기본 아이콘·`개발자 정보 없음`으로 표시합니다. 모드 정보 영역을 누르면 서명된 배포 목록에 지정된 Modrinth/GitHub 원본 페이지를 기본 브라우저로 엽니다. 활성화 스위치는 별도로 동작합니다. 파일명은 화면의 개발자 표시를 대신하지 않으며 검색에만 계속 사용할 수 있습니다.
+
+JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display.json`에서 모드 ID별 표시 정보를 보완합니다. Kokonut은 제공받은 원본 이미지 `src/assets/kokonut-mod.jpg`와 개발자 `Ping_Pong`을 사용합니다. 이 정보는 앱에 내장되며 원본 JAR이나 필수 정책을 수정하지 않습니다. EMF·ETF의 설명에 포함된 비표준 줄바꿈도 읽어 `Traben`과 JAR 내 아이콘을 표시합니다.
+
+**모드 폴더 열기**는 실제 게임 프로필의 `mods` 폴더를 엽니다. **모드린스에서 찾기**에서 현재 Minecraft 버전과 Fabric으로 검색한 모드를 내려받아 이 폴더에 넣으세요. 런처로 돌아오거나 새로고침하면 목록이 갱신됩니다. 의존 모드도 함께 설치해야 합니다.
+
+필수 여부는 **관리자 배포 설정**인 `config/distribution.sources.json`의 각 모드 항목에 `required`로 지정합니다.
+
+```json
+{
+  "targetPath": "mods/example.jar",
+  "required": false
+}
+```
+
+위 예시는 기존 모드 항목에 추가할 필드이며, 나머지 출처·버전·해시 필드는 유지합니다. `true`는 비활성화 불가, `false`는 사용자 전환 허용입니다. 생략하면 기존 정책과 같이 필수입니다. 현재 배포 설정은 Kokonut Client만 `required: true`이며, 나머지 모드는 모두 `false`입니다. Kokonut Client의 의존 모드인 Fabric API도 사용자 전환이 가능하므로, 비활성화하면 의존성 오류로 게임이 실행되지 않을 수 있습니다.
+
+변경 후 `pnpm distribution:build --write`로 배포 manifest를 갱신하고 검증·재서명하여 새 배포로 내보냅니다. `distribution:sync:modpack`도 이 값을 보존합니다. **필수 모드 지정은 사용자 설정이나 IPC로 변경할 수 없으며, 백엔드는 서명 검증을 통과한 배포 목록만 사용합니다.** 사용자가 폴더에서 필수 파일을 끄거나 삭제해도 다음 게임 실행에서 검증·복구합니다. 배포 모드의 버전이 바뀌어도 Fabric 모드 ID가 같으면 선택 모드의 비활성화 설정을 이어받습니다.
+
+런처에도 `config/distribution.json`과 공개 서명 파일 `config/distribution.json.sig`를 함께 내장합니다. 기존 캐시의 sequence가 더 낮으면 같은 Minecraft/로더의 필수 정책만 내장 정책으로 보완합니다. 모드 목록·전환 명령·게임 실행이 모두 같은 정책을 사용하므로 구버전 캐시가 모든 모드를 다시 잠그지 않습니다. 더 최신인 원격 서명 정책은 그대로 따릅니다. 다운로드 URL·해시는 원격 배포의 값을 유지하며, 아직 원격 목록에 없는 내장 필수 JAR은 서명된 해시를 확인한 뒤 게임 준비 시 설치합니다. 로컬 사용자 설정 파일을 수정해 필수 정책을 바꿀 수는 없습니다.
+
+관리자 정책 변경 시 빌드 전에 `node .github/scripts/sign-distribution.mjs config/distribution.json <새 임시 서명 경로>`로 서명하고 검증한 공개 서명을 `config/distribution.json.sig`에 반영합니다. 개인키는 포함하지 않습니다. `config/distribution.sources.json`의 `sourceType: bundled` 파일은 Rust 빌드에서 함께 내장되므로, 향후 Kokonut 버전 교체 시 별도의 Rust 파일명 하드코딩을 바꿀 필요가 없습니다.
+
 ## Kokonut Client 업데이트 확인
 
-모드팩 변경·배포 전 [GitHub 릴리스](https://github.com/onestarluv/kokonut_client/releases)를 확인합니다. `1.1.0`에 고정하거나 Modrinth에 없다는 이유로 제외하지 않습니다.
+모드팩 업데이트 시 모든 Modrinth 모드는 **안정판(`release`) 버전만** 적용합니다(`beta`/`alpha` 버전은 다운로드하지 않으며, 해당 Minecraft 버전의 안정판이 아직 없는 기존 모드는 현재 핀 버전을 유지합니다).
 
-1. Minecraft/Fabric 호환 버전으로 `.files/mods`의 JAR을 교체하고 중복 버전을 제거합니다.
+모드팩 변경·배포 전 [GitHub 릴리스](https://github.com/onestarluv/Kokonut/releases)를 확인합니다. `1.1.0`에 고정하거나 Modrinth에 없다는 이유로 제외하지 않습니다.
+
+1. Minecraft/Fabric 호환 버전으로 JAR을 교체하고 중복 버전을 제거합니다. Modrinth 모드는 `.files/mods`, Kokonut Client는 `config/mods`의 원본과 아래 소스 설정을 함께 갱신합니다.
 2. `config/distribution.sources.json`, `config/distribution.json`의 버전·크기·해시와 변경 기록을 갱신합니다. GitHub 모드는 출처 검증·빌드 지원과 최종 `mods.zip` 포함 여부도 확인합니다.
 3. `pnpm distribution:verify:mods`, `pnpm distribution:build`를 실행하고 실제 게임 로딩·서버 접속을 별도로 확인합니다.
 4. 배포 manifest를 다시 서명합니다. 서명 후 JSON 바이트를 바꾸지 않습니다. 키는 `%APPDATA%/egoverse-launcher/secrets`에 보관합니다.
 
 확인 날짜·태그·파일명·해시를 기록하며, GitHub 조회 실패 시 최신 여부 미확인으로 남깁니다.
+
+2026-11-08 확인: `onestarluv/Kokonut`은 비공개 저장소이며 GitHub 인증 조회 시 릴리스가 없습니다. 제공받은 `kokonut-client-1.1.0.jar`(Fabric 모드 ID `kokonut_client`, Minecraft 26.3)를 원본 그대로 `config/mods`에 포함했습니다. SHA-256은 `7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a`입니다. 원본에 `pack.mcmeta`는 없으며 실제 게임 로딩은 아직 검증하지 않았습니다.
+
+향후 릴리스는 `gh api repos/onestarluv/Kokonut/releases`로 확인합니다. 호환되는 새 JAR이 나오면 인증된 GitHub에서 내려받아 `config/mods`의 사본을 교체하고, `distribution.sources.json`의 `sourcePath`, `targetPath`, 버전·해시·크기를 함께 갱신합니다. `sourceType: bundled` 파일도 해시를 확인한 뒤 `mods.zip`에 포함하므로 일반 사용자에게 GitHub 인증 정보를 전달하지 않습니다. 로컬 사본의 버전을 영구 고정하지 않습니다.

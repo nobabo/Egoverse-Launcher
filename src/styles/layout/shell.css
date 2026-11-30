@@ -1,22 +1,30 @@
 .page-shell {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    --shell-frame: 68px;
+    --shell-corner-radius: 14px;
 
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--shell-frame) minmax(0, 1fr);
+    grid-template-rows: var(--shell-frame) minmax(0, 1fr);
     min-height: 100vh;
     height: 100vh;
     overflow: hidden;
+    background:
+        radial-gradient(circle at 0 0, rgb(255 255 255 / 7%) 0%, transparent 240px),
+        linear-gradient(180deg, #17181b 0%, #0d0d0f 100%);
+    color: #f2f2f2;
 }
 
 .page-shell > .topbar {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 120;
+    grid-column: 1 / -1;
+    grid-row: 1;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 22px;
+    grid-template-columns: var(--shell-frame) 1fr auto;
     align-items: center;
-    padding: 16px 22px;
+    height: var(--shell-frame);
+    padding: 0 10px 0 0;
     background: transparent;
     isolation: isolate;
     -webkit-app-region: drag;
@@ -32,11 +40,21 @@
 }
 
 .page-shell > .page-content {
-    flex: 1;
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
     min-height: 0;
     width: 100%;
-    padding: 0 22px 22px;
+    padding: 0;
     overflow: hidden;
+    border-radius: var(--shell-corner-radius) var(--shell-corner-radius) 0;
+    background: var(--terminal-bg);
+    color: var(--text-primary);
+}
+
+.page-shell > .page-content:has(.launcher-menu) {
+    background: #17181b;
 }
 
 #view-host,
@@ -68,4 +86,3 @@
     gap: var(--space-3);
     -webkit-app-region: no-drag;
 }
-

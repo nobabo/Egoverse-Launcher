@@ -1,4 +1,5 @@
 {
+    "configVersion": 2,
     "name": "에고버스",
     "address": "gomsv.kr",
     "minecraftVersion": "26.3",
@@ -10,14 +11,12 @@
     "launch": {
         "workingDirectory": "instances/egoverse",
         "jvmArgs": [
-            "-Xms2G",
+            "-Xms512M",
             "-Xmx8G",
             "-XX:+UseG1GC",
             "-XX:+ParallelRefProcEnabled",
             "-XX:MaxGCPauseMillis=200",
             "-XX:+DisableExplicitGC",
-            "-XX:+AlwaysPreTouch",
-            "-XX:+UseStringDeduplication",
             "-Dfile.encoding=UTF-8",
             "-Dsun.stdout.encoding=UTF-8",
             "-Dsun.stderr.encoding=UTF-8",
