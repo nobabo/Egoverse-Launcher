@@ -11,7 +11,7 @@
     "requireImmutable": true
   },
   "allowPrerelease": false,
-  "autoConnectServer": "map.gomsv.kr:20002",
+  "autoConnectServer": "gomsv.kr",
   "discordNotices": {
     "enabled": true,
     "endpointUrl": "https://egoverse-notices.yjh802637.workers.dev/notices",

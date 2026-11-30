@@ -7,6 +7,7 @@ pub(crate) const EMBEDDED_DISTRIBUTION_CONFIG: &str =
 pub(crate) const EMBEDDED_SERVER_MANIFEST: &str = include_str!("../../config/server.manifest.json");
 const APP_CONFIG_VERSION_KEY: &str = "configVersion";
 const CLIENT_CONFIG_VERSION_KEY: &str = "schemaVersion";
+const LEGACY_EGOVERSE_SERVER_ADDRESS: &str = "map.gomsv.kr:20002";
 
 pub(crate) fn storage_root_path() -> PathBuf {
     if let Ok(app_data_path) = std::env::var("APPDATA") {
@@ -159,16 +160,6 @@ pub(crate) fn read_embedded_json_file(relative_path: &str) -> Result<Value, Stri
         .ok_or_else(|| format!("Missing embedded project file: {relative_path}"))?;
     serde_json::from_str(content)
         .map_err(|error| format!("내장 JSON 파일을 파싱하지 못했습니다 ({relative_path}): {error}"))
-}
-
-pub(crate) fn read_seeded_or_embedded_json_file(relative_path: &str) -> Result<Value, String> {
-    let path = storage_root_path().join(relative_path);
-
-    if path.exists() {
-        return read_json_file(&path);
-    }
-
-    read_embedded_json_file(relative_path)
 }
 
 pub(crate) const TRUSTED_BROWSER_HOSTS: &[&str] = &[
@@ -324,6 +315,27 @@ fn app_config_version(config: &Value) -> u64 {
         .unwrap_or(0)
 }
 
+fn migrate_legacy_server_address(config: &mut Value, embedded: &Value, key: &str) -> bool {
+    let Some(address) = config.get_mut(key) else {
+        return false;
+    };
+    let Some(default_address) = embedded.get(key).filter(|value| value.is_string()) else {
+        return false;
+    };
+    if *address == *default_address
+        || !address.as_str().is_some_and(|value| {
+            value
+                .trim()
+                .eq_ignore_ascii_case(LEGACY_EGOVERSE_SERVER_ADDRESS)
+        })
+    {
+        return false;
+    }
+
+    *address = default_address.clone();
+    true
+}
+
 fn migrate_seeded_app_config(embedded: &Value, seeded: &Value) -> Result<(Value, bool), String> {
     let embedded_object = embedded
         .as_object()
@@ -335,7 +347,9 @@ fn migrate_seeded_app_config(embedded: &Value, seeded: &Value) -> Result<(Value,
     let seeded_version = app_config_version(seeded);
 
     if embedded_version == 0 || seeded_version >= embedded_version {
-        return Ok((seeded.clone(), false));
+        let mut migrated = seeded.clone();
+        let changed = migrate_legacy_server_address(&mut migrated, embedded, "autoConnectServer");
+        return Ok((migrated, changed));
     }
 
     let mut migrated = seeded_object.clone();
@@ -347,19 +361,23 @@ fn migrate_seeded_app_config(embedded: &Value, seeded: &Value) -> Result<(Value,
     Ok((Value::Object(migrated), true))
 }
 
-pub(crate) fn load_app_config() -> Result<Value, String> {
-    let _guard = APP_CONFIG_MIGRATION_LOCK
+fn load_migrated_seeded_config(
+    root: &Path,
+    relative_path: &str,
+    migrate: fn(&Value, &Value) -> Result<(Value, bool), String>,
+) -> Result<Value, String> {
+    let _guard = LAUNCHER_CONFIG_MIGRATION_LOCK
         .lock()
-        .map_err(|_| "앱 설정 마이그레이션 잠금이 손상되었습니다.".to_string())?;
-    let embedded = read_embedded_json_file("config/app.config.json")?;
-    let path = storage_root_path().join("config/app.config.json");
+        .map_err(|_| "런처 설정 마이그레이션 잠금이 손상되었습니다.".to_string())?;
+    let embedded = read_embedded_json_file(relative_path)?;
+    let path = root.join(relative_path);
 
     if !path.exists() {
         return Ok(embedded);
     }
 
     let seeded = read_json_file(&path)?;
-    let (migrated, needs_save) = migrate_seeded_app_config(&embedded, &seeded)?;
+    let (migrated, needs_save) = migrate(&embedded, &seeded)?;
 
     if needs_save {
         let content = serde_json::to_string_pretty(&migrated).map_err(|error| error.to_string())?;
@@ -367,6 +385,14 @@ pub(crate) fn load_app_config() -> Result<Value, String> {
     }
 
     Ok(migrated)
+}
+
+pub(crate) fn load_app_config() -> Result<Value, String> {
+    load_migrated_seeded_config(
+        &storage_root_path(),
+        "config/app.config.json",
+        migrate_seeded_app_config,
+    )
 }
 
 fn client_config_version(config: &Value) -> u64 {
@@ -427,8 +453,21 @@ pub(crate) fn load_client_config() -> Result<Value, String> {
     Ok(migrated)
 }
 
+fn migrate_seeded_server_manifest(
+    embedded: &Value,
+    seeded: &Value,
+) -> Result<(Value, bool), String> {
+    let mut migrated = seeded.clone();
+    let changed = migrate_legacy_server_address(&mut migrated, embedded, "address");
+    Ok((migrated, changed))
+}
+
 pub(crate) fn load_server_manifest() -> Result<Value, String> {
-    read_seeded_or_embedded_json_file("config/server.manifest.json")
+    load_migrated_seeded_config(
+        &storage_root_path(),
+        "config/server.manifest.json",
+        migrate_seeded_server_manifest,
+    )
 }
 
 pub(crate) fn default_user_config() -> Value {
@@ -795,6 +834,51 @@ mod user_config_migration_tests {
         assert!(!changed);
         assert_eq!(migrated, seeded);
     }
+
+    #[test]
+    fn updates_the_retired_address_in_both_seeded_configs() {
+        let root = std::env::temp_dir().join(format!(
+            "egoverse-server-config-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        fs::create_dir(&root).unwrap();
+        fs::create_dir(root.join("config")).unwrap();
+        let configs = [
+            (
+                "config/app.config.json",
+                "autoConnectServer",
+                migrate_seeded_app_config as fn(&Value, &Value) -> _,
+            ),
+            (
+                "config/server.manifest.json",
+                "address",
+                migrate_seeded_server_manifest,
+            ),
+        ];
+
+        for (relative_path, key, migrate) in configs {
+            let path = root.join(relative_path);
+            let mut seeded = read_embedded_json_file(relative_path).unwrap();
+            seeded["localOnly"] = json!(true);
+            seeded[key] = json!("map.gomsv.kr:20002");
+            fs::write(&path, serde_json::to_vec(&seeded).unwrap()).unwrap();
+
+            let loaded = load_migrated_seeded_config(&root, relative_path, migrate).unwrap();
+            seeded[key] = json!("gomsv.kr");
+            assert_eq!(loaded, seeded);
+            assert_eq!(read_json_file(&path).unwrap(), seeded);
+
+            seeded[key] = json!("custom.example.com:25570");
+            let bytes = serde_json::to_vec(&seeded).unwrap();
+            fs::write(&path, &bytes).unwrap();
+            let loaded = load_migrated_seeded_config(&root, relative_path, migrate).unwrap();
+            assert_eq!(loaded, seeded);
+            assert_eq!(fs::read(&path).unwrap(), bytes);
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn migrates_client_language_without_resetting_other_options() {
         let embedded = json!({

@@ -1,4 +1,5 @@
 use crate::*;
+use std::process::ExitStatus;
 
 struct MinecraftLogFilter {
     include_current_entry: bool,
@@ -29,6 +30,8 @@ fn minecraft_log_level(line: &str) -> Option<&str> {
 }
 
 const MAX_PROCESS_LOG_BYTES: usize = 16 * 1024 * 1024;
+const PROCESS_EXIT_LOG_RESERVE_BYTES: usize = 1024;
+const MAX_PROCESS_OUTPUT_BYTES: usize = MAX_PROCESS_LOG_BYTES - PROCESS_EXIT_LOG_RESERVE_BYTES;
 const MAX_PROCESS_LOG_LINE_BYTES: usize = 64 * 1024;
 
 struct LimitedLogWriter<W> {
@@ -107,7 +110,7 @@ pub(crate) fn capture_filtered_minecraft_logs(
 ) -> Vec<std::thread::JoinHandle<()>> {
     let writer = Arc::new(Mutex::new(LimitedLogWriter {
         writer: log_file,
-        remaining: MAX_PROCESS_LOG_BYTES,
+        remaining: MAX_PROCESS_OUTPUT_BYTES,
     }));
     let secrets = Arc::new(secrets);
     let mut readers = Vec::with_capacity(2);
@@ -183,21 +186,89 @@ fn minecraft_crash_summary(report: &str) -> String {
     summary.chars().take(2048).collect()
 }
 
-fn append_minecraft_crash_report(context: &MinecraftProcessContext, report: &str) {
+fn append_minecraft_diagnostics(
+    context: &MinecraftProcessContext,
+    exit_log: &Value,
+    crash_report: Option<&str>,
+) {
     let Ok(mut file) = OpenOptions::new().append(true).open(&context.log_path) else {
         return;
     };
-    let remaining = (MAX_PROCESS_LOG_BYTES as u64).saturating_sub(
-        file.metadata()
-            .map(|metadata| metadata.len())
-            .unwrap_or(u64::MAX),
+    let Ok(metadata) = file.metadata() else {
+        return;
+    };
+    let remaining =
+        MAX_PROCESS_LOG_BYTES.saturating_sub(usize::try_from(metadata.len()).unwrap_or(usize::MAX));
+    let exit_line = format!("\n[launcher] Minecraft process result {exit_log}\n");
+    if exit_line.len() > remaining || file.write_all(exit_line.as_bytes()).is_err() {
+        return;
+    }
+
+    if let Some(report) = crash_report {
+        let diagnostic = format!("\n[launcher] Minecraft crash report\n{report}\n");
+        let limit = (remaining - exit_line.len()).min(diagnostic.len());
+        let prefix = &diagnostic.as_bytes()[..limit];
+        let limit = std::str::from_utf8(prefix)
+            .map(|text| text.len())
+            .unwrap_or_else(|error| error.valid_up_to());
+        let _ = file.write_all(&prefix[..limit]);
+    }
+}
+
+fn record_minecraft_process_exit(
+    context: &MinecraftProcessContext,
+    process_id: u32,
+    ended_at_ms: i64,
+    wait_result: &io::Result<ExitStatus>,
+    termination_requested: bool,
+) -> Value {
+    let exit_status = wait_result.as_ref().ok();
+    let wait_error = wait_result.as_ref().err();
+    let abnormal_exit =
+        !termination_requested && exit_status.is_some_and(|status| !status.success());
+    let crash_report = if abnormal_exit {
+        recent_minecraft_crash_report(context)
+    } else {
+        None
+    };
+    let exit_code = exit_status.and_then(ExitStatus::code);
+    let exit_log = json!({
+        "endedAtMs": ended_at_ms,
+        "processId": process_id,
+        "exitCode": exit_code,
+        "processStatus": exit_status.map(ToString::to_string),
+        "terminationRequested": termination_requested,
+        "waitErrorKind": wait_error.map(|error| format!("{:?}", error.kind())),
+        "waitOsError": wait_error.and_then(io::Error::raw_os_error),
+        "crashReportFound": crash_report.is_some()
+    });
+    append_minecraft_diagnostics(
+        context,
+        &exit_log,
+        crash_report.as_ref().map(|(_, report)| report.as_str()),
     );
-    let diagnostic = format!("\n[launcher] Minecraft crash report\n{report}\n");
-    let bytes = diagnostic.as_bytes();
-    let limit = usize::try_from(remaining)
-        .unwrap_or(usize::MAX)
-        .min(bytes.len());
-    let _ = file.write_all(&bytes[..limit]);
+
+    let mut payload = json!({
+        "stage": "game-ended",
+        "label": "게임 종료",
+        "progress": 1.0,
+        "processId": process_id,
+        "terminationRequested": termination_requested,
+        "logPath": launcher_storage_relative_path(&context.log_path)
+    });
+    if let Some(error) = wait_error {
+        payload["errorDetail"] = Value::String(error.to_string());
+    } else {
+        payload["exitCode"] = json!(exit_code);
+    }
+    if let Some((path, report)) = crash_report {
+        payload["errorDetail"] = Value::String(minecraft_crash_summary(&report));
+        payload["crashReportPath"] = Value::String(
+            launcher_storage_relative_path(&path).unwrap_or_else(|| display_path(&path)),
+        );
+    }
+
+    payload
 }
 
 pub(crate) fn monitor_game_process(
@@ -210,6 +281,7 @@ pub(crate) fn monitor_game_process(
 ) {
     tauri::async_runtime::spawn_blocking(move || {
         let wait_result = child.wait();
+        let ended_at_ms = now_ms();
         drop(profile_lock);
         for reader in log_readers {
             let _ = reader.join();
@@ -218,39 +290,13 @@ pub(crate) fn monitor_game_process(
         GAME_PROCESS_ID.store(0, Ordering::SeqCst);
         focus_launcher_window(&app);
 
-        let abnormal_exit =
-            !termination_requested && wait_result.as_ref().is_ok_and(|status| !status.success());
-        let mut payload = match wait_result {
-            Ok(status) => json!({
-                "stage": "game-ended",
-                "label": "게임 종료",
-                "progress": 1.0,
-                "processId": process_id,
-                "exitCode": status.code(),
-                "terminationRequested": termination_requested,
-                "logPath": launcher_storage_relative_path(&context.log_path)
-            }),
-            Err(error) => json!({
-                "stage": "game-ended",
-                "label": "게임 종료",
-                "progress": 1.0,
-                "processId": process_id,
-                "errorDetail": error.to_string(),
-                "terminationRequested": termination_requested,
-                "logPath": launcher_storage_relative_path(&context.log_path)
-            }),
-        };
-
-        if abnormal_exit {
-            if let Some((path, report)) = recent_minecraft_crash_report(&context) {
-                payload["errorDetail"] = Value::String(minecraft_crash_summary(&report));
-                payload["crashReportPath"] = Value::String(
-                    launcher_storage_relative_path(&path).unwrap_or_else(|| display_path(&path)),
-                );
-                append_minecraft_crash_report(&context, &report);
-            }
-        }
-
+        let payload = record_minecraft_process_exit(
+            &context,
+            process_id,
+            ended_at_ms,
+            &wait_result,
+            termination_requested,
+        );
         let _ = app.emit("launcher:launch-state-changed", payload);
     });
 }
@@ -330,6 +376,19 @@ pub(crate) fn terminate_launched_minecraft() -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Seek, SeekFrom};
+    #[cfg(unix)]
+    use std::os::unix::process::ExitStatusExt;
+    #[cfg(windows)]
+    use std::os::windows::process::ExitStatusExt;
+
+    fn test_exit_status(code: u8) -> ExitStatus {
+        #[cfg(unix)]
+        let raw = i32::from(code) << 8;
+        #[cfg(windows)]
+        let raw = u32::from(code);
+        ExitStatus::from_raw(raw)
+    }
 
     fn crash_context(name: &str) -> MinecraftProcessContext {
         let root = std::env::temp_dir().join(format!(
@@ -379,8 +438,11 @@ mod tests {
         assert!(!text.contains("secret-token"));
         assert!(text.contains("[REDACTED]"));
         assert_eq!(minecraft_crash_summary(&text), "java.lang.RuntimeException: entrypoint toadlib\nCaused by: java.lang.ClassNotFoundException: de.marhali.json5.Json5Element");
-        append_minecraft_crash_report(&context, &text);
+        let payload =
+            record_minecraft_process_exit(&context, 42, 1_002_000, &Ok(test_exit_status(1)), false);
+        assert_eq!(payload["errorDetail"], minecraft_crash_summary(&text));
         let logged = fs::read_to_string(&context.log_path).unwrap();
+        assert!(logged.contains("\"crashReportFound\":true"));
         assert!(logged.contains("Minecraft crash report"));
         assert!(logged.contains("Json5Element"));
         assert!(!logged.contains("secret-token"));
@@ -412,13 +474,68 @@ mod tests {
             .write(true)
             .open(&context.log_path)
             .unwrap()
-            .set_len(MAX_PROCESS_LOG_BYTES as u64 - 4)
+            .set_len(MAX_PROCESS_OUTPUT_BYTES as u64)
             .unwrap();
-        append_minecraft_crash_report(&context, &text);
-        assert_eq!(
-            fs::metadata(&context.log_path).unwrap().len(),
-            MAX_PROCESS_LOG_BYTES as u64
+        record_minecraft_process_exit(&context, 42, 1_003_000, &Ok(test_exit_status(1)), false);
+        let written_size = fs::metadata(&context.log_path).unwrap().len();
+        assert!(
+            (MAX_PROCESS_LOG_BYTES as u64 - 2..=MAX_PROCESS_LOG_BYTES as u64)
+                .contains(&written_size)
         );
+        assert!(fs::read_to_string(&context.log_path).is_ok());
+        fs::remove_dir_all(&context.game_directory).unwrap();
+    }
+
+    #[test]
+    fn process_result_is_saved_with_full_output_and_no_crash_report() {
+        let context = crash_context("process-result");
+        let cases = [
+            (Ok(test_exit_status(0)), Some(0), false),
+            (Ok(test_exit_status(47)), Some(47), false),
+            #[cfg(windows)]
+            (
+                Ok(ExitStatus::from_raw(0xc000_0005)),
+                Some(0xc000_0005_u32 as i32),
+                false,
+            ),
+            (Ok(test_exit_status(1)), Some(1), true),
+            (Err(io::Error::from_raw_os_error(5)), None, false),
+        ];
+        for (wait_result, exit_code, termination_requested) in cases {
+            File::create(&context.log_path)
+                .unwrap()
+                .set_len(MAX_PROCESS_OUTPUT_BYTES as u64)
+                .unwrap();
+            record_minecraft_process_exit(
+                &context,
+                42,
+                1_002_000,
+                &wait_result,
+                termination_requested,
+            );
+
+            let mut file = File::open(&context.log_path).unwrap();
+            assert!(file.metadata().unwrap().len() <= MAX_PROCESS_LOG_BYTES as u64);
+            file.seek(SeekFrom::Start(MAX_PROCESS_OUTPUT_BYTES as u64))
+                .unwrap();
+            let mut entry = String::new();
+            file.read_to_string(&mut entry).unwrap();
+            let diagnostic: Value = serde_json::from_str(
+                entry
+                    .strip_prefix("\n[launcher] Minecraft process result ")
+                    .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(diagnostic["exitCode"], json!(exit_code));
+            assert_eq!(diagnostic["terminationRequested"], termination_requested);
+            assert_eq!(diagnostic["crashReportFound"], false);
+            assert_eq!(diagnostic["processId"], 42);
+            assert_eq!(diagnostic["endedAtMs"], 1_002_000);
+            assert_eq!(
+                diagnostic["waitOsError"],
+                json!(wait_result.as_ref().err().and_then(io::Error::raw_os_error))
+            );
+        }
         fs::remove_dir_all(&context.game_directory).unwrap();
     }
 

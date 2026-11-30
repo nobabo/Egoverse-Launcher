@@ -526,16 +526,9 @@ mod auto_connect_server_tests {
         assert!(configured_auto_connect_server(&json!({}), &json!({})).is_err());
     }
     #[test]
-    fn launch_arguments_include_quick_play_server() {
-        let server_manifest = json!({
-            "minecraftVersion": "1.21.11",
-            "address": "fallback.example.com",
-            "java": { "recommendedRamMb": 8192 },
-            "launch": {
-                "jvmArgs": [],
-                "gameArgs": []
-            }
-        });
+    fn launch_arguments_include_the_default_quick_play_server() {
+        let server_manifest = read_embedded_json_file("config/server.manifest.json").unwrap();
+        let app_config = read_embedded_json_file("config/app.config.json").unwrap();
         let user_config = json!({
             "authSession": {
                 "playerName": "Player",
@@ -549,7 +542,6 @@ mod auto_connect_server_tests {
                 "extraGameArgs": []
             }
         });
-        let app_config = json!({ "autoConnectServer": "play.example.com:25570" });
         let launch_plan = json!({
             "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
             "gameArgs": []
@@ -566,6 +558,6 @@ mod auto_connect_server_tests {
 
         assert!(args
             .windows(2)
-            .any(|pair| pair == ["--quickPlayMultiplayer", "play.example.com:25570"]));
+            .any(|pair| pair == ["--quickPlayMultiplayer", "gomsv.kr"]));
     }
 }

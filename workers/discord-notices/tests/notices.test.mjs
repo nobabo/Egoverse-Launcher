@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import worker from '../src/index.js'
 
@@ -11,9 +12,10 @@ test('bundled Egoverse notices work without Discord credentials or bindings', as
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('access-control-allow-origin'), '*')
     const payload = await response.json()
+    const { address } = JSON.parse(readFileSync(new URL('../../../config/server.manifest.json', import.meta.url), 'utf8'))
     assert.equal(payload.source, 'egoverse')
     assert.ok(payload.notices.length > 0)
-    assert.match(payload.notices[0].body, /map\.gomsv\.kr:20002/)
+    assert.equal(payload.notices[0].body.split('\n').at(-1), `서버 주소: ${address}`)
 })
 
 function setup(t, response = () => Response.json([{ id: '1', content: 'hello' }])) {

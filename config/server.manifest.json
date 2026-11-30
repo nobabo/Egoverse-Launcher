@@ -1,6 +1,6 @@
 {
     "name": "에고버스",
-    "address": "map.gomsv.kr:20002",
+    "address": "gomsv.kr",
     "minecraftVersion": "26.3",
     "java": {
         "requiredMajorVersion": 25,
