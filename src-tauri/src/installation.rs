@@ -118,6 +118,10 @@ const DEFAULT_MOD_CONFIG_SEEDS: &[(&str, &str)] = &[
         "config/xaero/world-map/client.cfg",
         include_str!("../../config/mod-defaults/xaero/world-map/client.cfg"),
     ),
+    (
+        "config/WalksyLib/walksylib.json",
+        include_str!("../../config/mod-defaults/WalksyLib/walksylib.json"),
+    ),
 ];
 
 pub(crate) fn seed_xaero_minimap_profile(game_directory: &Path) -> Result<(), String> {

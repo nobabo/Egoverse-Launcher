@@ -1,0 +1,15 @@
+{
+  "format": 2,
+  "categories": {
+    "Appearance": {
+      "groups": {
+        "Notifications": {
+          "expanded": true,
+          "options": {
+            "Notify For New Updates": false
+          }
+        }
+      }
+    }
+  }
+}
