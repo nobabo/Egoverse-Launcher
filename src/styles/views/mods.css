@@ -174,9 +174,18 @@
     color: var(--text-muted);
 }
 
+.mod-switch,
+.mod-switch-wrap {
+    flex: 0 0 110px;
+}
+
+.mod-switch-wrap {
+    position: relative;
+    cursor: not-allowed;
+}
+
 .mod-switch {
     display: inline-flex;
-    flex: 0 0 110px;
     align-items: center;
     gap: 10px;
     min-height: 44px;
@@ -191,6 +200,30 @@
 
 .mod-switch:disabled {
     cursor: not-allowed;
+}
+
+.mod-switch-wrap > .mod-switch {
+    width: 100%;
+    pointer-events: none;
+}
+
+.mod-switch__tooltip {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 100%;
+    visibility: hidden;
+    padding: 6px 9px;
+    border: 1px solid var(--terminal-border);
+    border-radius: 4px;
+    background: var(--terminal-surface-raised);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.mod-switch-wrap:hover > .mod-switch__tooltip {
+    visibility: visible;
 }
 
 .mod-switch__track {
@@ -246,7 +279,8 @@
         gap: 12px;
     }
 
-    .mod-switch {
+    .mod-switch,
+    .mod-switch-wrap {
         flex-basis: 100px;
     }
 }

@@ -10,16 +10,31 @@ export function modrinthModsUrl(minecraftVersion){
     return url.toString()
 }
 
-function modRow(mod, state){
+function modRow(mod, state, index){
     const pending = state.modPendingFile === mod.fileName
     const locked = mod.required || !state.modsCanModify || state.minecraftProcessId != null
         || state.pendingAction != null || state.modsLoading
     const actionLabel = `${mod.name} ${mod.enabled ? '비활성화' : '활성화'}`
-    const title = mod.required ? '관리자가 지정한 필수 모드입니다.' : actionLabel
+    const tooltipId = mod.required ? `mod-required-tooltip-${index}` : null
     const projectUrl = safeModProjectUrl(mod.projectUrl)
     const authors = Array.isArray(mod.authors) && mod.authors.length ? mod.authors.join(', ') : '개발자 정보 없음'
     const icon = typeof mod.icon === 'string' && /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(mod.icon)
         ? mod.icon : './assets/mods.svg'
+    const toggle = el('button', {
+        className: 'mod-switch',
+        dataset: { modFile: mod.fileName },
+        attrs: {
+            type: 'button', role: 'switch', title: mod.required ? null : actionLabel,
+            'aria-label': mod.required ? `${mod.name} · 필수 모드, 비활성화 불가` : actionLabel,
+            'aria-describedby': tooltipId,
+            'aria-checked': String(mod.enabled), disabled: locked ? '' : null
+        }
+    },
+        el('span', { className: 'mod-switch__track', attrs: { 'aria-hidden': 'true' } },
+            el('span', { className: 'mod-switch__thumb' })
+        ),
+        el('span', { text: pending ? '변경 중' : mod.enabled ? '활성화' : '비활성화' })
+    )
     return el('li', { className: `mod-row${mod.enabled ? '' : ' mod-row--disabled'}` },
         el(projectUrl ? 'button' : 'div', {
             className: `mod-row__details${projectUrl ? ' mod-row__link' : ''}`,
@@ -42,20 +57,10 @@ function modRow(mod, state){
             el('span', { className: 'mod-row__file', text: `${mod.version ? `${mod.version} · ` : ''}${authors}` })
             )
         ),
-        el('button', {
-            className: 'mod-switch',
-            dataset: { modFile: mod.fileName },
-            attrs: {
-                type: 'button', role: 'switch', title,
-                'aria-label': mod.required ? `${mod.name} · 필수 모드, 비활성화 불가` : actionLabel,
-                'aria-checked': String(mod.enabled), disabled: locked ? '' : null
-            }
-        },
-            el('span', { className: 'mod-switch__track', attrs: { 'aria-hidden': 'true' } },
-                el('span', { className: 'mod-switch__thumb' })
-            ),
-            el('span', { text: pending ? '변경 중' : mod.enabled ? '활성화' : '비활성화' })
-        )
+        mod.required ? el('span', { className: 'mod-switch-wrap' },
+            toggle,
+            el('span', { className: 'mod-switch__tooltip', text: '필수 지정 모드입니다!', attrs: { id: tooltipId, role: 'tooltip' } })
+        ) : toggle
     )
 }
 
@@ -128,7 +133,7 @@ export function renderModsView(state){
         el('p', { className: 'mods-feedback', text: state.modsNotice, attrs: { role: 'status' } }),
         el('div', { attrs: { 'aria-busy': String(state.modsLoading), 'aria-label': '설치된 모드 목록' } },
             filtered.length > 0
-                ? el('ul', { className: 'mods-list' }, filtered.map(mod => modRow(mod, state)))
+                ? el('ul', { className: 'mods-list' }, filtered.map((mod, index) => modRow(mod, state, index)))
                 : el('p', { className: 'mods-empty', text: emptyMessage, attrs: { role: 'status' } })
         )
     )
