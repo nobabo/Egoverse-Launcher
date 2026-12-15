@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "algorithm": "Ed25519",
   "keyId": "egoverse-release-2026-12",
-  "manifestSha256": "cf58ad93946555ae6dfaafe93748570f0b70ba5ed838ae84ad8ab1edf06c74d5",
-  "signature": "15V4npRMjRY6q1pC9uUgYWXKdbUbV1Ik5MLjSEoz5jAlSii4lTJNElZbjZQSPv+KCiNKpPkkYN4xkT8TWPEhBQ=="
+  "manifestSha256": "547ffb3213c13a4d1ccef16985a4a1b8bbf852847ed6326924593a5a93d1a244",
+  "signature": "E0tFyU98L0Udz4glB5VkIl582mIkLnYgu+3SFrEfauSTzh/hSO7zLcfZGNHgL5znmzhgRHPA/dlB7x33/HlHCw=="
 }

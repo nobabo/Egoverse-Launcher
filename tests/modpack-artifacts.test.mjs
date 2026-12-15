@@ -7,13 +7,37 @@ import path from 'node:path'
 import { validateModSource, readModArtifact } from '../.github/scripts/modpack-artifacts.mjs'
 import { requiredModPolicy } from '../.github/scripts/mod-policy.mjs'
 
+test('the modpack excludes known startup crashes and only retains existing prerelease pins', async () => {
+    const sources = JSON.parse(await fs.readFile('config/distribution.sources.json', 'utf8'))
+    const report = JSON.parse(await fs.readFile('config/modpack-upgrade-report.json', 'utf8'))
+    const distribution = JSON.parse(await fs.readFile('config/distribution.json', 'utf8'))
+    const inventory = distribution.channels.stable.modpackManifest.files
+    assert.equal(report.minecraftVersion, sources.minecraftVersion)
+    assert.equal(report.totalMods, sources.files.length)
+    assert.equal(inventory.length, sources.files.length)
+    for (const fix of report.runtimeFixes) {
+        const file = sources.files.find(entry => entry.slug === fix.mod)
+        if (!file) continue
+        assert.notEqual(file.version, fix.from, fix.reason)
+        if (file.version === fix.to) assert.equal(file.sha256, fix.sha256)
+    }
+    for (const file of sources.files) {
+        const installed = inventory.find(entry => entry.path === file.targetPath)
+        assert.equal(installed?.sha256, file.sha256, file.slug)
+        if (file.sourceType === 'bundled' || file.releaseType === 'release') continue
+        assert.ok(report.retainedPrereleasePins.some(pin =>
+            pin.slug === file.slug && pin.versionId === file.versionId
+        ), `Unexpected prerelease: ${file.slug} ${file.version}`)
+    }
+})
+
 test('the supplied Kokonut is pinned and the built inventory matches the source policy', async t => {
     const sources = JSON.parse(await fs.readFile('config/distribution.sources.json', 'utf8'))
     const distribution = JSON.parse(await fs.readFile('config/distribution.json', 'utf8'))
     const file = sources.files.find(file => file.slug === 'kokonut-client')
     assert.ok(file)
     assert.equal(file.required, true)
-    assert.equal(file.updateRepository, 'https://github.com/onestarluv/Kokonut')
+    assert.equal(file.updateRepository, 'https://github.com/onestarluv/kokonut_client')
     assert.equal(file.sourceType, 'bundled')
     const inventory = distribution.channels.stable.modpackManifest.files
     const requiredPaths = sources.files.filter(entry => requiredModPolicy(entry)).map(entry => entry.targetPath).sort()
@@ -28,6 +52,20 @@ test('the supplied Kokonut is pinned and the built inventory matches the source 
     const fetch = t.mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected request') })
     await assert.rejects(readModArtifact(file, sources.minecraftVersion), /integrity mismatch/)
     assert.equal(fetch.mock.callCount(), 0)
+})
+
+test('Jade stays optional and the integrated client replaces the standalone bridge', async () => {
+    const sources = JSON.parse(await fs.readFile('config/distribution.sources.json', 'utf8'))
+    const distribution = JSON.parse(await fs.readFile('config/distribution.json', 'utf8'))
+    const file = sources.files.find(entry => entry.slug === 'jade')
+    const inventory = distribution.channels.stable.modpackManifest.files
+    const installed = inventory.find(entry => entry.path === file.targetPath)
+    assert.equal(installed.required, false)
+    assert.equal(installed.sha256, file.sha256)
+    assert.equal(file.releaseType, 'release')
+    validateModSource(file, sources.minecraftVersion)
+    assert.ok(!sources.files.some(entry => entry.slug === 'kokonut-mine-jade'))
+    assert.ok(!inventory.some(entry => entry.path.startsWith('mods/kokonut-mine-jade-')))
 })
 
 function fixture() {

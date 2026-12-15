@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 5,
-  "releaseTag": "1.0.4",
-  "launcherVersion": "1.0.4",
+  "sequence": 10,
+  "releaseTag": "1.0.5",
+  "launcherVersion": "1.0.5",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.4",
+          "version": "1.0.5",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/mods.zip",
-          "size": 49504024,
-          "sha256": "629def05026c26c005133fcfdbcb7ded34450a69ae62e9c08e8a8e0042783b04"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.5/mods.zip",
+          "size": 51616540,
+          "sha256": "1fe3e2010498186fd2d4fa3a88c5ac58e310717dd8c29a3cfd6c44872e5f312e"
         },
         "config": {
-          "version": "1.0.4",
+          "version": "1.0.5",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.5/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.4",
+          "version": "1.0.5",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.5/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2407,11 +2407,11 @@
             "projectUrl": "https://modrinth.com/mod/QwxR6Gcd"
           },
           {
-            "path": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
+            "path": "mods/Drip Sounds-0.6.4+26.3-Fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 70279,
-            "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86",
+            "size": 70280,
+            "sha256": "d11bcf73e873a8d983f499279a3a75146209745783598c259ed5343b6ef74f61",
             "title": "Drip Sounds",
             "projectUrl": "https://modrinth.com/mod/T8MMXTpr"
           },
@@ -2623,6 +2623,15 @@
             "projectUrl": "https://modrinth.com/mod/codAaoxh"
           },
           {
+            "path": "mods/modernfix-5.27.21-build.2.jar",
+            "kind": "mod",
+            "required": false,
+            "size": 1180607,
+            "sha256": "9b87dbcbed2a0daae939b82613648c2fc498b7fb73ac88534057bcb29cee2486",
+            "title": "ModernFix-mVUS",
+            "projectUrl": "https://modrinth.com/mod/TjSm1wrD"
+          },
+          {
             "path": "mods/modmenu-21.0.2.jar",
             "kind": "mod",
             "required": false,
@@ -2794,11 +2803,11 @@
             "projectUrl": "https://modrinth.com/mod/sBn7rVvc"
           },
           {
-            "path": "mods/ToadLib-1.5.3-26.3-fabric.jar",
+            "path": "mods/ToadLib-1.5.2-26.3-fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 467283,
-            "sha256": "b2e2c2c925957e798166d346ef385bf290b7a629ce43af2ba0e81debc7f62a9c",
+            "size": 437845,
+            "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
             "title": "ToadLib",
             "projectUrl": "https://modrinth.com/mod/CYQ7VYrM"
           },
@@ -2884,13 +2893,22 @@
             "projectUrl": "https://modrinth.com/mod/w7ThoJFB"
           },
           {
+            "path": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
+            "kind": "mod",
+            "required": false,
+            "size": 1092685,
+            "sha256": "4899d6c60afa2af859b3a7e0824d0ef6b404f26458f831e3d877faa36be9af1c",
+            "title": "Jade",
+            "projectUrl": "https://modrinth.com/mod/nvQzSEkH"
+          },
+          {
             "path": "mods/kokonut-client-1.1.0.jar",
             "kind": "mod",
             "required": true,
-            "size": 134779,
-            "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
+            "size": 153685,
+            "sha256": "1f64a1a632e66ac24c936dc2d667eafa82ed8c3b6679cced9b944c23abaa2164",
             "title": "Kokonut Client",
-            "projectUrl": "https://github.com/onestarluv/Kokonut"
+            "projectUrl": "https://github.com/onestarluv/kokonut_client"
           }
         ]
       }

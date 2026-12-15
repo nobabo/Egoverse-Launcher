@@ -3,8 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.4",
-  "sequence": 5,
+  "releaseTag": "1.0.5",
+  "sequence": 10,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -440,21 +440,21 @@
       "projectId": "T8MMXTpr",
       "slug": "dripsounds",
       "title": "Drip Sounds",
-      "versionId": "jKfe2bIe",
-      "version": "0.6.3+26.3-fabric",
-      "releaseType": "beta",
+      "versionId": "4ZzTcmnQ",
+      "version": "0.6.4+26.3-fabric",
+      "releaseType": "release",
       "gameVersions": [
         "26.3"
       ],
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/T8MMXTpr/versions/jKfe2bIe/Drip%20Sounds-0.6.3%2B26.3-Fabric.jar",
-      "targetPath": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/T8MMXTpr/versions/4ZzTcmnQ/Drip%20Sounds-0.6.4%2B26.3-Fabric.jar",
+      "targetPath": "mods/Drip Sounds-0.6.4+26.3-Fabric.jar",
       "kind": "mod",
-      "size": 70279,
-      "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86",
-      "sha512": "d8da93003f109aaa0d55a3705f8c32f60a1f51ea722a2c329b770ad0b1c4d847e493ae39b60db34c23f04ecfcb48030f4d037de0973186666d690e28e681d790",
+      "size": 70280,
+      "sha256": "d11bcf73e873a8d983f499279a3a75146209745783598c259ed5343b6ef74f61",
+      "sha512": "c8bc647a0e328be80be6cb116a6225ff0e838f030a6421371264875c84a883426525b01bb482157fd76322086e39b39f0c7cc2d0f8d5c7b53b251ff58fb93df2",
       "license": "LGPL-3.0-only",
       "addedDependency": false,
       "required": false
@@ -1080,6 +1080,29 @@
       "required": false
     },
     {
+      "projectId": "TjSm1wrD",
+      "slug": "modernfix-mvus",
+      "title": "ModernFix-mVUS",
+      "versionId": "SNAb2xVu",
+      "version": "5.27.21-build.2",
+      "releaseType": "release",
+      "gameVersions": [
+        "26.3"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "sourceUrl": "https://cdn.modrinth.com/data/TjSm1wrD/versions/SNAb2xVu/modernfix-5.27.21-build.2.jar",
+      "targetPath": "mods/modernfix-5.27.21-build.2.jar",
+      "kind": "mod",
+      "size": 1180607,
+      "sha256": "9b87dbcbed2a0daae939b82613648c2fc498b7fb73ac88534057bcb29cee2486",
+      "sha512": "d2d2513014bf923e659424e79dceda83c34d1a5e0e113c19d6e40e614a0e62ea390b81c30d849d4fa56c892f85aa630674cf2f9ac4754193ce4d10c5e53bcc95",
+      "license": "LGPL-3.0-only",
+      "addedDependency": false,
+      "required": false
+    },
+    {
       "projectId": "mOgUt4GM",
       "slug": "modmenu",
       "title": "Mod Menu",
@@ -1535,8 +1558,8 @@
       "projectId": "CYQ7VYrM",
       "slug": "toadlib",
       "title": "ToadLib",
-      "versionId": "uwd9qFDK",
-      "version": "1.5.3-26.3-fabric",
+      "versionId": "vgv1SzFq",
+      "version": "1.5.2-26.3-fabric",
       "releaseType": "release",
       "gameVersions": [
         "26.3"
@@ -1544,12 +1567,12 @@
       "loaders": [
         "fabric"
       ],
-      "sourceUrl": "https://cdn.modrinth.com/data/CYQ7VYrM/versions/uwd9qFDK/ToadLib-1.5.3-26.3-fabric.jar",
-      "targetPath": "mods/ToadLib-1.5.3-26.3-fabric.jar",
+      "sourceUrl": "https://cdn.modrinth.com/data/CYQ7VYrM/versions/vgv1SzFq/ToadLib-1.5.2-26.3-fabric.jar",
+      "targetPath": "mods/ToadLib-1.5.2-26.3-fabric.jar",
       "kind": "mod",
-      "size": 467283,
-      "sha256": "b2e2c2c925957e798166d346ef385bf290b7a629ce43af2ba0e81debc7f62a9c",
-      "sha512": "bb218e55376d5b0697aa5f7c8b864a6d56b11d186825309df7b545b3e4216838293a5c700dd4b5a2835ca3db462afa247d72266e4d34ae0433e606b11c7beb57",
+      "size": 437845,
+      "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
+      "sha512": "92b88ecd45791c68767e2918669da5aff4c9693679028d930a56bef7571ff337cdebd24b20e43f0667a10ec516e3f7d9b6e6cecd57c4351fdecd45d2356f5f4f",
       "license": "GPL-3.0-or-later",
       "addedDependency": false,
       "required": false
@@ -1560,10 +1583,11 @@
       "title": "Visuality",
       "versionId": "BNe9kpJ7",
       "version": "0.7.15+26.3",
-      "releaseType": "beta",
+      "releaseType": "release",
       "gameVersions": [
         "26.2",
-        "26.3"
+        "26.3",
+        "26.4"
       ],
       "loaders": [
         "fabric"
@@ -1770,9 +1794,28 @@
       "required": false
     },
     {
+      "projectId": "nvQzSEkH",
+      "slug": "jade",
+      "title": "Jade",
+      "versionId": "71CTWqdE",
+      "version": "26.3.5+fabric",
+      "releaseType": "release",
+      "gameVersions": ["26.3"],
+      "loaders": ["fabric"],
+      "sourceUrl": "https://cdn.modrinth.com/data/nvQzSEkH/versions/71CTWqdE/Jade-mc26.3-Fabric-26.3.5.jar",
+      "targetPath": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
+      "kind": "mod",
+      "size": 1092685,
+      "sha256": "4899d6c60afa2af859b3a7e0824d0ef6b404f26458f831e3d877faa36be9af1c",
+      "sha512": "2e7331e62eb6658268ae92dc42de8b469f50dd6c6a9d2546a6f649bae97c2cdfd8d4c1560948cf46269175d2c79c6c47a36a02685e39d476768d18fbb2a28703",
+      "license": "CC-BY-NC-SA-4.0",
+      "addedDependency": false,
+      "required": false
+    },
+    {
       "sourceType": "bundled",
       "sourcePath": "config/mods/kokonut-client-1.1.0.jar",
-      "updateRepository": "https://github.com/onestarluv/Kokonut",
+      "updateRepository": "https://github.com/onestarluv/kokonut_client",
       "slug": "kokonut-client",
       "title": "Kokonut Client",
       "version": "1.1.0",
@@ -1785,9 +1828,9 @@
       "targetPath": "mods/kokonut-client-1.1.0.jar",
       "kind": "mod",
       "required": true,
-      "size": 134779,
-      "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
-      "sha512": "b20fb07af695c04439062c06856dac96c02a051a161a53eff4cc01e40dd40597f0aa02555f21d963d2f8502b5f1a1551183c5ea6c7500d285d1c19bd3349ee70",
+      "size": 153685,
+      "sha256": "1f64a1a632e66ac24c936dc2d667eafa82ed8c3b6679cced9b944c23abaa2164",
+      "sha512": "355290ddb4829dc164d9b06d9a89adf6ea31d22a1fa58d4c30dd2b483074100b9376b493c9e3ca6b5fa29d8862c4a5aae0ae0d95a9eecd12b673e86e1a5faa7d",
       "license": "All-Rights-Reserved"
     }
   ]

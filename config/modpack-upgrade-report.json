@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-13",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
@@ -16,18 +16,19 @@
       "source": "https://modrinth.com/mod/mezzconfig/version/mMKDfHk4"
     }
   ],
-  "totalMods": 72,
+  "totalMods": 74,
   "verification": {
     "sha256": true,
     "sha512": true,
     "fabricVersionPredicates": true,
-    "actualGameLoading": false,
+    "actualGameLoading": true,
     "actualServerConnection": false,
     "actualGameLoadingDetails": {
-      "checkedAt": null,
-      "result": "Kokonut 추가 후 실제 게임 로딩은 미검증. 이전 71개 구성의 실행 검증과 구분."
+      "checkedAt": "2026-12-13",
+      "sequence": 10,
+      "result": "Windows에서 배포 후보 74개 JAR의 크기와 SHA-256을 확인한 후 Java 25와 Minecraft 26.3 Fabric 데모를 실행했다. 게임 창 생성, Kokonut 내장 Jade 연동, 리소스 로딩, 격리된 로컬 테스트 포트로의 Quick Play 연결 및 정상 종료를 확인했다. 실제 서버 로그인은 별도 기존 로컬 프로필에서만 확인했다."
     },
-    "launcherPlayFlow": true
+    "launcherPlayFlow": false
   },
   "entries": [
     {
@@ -215,10 +216,10 @@
       "title": "Drip Sounds",
       "previousFile": "Drip Sounds-0.5.2+1.21.10-Fabric.jar",
       "status": "upgraded",
-      "version": "0.6.3+26.3-fabric",
-      "file": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
-      "releaseType": "beta",
-      "source": "https://modrinth.com/mod/dripsounds/versions?g=26.3&l=fabric"
+      "version": "0.6.4+26.3-fabric",
+      "file": "mods/Drip Sounds-0.6.4+26.3-Fabric.jar",
+      "releaseType": "release",
+      "source": "https://modrinth.com/mod/dripsounds/version/4ZzTcmnQ"
     },
     {
       "slug": "entity-model-features",
@@ -675,8 +676,8 @@
       "title": "ToadLib",
       "previousFile": "ToadLib-1.5.2-26.3-fabric.jar",
       "status": "upgraded",
-      "version": "1.5.3-26.3-fabric",
-      "file": "mods/ToadLib-1.5.3-26.3-fabric.jar",
+      "version": "1.5.2-26.3-fabric",
+      "file": "mods/ToadLib-1.5.2-26.3-fabric.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/toadlib/version/vgv1SzFq",
       "note": "1.5.3은 JSON5 라이브러리를 포함하지 않아 초기화 중 de.marhali.json5.Json5Element 누락으로 충돌합니다. JSON5를 사용하지 않는 공식 26.3/Fabric 1.5.2로 고정했습니다."
@@ -688,8 +689,8 @@
       "status": "upgraded",
       "version": "0.7.15+26.3",
       "file": "mods/visuality-0.7.15+26.3.jar",
-      "releaseType": "beta",
-      "source": "https://modrinth.com/mod/visuality/versions?g=26.3&l=fabric"
+      "releaseType": "release",
+      "source": "https://modrinth.com/mod/visuality/version/BNe9kpJ7"
     },
     {
       "slug": "visual-workbench",
@@ -784,22 +785,62 @@
     }
   ],
   "kokonutReleaseCheck": {
-    "checkedAt": "2026-11-08",
-    "repository": "onestarluv/Kokonut",
-    "releasesUrl": "https://api.github.com/repos/onestarluv/Kokonut/releases",
+    "checkedAt": "2026-12-13",
+    "repository": "onestarluv/kokonut_client",
+    "releasesUrl": "https://api.github.com/repos/onestarluv/kokonut_client/releases",
     "authenticated": true,
     "private": true,
-    "releaseCount": 0,
-    "result": "릴리스가 없어 사용자가 제공한 26.3/Fabric용 원본 JAR 적용",
+    "releaseCount": 1,
+    "result": "최신 태그 v1.1.0 확인. Jade 연동과 소리블록 표시 수정이 포함된 클라이언트 커밋 5f74436을 빌드했다.",
     "file": "mods/kokonut-client-1.1.0.jar",
     "version": "1.1.0",
-    "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
+    "sha256": "1f64a1a632e66ac24c936dc2d667eafa82ed8c3b6679cced9b944c23abaa2164",
     "fabricModId": "kokonut_client",
-    "packMcmetaPresent": false,
-    "originalJarPreserved": true
+    "packMcmetaPresent": true,
+    "originalJarPreserved": false,
+    "clientRepository": "onestarluv/kokonut_client",
+    "latestClientTag": "v1.1.0"
   },
   "requiredMods": [
     "kokonut_client"
   ],
-  "optionalModCount": 71
+  "optionalModCount": 73,
+  "addedMods": [
+    {
+      "slug": "modernfix-mvus",
+      "version": "5.27.21-build.2",
+      "file": "mods/modernfix-5.27.21-build.2.jar",
+      "source": "https://modrinth.com/mod/modernfix-mvus/version/SNAb2xVu"
+    },
+    {
+      "slug": "jade",
+      "version": "26.3.5+fabric",
+      "file": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
+      "source": "https://modrinth.com/mod/jade/version/71CTWqdE"
+    },
+    {
+      "slug": "kokonut-client",
+      "version": "1.1.0",
+      "file": "mods/kokonut-client-1.1.0.jar",
+      "source": "https://github.com/onestarluv/kokonut_client"
+    }
+  ],
+  "retainedPrereleasePins": [
+    {
+      "slug": "async-pack-scan",
+      "versionId": "jAHQFrry"
+    },
+    {
+      "slug": "chat-signing-hider",
+      "versionId": "NdGAWgGG"
+    },
+    {
+      "slug": "mezzconfig",
+      "versionId": "mMKDfHk4"
+    },
+    {
+      "slug": "simple-voice-chat",
+      "versionId": "x9jLR94Q"
+    }
+  ]
 }

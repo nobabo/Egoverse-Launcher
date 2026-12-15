@@ -6,12 +6,11 @@ import { requiredModPolicy } from './mod-policy.mjs'
 export function validateModSource(file, minecraftVersion) {
     requiredModPolicy(file)
     if (file.sourceType === 'bundled') {
-        if (typeof file.sourcePath !== 'string'
-            || !/^config\/mods\/kokonut-client-[a-zA-Z0-9._+-]+\.jar$/.test(file.sourcePath)
-            || file.sourcePath.includes('..')
-            || file.slug !== 'kokonut-client' || file.targetPath !== `mods/${path.basename(file.sourcePath)}`
-            || file.updateRepository !== 'https://github.com/onestarluv/Kokonut') {
-            throw new Error('Bundled source must be the pinned Kokonut Client artifact')
+        const kokonut = file.slug === 'kokonut-client' && file.updateRepository === 'https://github.com/onestarluv/kokonut_client'
+        if (!kokonut || typeof file.version !== 'string' || !/^[a-zA-Z0-9._+-]+$/.test(file.version)
+            || file.version.includes('..') || file.sourcePath !== `config/mods/${file.slug}-${file.version}.jar`
+            || file.targetPath !== `mods/${path.basename(file.sourcePath)}`) {
+            throw new Error('Bundled source must match its pinned project and version')
         }
     } else {
         if (file.sourceType != null && file.sourceType !== 'modrinth') throw new Error('Unknown mod source type')
@@ -48,7 +47,7 @@ export async function readModArtifact(file, minecraftVersion) {
     const cachePath = path.join(directory, path.basename(file.targetPath))
     if (file.sourceType === 'bundled') {
         const bytes = fs.readFileSync(file.sourcePath)
-        if (!verify(bytes, file)) throw new Error('Bundled Kokonut Client integrity mismatch')
+        if (!verify(bytes, file)) throw new Error(`Bundled mod integrity mismatch: ${file.slug}`)
         fs.writeFileSync(cachePath, bytes)
         return bytes
     }
