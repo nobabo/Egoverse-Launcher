@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-15",
+  "checkedAt": "2026-12-16",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
   "javaMajorVersion": 25,
-  "originalModCount": 75,
-  "upgraded": 70,
+  "originalModCount": 73,
+  "upgraded": 68,
   "removed": 5,
   "addedDependencies": [
     {
@@ -16,19 +16,14 @@
       "source": "https://modrinth.com/mod/mezzconfig/version/mMKDfHk4"
     }
   ],
-  "totalMods": 74,
+  "totalMods": 72,
   "verification": {
     "sha256": true,
     "sha512": true,
     "fabricVersionPredicates": true,
-    "actualGameLoading": true,
+    "actualGameLoading": false,
     "actualServerConnection": false,
-    "launcherPlayFlow": false,
-    "actualGameLoadingDetails": {
-      "checkedAt": "2026-12-15",
-      "sequence": 11,
-      "result": "Minecraft 26.3 데모에서 74개 모드로 셰이더 비활성화와 nostalgia 사용 모두 타이틀 로딩 및 로컬 테스트 소켓 연결 확인. 실제 서버 로그인과 광산 화면은 미검증."
-    }
+    "launcherPlayFlow": false
   },
   "entries": [
     {
@@ -170,16 +165,6 @@
       "file": "mods/cloth-config-fabric-26.3.172.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/cloth-config/version/vlfDgGDj"
-    },
-    {
-      "slug": "consumableoptimizer",
-      "title": "Consumable Optimizer",
-      "previousFile": "ConsumableOptimizer-2.2.1-1.21.5.jar",
-      "status": "upgraded",
-      "version": "2.2.4+26.3",
-      "file": "mods/ConsumableOptimizer-2.2.4+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/consumableoptimizer/version/MeUs0PQu"
     },
     {
       "slug": "continuity",
@@ -713,16 +698,6 @@
       "source": "https://modrinth.com/mod/simple-voice-chat/versions?g=26.3&l=fabric"
     },
     {
-      "slug": "walksylib",
-      "title": "WalksyLib",
-      "previousFile": "WalksyLib-2.0.5+26.3.jar",
-      "status": "upgraded",
-      "version": "2.0.10+26.3",
-      "file": "mods/WalksyLib-2.0.10+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/walksylib/version/cwevvH8Y"
-    },
-    {
       "slug": "xaeros-minimap",
       "title": "Xaero's Minimap",
       "previousFile": "xaerominimap-fabric-1.21.11-26.3.0.jar",
@@ -785,7 +760,7 @@
     }
   ],
   "kokonutReleaseCheck": {
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-16",
     "repository": "onestarluv/kokonut_client",
     "releasesUrl": "https://api.github.com/repos/onestarluv/kokonut_client/releases",
     "authenticated": true,
@@ -805,7 +780,7 @@
   "requiredMods": [
     "kokonut_client"
   ],
-  "optionalModCount": 73,
+  "optionalModCount": 71,
   "addedMods": [
     {
       "slug": "modernfix-mvus",
@@ -864,11 +839,6 @@
       "slug": "cloth-config",
       "from": "26.3.161+fabric",
       "to": "26.3.172+fabric"
-    },
-    {
-      "slug": "consumableoptimizer",
-      "from": "2.2.3+26.3",
-      "to": "2.2.4+26.3"
     },
     {
       "slug": "entity-model-features",
@@ -954,11 +924,6 @@
       "slug": "sodium-extra",
       "from": "mc26.3-0.9.5+fabric",
       "to": "mc26.3-0.9.7+fabric"
-    },
-    {
-      "slug": "walksylib",
-      "from": "2.0.7+26.3",
-      "to": "2.0.10+26.3"
     },
     {
       "slug": "xaeros-minimap",

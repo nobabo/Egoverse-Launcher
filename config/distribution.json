@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 11,
-  "releaseTag": "1.0.6",
-  "launcherVersion": "1.0.6",
+  "sequence": 12,
+  "releaseTag": "1.0.7",
+  "launcherVersion": "1.0.7",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.6",
+      "version": "1.0.7",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.6",
+          "version": "1.0.7",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.6/mods.zip",
-          "size": 56466873,
-          "sha256": "15ffd5580458611fb7e7c1a583f466b898b6503be70f42e00e4013578df6c8e8"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.7/mods.zip",
+          "size": 54449850,
+          "sha256": "8b69f9fbf20e679f8a694cccc72d92a2cc1d4fa14385f42d5a333ce6bdeaa0d0"
         },
         "config": {
-          "version": "1.0.6",
+          "version": "1.0.7",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.6/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.7/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.6",
+          "version": "1.0.7",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.6/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.7/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.6",
+        "version": "1.0.7",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2369,15 +2369,6 @@
             "sha256": "2e992b7e2311c4c652b64798924f24e021b4207314bc80e3e7a6ee99a0143529",
             "title": "Cloth Config API",
             "projectUrl": "https://modrinth.com/mod/9s6osm5g"
-          },
-          {
-            "path": "mods/ConsumableOptimizer-2.2.4+26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 142113,
-            "sha256": "639062ba886597987e2d320e809a6bfdab5207e00ad8d13b7ee30edd61e28a26",
-            "title": "Consumable Optimizer",
-            "projectUrl": "https://modrinth.com/mod/4alTd2ag"
           },
           {
             "path": "mods/continuity-3.0.1+26.3.jar",
@@ -2837,15 +2828,6 @@
             "sha256": "9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153",
             "title": "Simple Voice Chat",
             "projectUrl": "https://modrinth.com/mod/9eGKb6K1"
-          },
-          {
-            "path": "mods/WalksyLib-2.0.10+26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 1983772,
-            "sha256": "f406312c9f2a1f0bc2515eb8a8afa6b8a2df09e0d038dcdcee2c44b477c9dba3",
-            "title": "WalksyLib",
-            "projectUrl": "https://modrinth.com/mod/7P86n6Vg"
           },
           {
             "path": "mods/xaerominimap-fabric-26.3-26.6.3.jar",

@@ -3,8 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.6",
-  "sequence": 11,
+  "releaseTag": "1.0.7",
+  "sequence": 12,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -341,29 +341,6 @@
       "sha256": "2e992b7e2311c4c652b64798924f24e021b4207314bc80e3e7a6ee99a0143529",
       "sha512": "cc6b872837c1c9080a506293cc14dfc9144fa6bc1d0c28ad4cd8ecc88449e71353f30276f7b76078cf06f29cb4b63027c0062955f2ecefc80302f694aad421fc",
       "license": "LGPL-3.0-only",
-      "addedDependency": false,
-      "required": false
-    },
-    {
-      "projectId": "4alTd2ag",
-      "slug": "consumableoptimizer",
-      "title": "Consumable Optimizer",
-      "versionId": "MeUs0PQu",
-      "version": "2.2.4+26.3",
-      "releaseType": "release",
-      "gameVersions": [
-        "26.3"
-      ],
-      "loaders": [
-        "fabric"
-      ],
-      "sourceUrl": "https://cdn.modrinth.com/data/4alTd2ag/versions/MeUs0PQu/ConsumableOptimizer-2.2.4%2B26.3.jar",
-      "targetPath": "mods/ConsumableOptimizer-2.2.4+26.3.jar",
-      "kind": "mod",
-      "size": 142113,
-      "sha256": "639062ba886597987e2d320e809a6bfdab5207e00ad8d13b7ee30edd61e28a26",
-      "sha512": "e0d643fc1680776c403803914cbd18cccd3c454c9a1fdc4c9428e0c13d8ce17916326b916ca18f75f7f9a5aff811214212e579274ad57396a845367e93670229",
-      "license": "MIT",
       "addedDependency": false,
       "required": false
     },
@@ -1646,29 +1623,6 @@
       "sha256": "9e1c93144a3f7498e546102f6786aea6e4992866c4c5d21bd2e0edb702399153",
       "sha512": "f2de66761c0f249bb0f9a4b348f98b97ab4e89d3ed3fd37638420364b7431b757933aa08c0cc3e7ba3dd85a602d6c2de313c2309fc587e93cabf31fc5f6df27e",
       "license": "LicenseRef-All-Rights-Reserved",
-      "addedDependency": false,
-      "required": false
-    },
-    {
-      "projectId": "7P86n6Vg",
-      "slug": "walksylib",
-      "title": "WalksyLib",
-      "versionId": "cwevvH8Y",
-      "version": "2.0.10+26.3",
-      "releaseType": "release",
-      "gameVersions": [
-        "26.3"
-      ],
-      "loaders": [
-        "fabric"
-      ],
-      "sourceUrl": "https://cdn.modrinth.com/data/7P86n6Vg/versions/cwevvH8Y/WalksyLib-2.0.10%2B26.3.jar",
-      "targetPath": "mods/WalksyLib-2.0.10+26.3.jar",
-      "kind": "mod",
-      "size": 1983772,
-      "sha256": "f406312c9f2a1f0bc2515eb8a8afa6b8a2df09e0d038dcdcee2c44b477c9dba3",
-      "sha512": "9d151d72d86b66c98241ae173cd15fd41d731d1d79d0fa0e5d7abb28e073f0c863a21deeb9733798675afc929ae63b71cac119711d1571895711026c7e5d3cb2",
-      "license": "MIT",
       "addedDependency": false,
       "required": false
     },
