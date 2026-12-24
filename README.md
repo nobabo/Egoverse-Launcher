@@ -2,6 +2,8 @@
 
 에고버스 서버용 Windows 런처 · Tauri v2
 
+[임시 파일 관리](docs/README.md) · [모드팩 배포 이력](docs/releases.md) · [시작 시간 측정 결과](docs/startup-2026-12.md)
+
 ## 개발
 
 Windows, Node.js, pnpm 11.6.0, Rust/MSVC 빌드 도구, WebView2가 필요합니다.
@@ -36,6 +38,15 @@ pnpm build
 | `src/landing.html` | 창 제목·로딩 화면 이름 |
 | [`workers/discord-notices/README.md`](workers/discord-notices/README.md) | 공지 Worker 설정·연결 |
 
+## 실행 성능
+
+- Java 25의 G1 설정에 압축 객체 헤더와 초기 메타스페이스 GC 임계값 192 MiB를 적용합니다. 사용자가 선택한 최대 메모리는 유지합니다.
+- 클라이언트 설정 3에서는 렌더 거리를 12청크, 시뮬레이션 거리를 8청크로 줄였습니다. 구름·날씨 표시 거리와 생물 군계 혼합 범위를 줄이고 입자 수를 낮추며 엔티티 그림자를 끕니다. 기존 설정 파일과 게임 내 값이 모두 이전 기본값과 일치하는 항목만 한 번 바꿉니다. 이후 게임에서 조정한 값과 셰이더 선택은 유지합니다.
+- 새 프로필에는 첫 실행 전에 `config/chattytimestamps.toml`을 만듭니다. ChattyTimestamps 1.1.4가 첫 시스템 메시지를 처리하다가 연결이 끊기는 문제를 방지합니다. 기존 파일은 그대로 둡니다.
+- 시작 구간별 시간은 저장 폴더의 `logs/minecraft-process-*.log`에서 확인합니다. `Spawned Java process`, `Game window detected`, `First multiplayer connection attempt`, `First advancement sync`는 플레이 요청부터 각각 Java 실행, 창 감지, 첫 접속 시도, 첫 발전 과제 동기화까지 걸린 시간입니다. 발전 과제 동기화 시점은 첫 화면이 그려지는 시점과 다를 수 있습니다.
+
+2026-12-13에 26.3/Fabric 배포 후보에 [ModernFix-mVUS](https://modrinth.com/mod/modernfix-mvus/version/SNAb2xVu)를 선택 모드로 추가했습니다. Lithium과 중복되는 생물 군계 온도 최적화는 새 설정에서 끕니다. 초기화 중 JSON5 클래스가 없어 충돌하는 ToadLib 1.5.3은 [1.5.2](https://modrinth.com/mod/toadlib/version/vgv1SzFq)로 되돌렸습니다. Drip Sounds는 0.6.4 안정판으로 바꾸고 Visuality 0.7.15는 동일 파일의 안정판 정보를 반영했습니다. 이 Minecraft 버전에 맞는 안정판이 없는 네 모드는 `config/modpack-upgrade-report.json`에 기존 핀을 기록했습니다.
+
 ## 개발 시 주의
 
 - `src/vendor/tauri`는 실행에 필요한 소스입니다. 삭제하지 않습니다.
@@ -52,7 +63,7 @@ pnpm build
 
 JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display.json`에서 모드 ID별 표시 정보를 보완합니다. Kokonut은 제공받은 원본 이미지 `src/assets/kokonut-mod.jpg`와 개발자 `Ping_Pong`을 사용합니다. 이 정보는 앱에 내장되며 원본 JAR이나 필수 정책을 수정하지 않습니다. EMF·ETF의 설명에 포함된 비표준 줄바꿈도 읽어 `Traben`과 JAR 내 아이콘을 표시합니다.
 
-**모드 폴더 열기**는 실제 게임 프로필의 `mods` 폴더를 엽니다. **모드린스에서 찾기**에서 현재 Minecraft 버전과 Fabric으로 검색한 모드를 내려받아 이 폴더에 넣으세요. 런처로 돌아오거나 새로고침하면 목록이 갱신됩니다. 의존 모드도 함께 설치해야 합니다.
+**모드 폴더 열기**는 실제 게임 프로필의 `mods` 폴더를 엽니다. **모드린스에서 찾기**를 누르면 현재 Minecraft 버전과 Fabric이 선택된 검색 창이 열립니다. 이 창에서 개별 파일을 다운로드하면 모드는 `mods`, 셰이더는 `shaderpacks`, 리소스팩은 `resourcepacks`에 자동으로 추가됩니다. 게임이 실행 중이면 종료 후 추가됩니다. 의존 모드도 개별 파일로 다운로드할 수 있습니다.
 
 필수 여부는 **관리자 배포 설정**인 `config/distribution.sources.json`의 각 모드 항목에 `required`로 지정합니다.
 
