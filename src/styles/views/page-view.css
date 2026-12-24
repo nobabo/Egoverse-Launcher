@@ -1,0 +1,29 @@
+/* Shared layout for the settings and mods pages. */
+.page-content:has(.page-view) {
+    background: #f0f0f2;
+}
+
+.page-view {
+    --terminal-border: #d6d6da;
+
+    gap: 24px;
+    width: 100%;
+    max-width: none;
+    padding: 28px max(32px, calc((100% - 920px) / 2)) 24px;
+    scrollbar-gutter: stable both-edges;
+}
+
+.page-view > * {
+    flex-shrink: 0;
+}
+
+.page-view .terminal-view__header {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.page-card {
+    border: 1px solid var(--terminal-border);
+    border-radius: 12px;
+    background: var(--terminal-surface);
+}

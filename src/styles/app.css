@@ -13,6 +13,7 @@
 @import url('./layout/topbar.css');
 @import url('./views/landing.css');
 @import url('./views/terminal.css');
+@import url('./views/page-view.css');
 @import url('./views/settings.css');
 @import url('./views/content-pages.css');
 @import url('./views/mods.css');

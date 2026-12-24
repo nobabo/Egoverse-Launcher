@@ -9,6 +9,7 @@ import { createLauncherController } from '../controllers/launcher.js'
 import { createSettingController } from '../controllers/settings.js'
 import { createModsController } from '../controllers/mods.js'
 import { NOTICE_FEEDS, NOTICE_REFRESH_INTERVAL_MS, refreshNoticeCards as refreshNoticeCardsForState } from '../services/notices.js'
+import { hasUnsavedSettings } from '../services/settings-form.js'
 import { createInitialState } from './state.js'
 import { views } from './views.js'
 import { getLandingLaunchProgress } from '../views/landing.js'
@@ -558,8 +559,20 @@ async function handleSignOut(profileId = null){
 }
 
 function navigateToLanding(){
+    state.settingsDraft = null
     state.activeView = 'landing'
     render()
+}
+
+function returnToLanding(){
+    if(state.bootstrap == null || state.activeView === 'landing' || state.settingsSavePending){
+        return
+    }
+    if(state.activeView === 'settings' && hasUnsavedSettings(state)){
+        settingController.promptUnsavedSettings()
+        return
+    }
+    navigateToLanding()
 }
 
 async function handleDelegatedViewClick(event){
@@ -597,7 +610,7 @@ async function handleDelegatedViewClick(event){
         }
 
         if(target.closest?.('.back-to-landing-button') != null){
-            navigateToLanding()
+            returnToLanding()
             return
         }
 
@@ -605,6 +618,7 @@ async function handleDelegatedViewClick(event){
         if(typeof navigationTarget === 'string'){
             if(Object.hasOwn(views, navigationTarget)){
                 state.activeView = navigationTarget
+                state.modsNotice = ''
                 render()
                 if(navigationTarget === 'mods'){
                     await modsController.refreshMods()
@@ -637,7 +651,28 @@ async function handleDelegatedViewClick(event){
             return
         }
 
+        if(Object.hasOwn(target.dataset, 'modFilter')){
+            state.modFilter = target.dataset.modFilter
+            render()
+            return
+        }
+
+        if(target.dataset.memoryStep != null){
+            settingController.stepMemory(Number(target.dataset.memoryStep))
+            return
+        }
+
         switch(target.id){
+        case 'mods-clear-filters-button': {
+            const searchInput = document.getElementById('mods-search-input')
+            state.modSearch = ''
+            state.modFilter = 'all'
+            // A render leaves the focused input's value alone.
+            searchInput.value = ''
+            render()
+            searchInput.focus()
+            break
+        }
         case 'landing-login-button':
             await launcherController.handleLaunchButtonClick()
             break
@@ -753,8 +788,21 @@ function bindPersistentActions(){
         if(event.target.id === 'mods-search-input'){
             state.modSearch = event.target.value
             render()
+        } else if(event.target.closest('#settings-form') != null){
+            settingController.handleSettingsInput(event.target)
         }
     })
+    viewHost.addEventListener('change', event => {
+        if(event.target.id === 'game-resolution-select'){
+            settingController.handleSettingsInput(event.target)
+        }
+    })
+    // The toggle event does not bubble.
+    viewHost.addEventListener('toggle', event => {
+        if(event.target.id === 'advanced-settings'){
+            state.settingsAdvancedOpen = event.target.open
+        }
+    }, true)
     window.addEventListener('focus', () => {
         if(state.bootstrap != null){
             void launcherController.refreshMinecraftLaunchState()
@@ -764,6 +812,7 @@ function bindPersistentActions(){
         }
     })
 
+    document.getElementById('topbar-home-button').addEventListener('click', returnToLanding)
     document.getElementById('window-minimize-button').onclick = () => {
         window.egoverseLauncher.minimizeWindow()
     }
@@ -836,6 +885,18 @@ document.getElementById('overlay').addEventListener('click', async event => {
 
     if(saveCancelButton != null){
         dismissOverlay()
+        return
+    }
+
+    if(event.target.closest?.('[data-discard-settings]') != null){
+        dismissOverlay()
+        navigateToLanding()
+        return
+    }
+
+    if(event.target.closest?.('[data-save-unsaved-settings]') != null){
+        await hideOverlay()
+        await settingController.handleSaveSettings()
         return
     }
 

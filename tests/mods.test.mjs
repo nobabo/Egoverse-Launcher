@@ -156,6 +156,41 @@ test('refresh recovers folder additions and ignores a superseded response', asyn
     assert.equal(state.modsLoading, false)
 })
 
+test('status filters combine with search and explain an empty result', async t => {
+    const { state, controller, render } = openMods(t)
+    await controller.refreshMods()
+    const files = () => [...document.querySelectorAll('[data-mod-file]')].map(node => node.dataset.modFile)
+    const counts = [...document.querySelectorAll('.mods-filter__count')].map(node => node.textContent)
+    assert.deepEqual(counts, ['3', '2', '1', '1'])
+    assert.equal(document.querySelector('#mods-clear-filters-button'), null)
+    state.modFilter = 'enabled'
+    render()
+    assert.deepEqual(files(), ['core.jar', 'optional.jar'])
+    assert.equal(document.querySelector('[data-mod-filter="enabled"]').getAttribute('aria-pressed'), 'true')
+    state.modFilter = 'local'
+    render()
+    assert.deepEqual(files(), ['local.jar'])
+    state.modSearch = 'optional'
+    render()
+    assert.deepEqual(files(), [])
+    assert.notEqual(document.querySelector('#mods-clear-filters-button'), null)
+})
+
+test('a toggle during a background refresh applies and discards the older list', async t => {
+    const { state, controller, getMods, setModEnabled } = openMods(t)
+    await controller.refreshMods()
+    const stale = Promise.withResolvers()
+    getMods.mock.mockImplementationOnce(() => stale.promise)
+    const refresh = controller.refreshMods()
+    assert.equal(document.querySelector('[data-mod-file="optional.jar"]').disabled, false)
+    await controller.toggleMod('optional.jar')
+    stale.resolve({ mods: fixtureMods, canModify: true })
+    await refresh
+    assert.equal(setModEnabled.mock.callCount(), 1)
+    assert.equal(state.mods[1].enabled, false)
+    assert.equal(state.modsLoading, false)
+})
+
 test('policy failures disable stale switches and offer an inline retry', async t => {
     const { controller, getMods } = openMods(t)
     await controller.refreshMods()

@@ -1,4 +1,12 @@
 import { el, fragment } from '../components/dom.js'
+import {
+    DEFAULT_GAME_RESOLUTION,
+    DEFAULT_RAM_GB,
+    hasUnsavedSettings,
+    memorySliderRange,
+    parseArgumentLines
+} from '../services/settings-form.js'
+import { settingsStatusText } from '../views/settings.js'
 
 function overlayParagraph(text) {
     return el('p', { text: text ?? '' })
@@ -10,13 +18,6 @@ function overlayListItem(title, message) {
 
 function overlayList(...items) {
     return el('ul', { className: 'overlay-list' }, items.filter(Boolean))
-}
-
-function parseArgumentLines(value) {
-    return String(value ?? '')
-        .split(/\r?\n/)
-        .map((argument) => argument.trim())
-        .filter(Boolean)
 }
 
 function buildUnsafeSettingsOverlayBody(warnings) {
@@ -51,6 +52,7 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
             if (result.ok !== true || result.bootstrap == null) {
                 throw new Error(result.message ?? '설정을 저장하지 못했습니다.')
             }
+            state.settingsDraft = null
             await refreshBootstrap(result.bootstrap)
             state.pendingSettingsPatch = null
             onAfterSave?.()
@@ -93,7 +95,7 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
     }
 
     async function handleSaveSettings(event) {
-        event.preventDefault()
+        event?.preventDefault()
         if (document.getElementById('settings-form')?.reportValidity() === false) {
             return
         }
@@ -137,13 +139,75 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
         await persistSettingsPatch(patch)
     }
 
+    function syncMemoryControls(source) {
+        const input = document.getElementById('memory-allocation-input')
+        const slider = document.getElementById('memory-allocation-slider')
+        if (input == null || slider == null) {
+            return
+        }
+        if (source === slider) {
+            input.value = slider.value
+        }
+        const range = memorySliderRange(state.bootstrap, input.value)
+        if (source !== slider) {
+            slider.value = String(range.value)
+        }
+        slider.parentElement.style.setProperty('--memory-fill', String(range.fill))
+    }
+
+    // Edits update the page in place; the draft keeps them through unrelated renders.
+    function handleSettingsInput(source) {
+        syncMemoryControls(source)
+        state.settingsDraft = {
+            memoryAllocation: document.getElementById('memory-allocation-input').value,
+            gameResolution: document.getElementById('game-resolution-select').value,
+            extraJvmArgs: document.getElementById('extra-jvm-args-input').value,
+            extraGameArgs: document.getElementById('extra-game-args-input').value
+        }
+        const dirty = hasUnsavedSettings(state)
+        document.getElementById('settings-actions').classList.toggle('settings-actions--dirty', dirty)
+        document.getElementById('settings-status').textContent = settingsStatusText(dirty)
+        document.getElementById('settings-save-button').disabled = !dirty || state.settingsSavePending
+    }
+
+    function stepMemory(step) {
+        const input = document.getElementById('memory-allocation-input')
+        if (step > 0) {
+            input.stepUp()
+        } else {
+            input.stepDown()
+        }
+        handleSettingsInput(input)
+    }
+
+    function promptUnsavedSettings() {
+        showOverlay({
+            title: '저장하지 않은 설정',
+            body: overlayParagraph('변경한 설정을 저장하고 나갈까요?'),
+            actions: fragment(
+                el('button', {
+                    className: 'secondary-button',
+                    text: '저장하지 않고 나가기',
+                    dataset: { discardSettings: 'true' },
+                    attrs: { type: 'button' }
+                }),
+                el('button', {
+                    className: 'primary-button',
+                    text: '저장',
+                    dataset: { saveUnsavedSettings: 'true' },
+                    attrs: { type: 'button' }
+                })
+            )
+        })
+    }
+
     async function handleResetSettings() {
-        const recommendedRamMb = state.bootstrap.serverManifest?.java?.recommendedRamMb ?? 8192
+        const recommendedRamMb = state.bootstrap.serverManifest?.java?.recommendedRamMb ?? DEFAULT_RAM_GB * 1024
         await persistSettingsPatch(
             {
                 allowPrerelease: false,
                 maxRamMb: recommendedRamMb,
-                gameResolution: 'default',
+                gameResolution: DEFAULT_GAME_RESOLUTION,
                 extraJvmArgs: [],
                 extraGameArgs: []
             },
@@ -157,7 +221,7 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
     function promptResetSettings() {
         showOverlay({
             title: '설정 초기화',
-            body: overlayParagraph('설정이 초기화됩니다.'),
+            body: overlayParagraph('모든 설정을 기본값으로 되돌립니다.'),
             actions: el('button', {
                 className: 'secondary-button overlay-confirm-button',
                 text: '확인',
@@ -213,8 +277,11 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
         handleManagedDirectoryClick,
         handleResetSettings,
         handleSaveSettings,
+        handleSettingsInput,
         handleSelectDataDirectory,
         promptResetSettings,
+        promptUnsavedSettings,
+        stepMemory,
         cancelPendingSettingsSave: dismissOverlay
     }
 }

@@ -33,11 +33,12 @@ export function createModsController({ state, render }){
     async function toggleMod(fileName){
         const mod = state.mods?.find(item => item.fileName === fileName)
         if(mod == null || mod.required || !state.modsCanModify || state.minecraftProcessId != null
-            || state.pendingAction != null || state.modsLoading){
+            || state.pendingAction != null){
             return
         }
-        // Discard any list request started before this mutation.
+        // Discard any list request started before this mutation, such as the refresh on window focus.
         ++state.modsRequestId
+        state.modsLoading = false
         state.pendingAction = 'mod-toggle'
         state.modPendingFile = fileName
         state.modsError = null

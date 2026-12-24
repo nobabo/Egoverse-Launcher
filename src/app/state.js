@@ -16,11 +16,14 @@ export function createInitialState(){
         modsCanModify: false,
         modPendingFile: null,
         modSearch: '',
+        modFilter: 'all',
         minecraftProcessId: null,
         launchProgress: null,
         launchTransitionId: null,
         pendingAction: null,
         pendingSettingsPatch: null,
+        settingsDraft: null,
+        settingsAdvancedOpen: false,
         settingsSavePending: false,
         windowState: {
             maximized: false

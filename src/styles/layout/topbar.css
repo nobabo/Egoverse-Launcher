@@ -1,10 +1,29 @@
 .topbar-brand {
     display: grid;
     place-items: center;
-    width: var(--shell-frame, 56px);
-    height: var(--shell-frame, 56px);
-    min-width: 0;
-    -webkit-app-region: drag;
+    place-self: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+    -webkit-app-region: no-drag;
+}
+
+.topbar-brand:hover {
+    background: rgb(255 255 255 / 10%);
+}
+
+.topbar-brand:active {
+    background: rgb(255 255 255 / 16%);
+}
+
+.topbar-brand:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
 }
 
 .topbar-brand__symbol {
