@@ -89,6 +89,7 @@ pub fn run() {
                 .cloned()
                 .ok_or_else(|| io::Error::other("main window configuration is missing"))?;
             let data_directory = local_webview_data_directory().map_err(io::Error::other)?;
+            remove_oauth_webview_data_in_background(leftover_oauth_webview_data_directories());
 
             let main_window = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
                 .data_directory(data_directory)
@@ -97,11 +98,9 @@ pub fn run() {
             main_window.show()?;
             window_power::install(&main_window);
             if !cfg!(debug_assertions) {
-                tauri::async_runtime::spawn_blocking(|| {
-                    if let Err(error) = prefetch_distribution_manifest() {
-                        eprintln!("배포 manifest 사전 확인 실패: {error}");
-                    }
-                });
+                if let Err(error) = prefetch_distribution_manifest() {
+                    eprintln!("배포 manifest 사전 확인 실패: {error}");
+                }
             }
             tauri::async_runtime::spawn_blocking(|| {
                 if let Err(error) = prefetch_auth_session() {

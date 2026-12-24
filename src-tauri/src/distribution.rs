@@ -5,7 +5,7 @@ use reqwest::header::{HeaderValue, ACCEPT, ETAG, IF_NONE_MATCH, LOCATION, USER_A
 use reqwest::StatusCode;
 use serde::Deserialize;
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Condvar, MutexGuard, OnceLock};
 use std::time::Instant;
 
 const DISTRIBUTION_REPOSITORY: &str = "nobabo/Egoverse-Launcher";
@@ -19,7 +19,13 @@ const MAX_RELEASES_RESPONSE_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_MANIFEST_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 16 * 1024;
 const MAX_DISTRIBUTION_REDIRECTS: usize = 8;
-const DISTRIBUTION_PREFETCH_MAX_AGE: Duration = Duration::from_secs(60);
+// Launch reuses an answer up to the maximum age, and refreshes it in the background once it
+// is no longer fresh.
+const RELEASE_CHECK_FRESH_AGE: Duration = Duration::from_secs(60);
+const RELEASE_CHECK_MAX_AGE: Duration = Duration::from_secs(10 * 60);
+const CACHED_LAUNCH_WAIT: Duration = Duration::from_secs(2);
+// Longer than the deadline of the check itself, which reports the real error.
+const NEW_INSTALL_WAIT: Duration = Duration::from_secs(35);
 const MAX_SAFE_SEQUENCE: u64 = 9_007_199_254_740_991;
 const PINNED_DISTRIBUTION_KEYS: &str = include_str!("../../config/distribution.public-keys.json");
 
@@ -82,19 +88,66 @@ struct ReleaseCheck {
     etag: Option<HeaderValue>,
 }
 
-struct PrefetchedReleaseCheck {
+struct CompletedReleaseCheck {
     completed_at: Instant,
     minimum_sequence: u64,
     cached_digest: Option<String>,
     result: Result<ReleaseCheck, String>,
 }
 
+impl CompletedReleaseCheck {
+    fn new(outcome: Result<(u64, Option<String>, ReleaseCheck), String>) -> Self {
+        let (minimum_sequence, cached_digest, result) = match outcome {
+            Ok((minimum_sequence, cached_digest, check)) => {
+                (minimum_sequence, cached_digest, Ok(check))
+            }
+            Err(error) => (0, None, Err(error)),
+        };
+        Self {
+            completed_at: Instant::now(),
+            minimum_sequence,
+            cached_digest,
+            result,
+        }
+    }
+
+    fn is_usable(
+        &self,
+        minimum_sequence: u64,
+        cached_digest: Option<&str>,
+        requested_at: Instant,
+        now: Instant,
+    ) -> bool {
+        match &self.result {
+            // An older failure must not hide a connection that has recovered.
+            Err(_) => self.completed_at >= requested_at,
+            // A verified newer manifest does not expire. Only "nothing newer" goes stale.
+            Ok(check) => {
+                self.minimum_sequence == minimum_sequence
+                    && self.cached_digest.as_deref() == cached_digest
+                    && (check.newer.is_some()
+                        || now.saturating_duration_since(self.completed_at)
+                            <= RELEASE_CHECK_MAX_AGE)
+            }
+        }
+    }
+}
+
 struct ReleaseCheckState {
     etag: Option<(String, HeaderValue)>,
-    prefetched: Option<PrefetchedReleaseCheck>,
+    running: bool,
+    completed: Option<CompletedReleaseCheck>,
 }
 
 impl ReleaseCheckState {
+    const fn new() -> Self {
+        Self {
+            etag: None,
+            running: false,
+            completed: None,
+        }
+    }
+
     fn etag_for(&self, current: Option<&VerifiedManifest>) -> Option<&HeaderValue> {
         let current = current?;
         self.etag
@@ -103,28 +156,37 @@ impl ReleaseCheckState {
             .map(|(_, etag)| etag)
     }
 
-    fn take_prefetched(
+    fn take_usable(
         &mut self,
         minimum_sequence: u64,
         cached_digest: Option<&str>,
         requested_at: Instant,
-    ) -> Option<Result<ReleaseCheck, String>> {
-        self.prefetched
-            .take()
-            .filter(|check| {
-                check.completed_at.elapsed() <= DISTRIBUTION_PREFETCH_MAX_AGE
-                    && check.minimum_sequence == minimum_sequence
-                    && check.cached_digest.as_deref() == cached_digest
-                    && (check.result.is_ok() || check.completed_at >= requested_at)
-            })
-            .map(|check| check.result)
+        now: Instant,
+    ) -> Option<CompletedReleaseCheck> {
+        self.completed
+            .take_if(|check| check.is_usable(minimum_sequence, cached_digest, requested_at, now))
     }
 }
 
-static RELEASE_CHECK_STATE: Mutex<ReleaseCheckState> = Mutex::new(ReleaseCheckState {
-    etag: None,
-    prefetched: None,
-});
+// The lock is never held during a request, so a launch can stop waiting for a slow one.
+struct ReleaseChecks {
+    state: Mutex<ReleaseCheckState>,
+    finished: Condvar,
+}
+
+static RELEASE_CHECKS: ReleaseChecks = ReleaseChecks {
+    state: Mutex::new(ReleaseCheckState::new()),
+    finished: Condvar::new(),
+};
+
+fn lock_release_checks(
+    checks: &ReleaseChecks,
+) -> Result<MutexGuard<'_, ReleaseCheckState>, String> {
+    checks
+        .state
+        .lock()
+        .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())
+}
 
 fn is_lower_hex_sha256(value: &str) -> bool {
     value.len() == 64
@@ -871,16 +933,11 @@ fn fetch_highest_verified_manifest(
     keys: &HashMap<String, VerifyingKey>,
     minimum_sequence: u64,
     current: Option<&VerifiedManifest>,
-    state: &ReleaseCheckState,
+    etag: Option<&HeaderValue>,
 ) -> Result<ReleaseCheck, String> {
     let deadline = Instant::now() + Duration::from_secs(if current.is_some() { 12 } else { 30 });
     let client = distribution_client()?;
-    let response = request_distribution(
-        DISTRIBUTION_RELEASES_API,
-        client,
-        deadline,
-        state.etag_for(current),
-    )?;
+    let response = request_distribution(DISTRIBUTION_RELEASES_API, client, deadline, etag)?;
     if response.status() == StatusCode::NOT_MODIFIED {
         return Ok(ReleaseCheck::default());
     }
@@ -1015,66 +1072,138 @@ fn local_debug_manifest(
         })
 }
 
-pub(crate) fn prefetch_distribution_manifest() -> Result<(), String> {
-    let mut state = RELEASE_CHECK_STATE
-        .lock()
-        .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())?;
-    let root = distribution_cache_root();
-    let keys = pinned_public_keys()?;
-    let cached = cached_verified_manifest(&root, &keys).ok();
+fn cached_position(
+    root: &Path,
+    keys: &HashMap<String, VerifyingKey>,
+) -> (Option<VerifiedManifest>, u64) {
+    let cached = cached_verified_manifest(root, keys).ok();
     let minimum_sequence = cached
         .as_ref()
-        .map_or_else(|| read_sequence_floor(&root), |verified| verified.sequence);
-    let result =
-        fetch_highest_verified_manifest(&root, &keys, minimum_sequence, cached.as_ref(), &state);
-    // The launch still needs the current signed inventory to migrate existing mods.
-    state.prefetched = Some(PrefetchedReleaseCheck {
-        completed_at: Instant::now(),
+        .map_or_else(|| read_sequence_floor(root), |verified| verified.sequence);
+    (cached, minimum_sequence)
+}
+
+fn check_releases() -> Result<(u64, Option<String>, ReleaseCheck), String> {
+    let root = distribution_cache_root();
+    let keys = pinned_public_keys()?;
+    let (cached, minimum_sequence) = cached_position(&root, &keys);
+    let etag = lock_release_checks(&RELEASE_CHECKS)?
+        .etag_for(cached.as_ref())
+        .cloned();
+    let check = fetch_highest_verified_manifest(
+        &root,
+        &keys,
         minimum_sequence,
-        cached_digest: cached.map(|verified| verified.manifest_sha256),
-        result,
-    });
+        cached.as_ref(),
+        etag.as_ref(),
+    )?;
+    Ok((
+        minimum_sequence,
+        cached.map(|verified| verified.manifest_sha256),
+        check,
+    ))
+}
+
+fn run_release_check() {
+    // A panic must still clear the running flag, or no later launch could check again.
+    let outcome = std::panic::catch_unwind(check_releases)
+        .unwrap_or_else(|_| Err("배포 업데이트 확인 작업이 중단되었습니다.".to_string()));
+    if let Err(error) = &outcome {
+        eprintln!("배포 업데이트 확인 실패: {error}");
+    }
+    if let Ok(mut state) = lock_release_checks(&RELEASE_CHECKS) {
+        state.running = false;
+        state.completed = Some(CompletedReleaseCheck::new(outcome));
+    }
+    RELEASE_CHECKS.finished.notify_all();
+}
+
+fn start_release_check(state: &mut ReleaseCheckState) {
+    if !std::mem::replace(&mut state.running, true) {
+        tauri::async_runtime::spawn_blocking(run_release_check);
+    }
+}
+
+pub(crate) fn prefetch_distribution_manifest() -> Result<(), String> {
+    start_release_check(&mut *lock_release_checks(&RELEASE_CHECKS)?);
     Ok(())
 }
 
 pub(crate) fn read_distribution_manifest() -> Result<DistributionManifests, String> {
     let requested_at = Instant::now();
-    let mut state = RELEASE_CHECK_STATE
-        .lock()
-        .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())?;
     let root = distribution_cache_root();
     let keys = pinned_public_keys()?;
-    let cached = cached_verified_manifest(&root, &keys).ok();
-    let minimum_sequence = cached
-        .as_ref()
-        .map_or_else(|| read_sequence_floor(&root), |verified| verified.sequence);
-    let previous = cached.as_ref().map(|verified| verified.manifest.clone());
     if cfg!(debug_assertions) {
+        let (cached, minimum_sequence) = cached_position(&root, &keys);
         if let Some(selected) = local_debug_manifest(cached.as_ref(), minimum_sequence) {
-            return Ok(DistributionManifests { selected, previous });
+            return Ok(DistributionManifests {
+                selected,
+                previous: cached.map(|verified| verified.manifest),
+            });
         }
     }
+    select_distribution_manifest(
+        &RELEASE_CHECKS,
+        &root,
+        &keys,
+        requested_at,
+        start_release_check,
+    )
+}
 
-    let cached_digest = cached
-        .as_ref()
-        .map(|verified| verified.manifest_sha256.as_str());
-    let prefetched = state.take_prefetched(minimum_sequence, cached_digest, requested_at);
-    let result = match prefetched {
-        Some(result) => result,
-        None => {
-            fetch_highest_verified_manifest(&root, &keys, minimum_sequence, cached.as_ref(), &state)
+// Launches with the verified cache instead of waiting for a slow network. The check keeps
+// running, so a release it finds is applied by the next launch.
+fn select_distribution_manifest(
+    checks: &ReleaseChecks,
+    root: &Path,
+    keys: &HashMap<String, VerifyingKey>,
+    requested_at: Instant,
+    start_check: impl Fn(&mut ReleaseCheckState),
+) -> Result<DistributionManifests, String> {
+    let mut state = lock_release_checks(checks)?;
+    let (cached, completed) = loop {
+        // Read again after every wait, because another caller may have applied a release.
+        let (cached, minimum_sequence) = cached_position(root, keys);
+        let cached_digest = cached
+            .as_ref()
+            .map(|verified| verified.manifest_sha256.as_str());
+        if let Some(completed) = state.take_usable(
+            minimum_sequence,
+            cached_digest,
+            requested_at,
+            Instant::now(),
+        ) {
+            break (cached, completed);
         }
+        let limit = if cached.is_some() {
+            CACHED_LAUNCH_WAIT
+        } else {
+            NEW_INSTALL_WAIT
+        };
+        let remaining = limit.saturating_sub(requested_at.elapsed());
+        if remaining.is_zero() {
+            let timeout = "배포 업데이트 확인이 늦어지고 있습니다.".to_string();
+            break (cached, CompletedReleaseCheck::new(Err(timeout)));
+        }
+        start_check(&mut state);
+        state = checks
+            .finished
+            .wait_timeout(state, remaining)
+            .map_err(|_| "배포 갱신 잠금이 손상되었습니다.".to_string())?
+            .0;
     };
 
-    let selected = match result {
+    let previous = cached.as_ref().map(|verified| verified.manifest.clone());
+    let completed_at = completed.completed_at;
+    let selected = match completed.result {
         Ok(check) => {
             let verified = if let Some(newer) = check.newer {
-                if newer.sequence <= read_sequence_floor(&root) {
+                if newer.sequence <= read_sequence_floor(root) {
                     return Err(
                         "새 배포 manifest가 현재 sequence floor를 넘지 않습니다.".to_string()
                     );
                 }
-                cache_verified_manifest(&root, &newer)?;
+                cache_verified_manifest(root, &newer)?;
                 eprintln!(
                     "서명된 immutable GitHub 배포 manifest 사용 (tag: {}, sequence: {})",
                     newer.release_tag, newer.sequence
@@ -1087,7 +1216,17 @@ pub(crate) fn read_distribution_manifest() -> Result<DistributionManifests, Stri
                 })?
             };
             if let Some(etag) = check.etag {
-                state.etag = Some((verified.manifest_sha256, etag));
+                state.etag = Some((verified.manifest_sha256.clone(), etag));
+            }
+            // Later launches can reuse this answer for the manifest that is now current.
+            state.completed = Some(CompletedReleaseCheck {
+                completed_at,
+                minimum_sequence: verified.sequence,
+                cached_digest: Some(verified.manifest_sha256),
+                result: Ok(ReleaseCheck::default()),
+            });
+            if completed_at.elapsed() > RELEASE_CHECK_FRESH_AGE {
+                start_check(&mut state);
             }
             verified.manifest
         }
@@ -1160,7 +1299,7 @@ mod tests {
         assert!(!is_single_etag(&HeaderValue::from_static("*")));
         let state = ReleaseCheckState {
             etag: Some((cached.manifest_sha256.clone(), etag.clone())),
-            prefetched: None,
+            ..ReleaseCheckState::new()
         };
         assert!(state.etag_for(None).is_none());
         assert!(state.etag_for(Some(&other)).is_none());
@@ -1206,38 +1345,179 @@ mod tests {
         assert!(error.contains("HTTP 304"));
     }
 
-    #[test]
-    fn prefetched_checks_are_bound_to_the_verified_cache_and_sequence() {
-        let mut state = ReleaseCheckState {
-            etag: None,
-            prefetched: None,
-        };
-        for (sequence, digest, age, matches) in [
-            (4, Some("current"), Duration::ZERO, true),
-            (5, Some("current"), Duration::ZERO, false),
-            (4, Some("different"), Duration::ZERO, false),
-            (
-                4,
-                Some("current"),
-                DISTRIBUTION_PREFETCH_MAX_AGE + Duration::from_secs(1),
-                false,
-            ),
-        ] {
-            let requested_at = Instant::now();
-            state.prefetched = Some(PrefetchedReleaseCheck {
-                completed_at: requested_at - age,
-                minimum_sequence: 4,
-                cached_digest: Some("current".to_string()),
-                result: Ok(ReleaseCheck::default()),
-            });
-            assert_eq!(
-                state
-                    .take_prefetched(sequence, digest, requested_at)
-                    .is_some(),
-                matches
-            );
-            assert!(state.prefetched.is_none());
+    fn verified_fixture(
+        sequence: u64,
+        release_tag: &str,
+    ) -> (VerifiedManifest, HashMap<String, VerifyingKey>) {
+        let (manifest, signature, keys) = signed_fixture(sequence, release_tag);
+        let verified = verify_manifest_bytes(manifest, signature, release_tag, &keys).unwrap();
+        (verified, keys)
+    }
+
+    fn completed_check(
+        base: &VerifiedManifest,
+        completed_at: Instant,
+        newer: Option<VerifiedManifest>,
+    ) -> CompletedReleaseCheck {
+        CompletedReleaseCheck {
+            completed_at,
+            minimum_sequence: base.sequence,
+            cached_digest: Some(base.manifest_sha256.clone()),
+            result: Ok(ReleaseCheck { newer, etag: None }),
         }
+    }
+
+    fn checks_with(completed: Option<CompletedReleaseCheck>) -> ReleaseChecks {
+        ReleaseChecks {
+            state: Mutex::new(ReleaseCheckState {
+                completed,
+                ..ReleaseCheckState::new()
+            }),
+            finished: Condvar::new(),
+        }
+    }
+
+    #[test]
+    fn completed_checks_are_bound_to_the_verified_cache_and_age() {
+        let (current, _) = verified_fixture(4, "1.0.4");
+        let (newer, _) = verified_fixture(5, "1.0.5");
+        let digest = current.manifest_sha256.as_str();
+        let start = Instant::now();
+        let expired = start + RELEASE_CHECK_MAX_AGE + Duration::from_secs(1);
+
+        let nothing_newer = completed_check(&current, start, None);
+        for (sequence, digest, now, usable) in [
+            (4, Some(digest), start, true),
+            (4, Some(digest), start + RELEASE_CHECK_MAX_AGE, true),
+            (4, Some(digest), expired, false),
+            (5, Some(digest), start, false),
+            (4, Some("different"), start, false),
+            (4, None, start, false),
+        ] {
+            assert_eq!(
+                nothing_newer.is_usable(sequence, digest, start, now),
+                usable
+            );
+        }
+
+        let found = completed_check(&current, start, Some(newer));
+        assert!(found.is_usable(4, Some(digest), expired, expired));
+        assert!(!found.is_usable(5, Some(digest), start, start));
+
+        let failed = CompletedReleaseCheck::new(Err("offline".to_string()));
+        assert!(failed.is_usable(4, Some(digest), start, failed.completed_at));
+        let later = failed.completed_at + Duration::from_millis(1);
+        assert!(!failed.is_usable(4, Some(digest), later, later));
+    }
+
+    #[test]
+    fn a_recent_check_launches_at_once_and_refreshes_in_the_background() {
+        let root = tempfile::tempdir().unwrap();
+        let (current, keys) = verified_fixture(4, "1.0.4");
+        cache_verified_manifest(root.path(), &current).unwrap();
+
+        for (age, refreshes) in [(0, 0), (90, 1)] {
+            let completed_at = Instant::now() - Duration::from_secs(age);
+            let checks = checks_with(Some(completed_check(&current, completed_at, None)));
+            let started = std::cell::Cell::new(0);
+            // Launching twice must not lose the answer after its first use.
+            for launch in 1..=2 {
+                let manifests = select_distribution_manifest(
+                    &checks,
+                    root.path(),
+                    &keys,
+                    Instant::now(),
+                    |_| started.set(started.get() + 1),
+                )
+                .unwrap();
+                assert_eq!(manifests.selected["sequence"], 4);
+                assert_eq!(started.get(), refreshes * launch);
+            }
+        }
+    }
+
+    #[test]
+    fn a_slow_check_launches_the_cache_and_applies_the_release_next_time() {
+        let root = tempfile::tempdir().unwrap();
+        let (current, keys) = verified_fixture(4, "1.0.4");
+        let (newer, _) = verified_fixture(5, "1.0.5");
+        cache_verified_manifest(root.path(), &current).unwrap();
+        let checks = checks_with(None);
+        let started = std::cell::Cell::new(false);
+
+        let nearly_waited = Instant::now() - (CACHED_LAUNCH_WAIT - Duration::from_millis(100));
+        let first =
+            select_distribution_manifest(&checks, root.path(), &keys, nearly_waited, |_| {
+                started.set(true);
+            })
+            .unwrap();
+        assert!(started.get());
+        assert!(nearly_waited.elapsed() >= CACHED_LAUNCH_WAIT);
+        assert_eq!(first.selected["sequence"], 4);
+
+        let found_at = Instant::now() - Duration::from_secs(30);
+        checks.state.lock().unwrap().completed =
+            Some(completed_check(&current, found_at, Some(newer.clone())));
+        for previous in [4, 5] {
+            let next =
+                select_distribution_manifest(&checks, root.path(), &keys, Instant::now(), |_| {
+                    panic!("a fresh answer needs no other check")
+                })
+                .unwrap();
+            assert_eq!(next.selected["sequence"], 5);
+            assert_eq!(next.previous.unwrap()["sequence"], previous);
+        }
+        let cached = cached_verified_manifest(root.path(), &keys).unwrap();
+        assert_eq!(cached.manifest_sha256, newer.manifest_sha256);
+    }
+
+    #[test]
+    fn a_launch_applies_a_release_found_while_it_waits() {
+        let root = tempfile::tempdir().unwrap();
+        let (current, keys) = verified_fixture(4, "1.0.4");
+        let (newer, _) = verified_fixture(5, "1.0.5");
+        cache_verified_manifest(root.path(), &current).unwrap();
+        let checks = checks_with(None);
+
+        std::thread::scope(|scope| {
+            let selected = select_distribution_manifest(
+                &checks,
+                root.path(),
+                &keys,
+                Instant::now(),
+                |state| {
+                    assert!(!std::mem::replace(&mut state.running, true));
+                    scope.spawn(|| {
+                        let found = completed_check(&current, Instant::now(), Some(newer.clone()));
+                        checks.state.lock().unwrap().completed = Some(found);
+                        checks.finished.notify_all();
+                    });
+                },
+            )
+            .unwrap();
+            assert_eq!(selected.selected["sequence"], 5);
+        });
+    }
+
+    #[test]
+    fn a_failed_check_needs_a_verified_cache_to_launch() {
+        let root = tempfile::tempdir().unwrap();
+        let (current, keys) = verified_fixture(4, "1.0.4");
+        let select = || {
+            let requested_at = Instant::now();
+            let failed = CompletedReleaseCheck::new(Err("offline".to_string()));
+            select_distribution_manifest(
+                &checks_with(Some(failed)),
+                root.path(),
+                &keys,
+                requested_at,
+                |_| panic!("the failure belongs to this launch"),
+            )
+        };
+
+        assert!(select().err().unwrap().contains("offline"));
+        cache_verified_manifest(root.path(), &current).unwrap();
+        assert_eq!(select().unwrap().selected["sequence"], 4);
     }
 
     #[test]

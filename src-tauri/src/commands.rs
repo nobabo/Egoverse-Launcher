@@ -13,6 +13,16 @@ pub(crate) fn emit_window_state(app: &tauri::AppHandle) {
     let _ = app.emit("window:state-changed", window_state(app));
 }
 
+// Commands that are not async run on the main thread, where waiting for a lock or a disk
+// freezes the window.
+async fn run_blocking(
+    task: impl FnOnce() -> Result<Value, CommandError> + Send + 'static,
+) -> Result<Value, CommandError> {
+    tauri::async_runtime::spawn_blocking(task)
+        .await
+        .map_err(command_error)?
+}
+
 #[tauri::command]
 pub(crate) fn get_bootstrap() -> Result<Value, CommandError> {
     build_bootstrap_payload().map_err(command_error)
@@ -113,7 +123,11 @@ fn remove_auth_account(
 }
 
 #[tauri::command]
-pub(crate) fn sign_out(profile_id: Option<String>) -> Result<Value, CommandError> {
+pub(crate) async fn sign_out(profile_id: Option<String>) -> Result<Value, CommandError> {
+    run_blocking(move || sign_out_blocking(profile_id)).await
+}
+
+fn sign_out_blocking(profile_id: Option<String>) -> Result<Value, CommandError> {
     let _mutation_guard = lock_user_config_mutation().map_err(command_error)?;
     let mut user_config = load_or_create_user_config().map_err(command_error)?;
     let previous = user_config.clone();
@@ -183,7 +197,11 @@ mod account_command_tests {
 }
 
 #[tauri::command]
-pub(crate) fn select_account(profile_id: String) -> Result<Value, CommandError> {
+pub(crate) async fn select_account(profile_id: String) -> Result<Value, CommandError> {
+    run_blocking(move || select_account_blocking(profile_id)).await
+}
+
+fn select_account_blocking(profile_id: String) -> Result<Value, CommandError> {
     let requested_profile_id = profile_id.trim();
 
     if requested_profile_id.is_empty() {
@@ -514,7 +532,14 @@ pub(crate) fn validate_settings_patch(
 }
 
 #[tauri::command]
-pub(crate) fn save_settings(
+pub(crate) async fn save_settings(
+    patch: Map<String, Value>,
+    unsafe_acknowledged: Option<bool>,
+) -> Result<Value, CommandError> {
+    run_blocking(move || save_settings_blocking(patch, unsafe_acknowledged)).await
+}
+
+fn save_settings_blocking(
     patch: Map<String, Value>,
     unsafe_acknowledged: Option<bool>,
 ) -> Result<Value, CommandError> {

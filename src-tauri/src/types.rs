@@ -16,6 +16,7 @@ pub(crate) static LAUNCHER_CONFIG_MIGRATION_LOCK: Mutex<()> = Mutex::new(());
 pub(crate) static CLIENT_CONFIG_MIGRATION_LOCK: Mutex<()> = Mutex::new(());
 pub(crate) static USER_CONFIG_WRITE_LOCK: Mutex<()> = Mutex::new(());
 pub(crate) static USER_CONFIG_MUTATION_LOCK: Mutex<()> = Mutex::new(());
+pub(crate) static AUTH_REFRESH_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Debug, Serialize)]
 pub(crate) struct CommandError {

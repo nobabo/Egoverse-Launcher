@@ -576,7 +576,44 @@ pub(crate) fn set_active_auth_session(user_config: &mut Value, session: Value) {
     config.insert("authSession".to_string(), session);
 }
 
-// Hold the user config mutation lock across loading, refreshing and saving.
+// Refresh tokens rotate, so only one refresh may run at a time.
+pub(crate) fn lock_auth_refresh() -> Result<std::sync::MutexGuard<'static, ()>, String> {
+    AUTH_REFRESH_LOCK
+        .lock()
+        .map_err(|_| "로그인 세션 갱신 잠금이 손상되었습니다.".to_string())
+}
+
+// The config can change while a refresh is on the network. Returns the session to use,
+// or None when the account was removed in the meantime.
+fn store_refreshed_session(config: &mut Value, started: &Value, refreshed: Value) -> Option<Value> {
+    let same_account = |session: &Value| {
+        session.is_object() && session.get("profileId") == started.get("profileId")
+    };
+    let is_active = config.get("authSession").is_some_and(same_account);
+    let index = config
+        .get("authAccounts")
+        .and_then(Value::as_array)
+        .and_then(|accounts| accounts.iter().position(same_account));
+    let stored = match index {
+        _ if is_active => &config["authSession"],
+        Some(index) => &config["authAccounts"][index],
+        None => return None,
+    };
+    // A sign-in that finished during the refresh is newer than this result.
+    if stored.get("refreshToken") != started.get("refreshToken") {
+        return Some(stored.clone());
+    }
+
+    if is_active {
+        set_active_auth_session(config, refreshed.clone());
+    } else if let Some(index) = index {
+        config["authAccounts"][index] = refreshed.clone();
+    }
+    Some(refreshed)
+}
+
+// Hold the auth refresh lock across loading and refreshing. The user config mutation lock is
+// taken only to save, so account and settings changes never wait for the network.
 pub(crate) fn refresh_auth_session_if_needed(
     user_config: &mut Value,
     app_config: Option<&Value>,
@@ -621,11 +658,24 @@ pub(crate) fn refresh_auth_session_if_needed(
         exchange_microsoft_tokens_for_minecraft(&client, &microsoft_access_token)?;
     let refreshed_session = auth_session_payload(next_refresh_token, minecraft_session, true);
 
-    let previous = user_config.clone();
-    set_active_auth_session(user_config, refreshed_session);
-
-    save_user_config_if_changed(&previous, user_config)
+    let _mutation_guard =
+        lock_user_config_mutation().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    let mut latest = load_or_create_user_config()
         .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    let previous = latest.clone();
+    let started = &user_config["authSession"];
+    let Some(session) = store_refreshed_session(&mut latest, started, refreshed_session) else {
+        return Err(AuthError::new(
+            "AUTH_ACCOUNT_REMOVED",
+            "로그인 세션을 갱신하는 동안 계정 연결이 해제되었습니다. 계정을 다시 선택해 주세요.",
+        ));
+    };
+
+    save_user_config_if_changed(&previous, &latest)
+        .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    // The caller keeps the account it started with, even if another one was selected since.
+    latest["authSession"] = session;
+    *user_config = latest;
     Ok(true)
 }
 
@@ -633,8 +683,8 @@ pub(crate) fn prefetch_auth_session() -> Result<(), AuthError> {
     if !user_config_path().is_file() {
         return Ok(());
     }
-    let _mutation_guard =
-        lock_user_config_mutation().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
+    let _refresh_guard =
+        lock_auth_refresh().map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
     let mut user_config = load_or_create_user_config()
         .map_err(|error| AuthError::new("AUTH_CONFIG_FAILED", error))?;
     refresh_auth_session_if_needed(&mut user_config, None)?;
@@ -972,7 +1022,7 @@ async fn capture_authorization_code_webview(
     let auth_window = match auth_window_result {
         Ok(window) => window,
         Err(error) => {
-            let _ = remove_oauth_webview_data_directory(&auth_data_directory);
+            remove_oauth_webview_data_in_background(vec![auth_data_directory]);
             return Err(AuthError::new("AUTH_WINDOW_FAILED", error.to_string()));
         }
     };
@@ -1005,12 +1055,7 @@ async fn capture_authorization_code_webview(
     };
     let _ = auth_window.destroy();
     drop(auth_window);
-    tauri::async_runtime::spawn_blocking(move || {
-        remove_oauth_webview_data_directory(&auth_data_directory)
-    })
-    .await
-    .map_err(|error| AuthError::new("AUTH_TASK_FAILED", error.to_string()))?
-    .map_err(|error| AuthError::new("AUTH_WINDOW_DATA_CLEANUP_FAILED", error))?;
+    remove_oauth_webview_data_in_background(vec![auth_data_directory]);
     result
 }
 
@@ -1183,6 +1228,69 @@ mod auth_account_tests {
             "profileId": profile_id,
             "expiresAt": 1234
         })
+    }
+
+    fn refreshed_session(player_name: &str, profile_id: &str) -> Value {
+        let mut session = test_session(player_name, profile_id, "refreshed-token");
+        session["refreshToken"] = json!("rotated-refresh-token");
+        session
+    }
+
+    #[test]
+    fn a_refresh_updates_the_active_account_and_its_saved_copy() {
+        let started = test_session("Alpha", "profile-a", "old-token");
+        let refreshed = refreshed_session("Alpha", "profile-a");
+        let mut config = json!({"authSession": started, "authAccounts": [started]});
+
+        let session = store_refreshed_session(&mut config, &started, refreshed.clone());
+
+        assert_eq!(session.as_ref(), Some(&refreshed));
+        assert_eq!(config["authSession"], refreshed);
+        assert_eq!(config["authAccounts"], json!([refreshed]));
+    }
+
+    #[test]
+    fn a_refresh_keeps_an_account_selected_while_it_was_running() {
+        let started = test_session("Alpha", "profile-a", "old-token");
+        let selected = test_session("Bravo", "profile-b", "bravo-token");
+        let refreshed = refreshed_session("Alpha", "profile-a");
+        let mut config = json!({"authSession": selected, "authAccounts": [started, selected]});
+
+        let session = store_refreshed_session(&mut config, &started, refreshed.clone());
+
+        assert_eq!(session.as_ref(), Some(&refreshed));
+        assert_eq!(config["authSession"], selected);
+        assert_eq!(config["authAccounts"], json!([refreshed, selected]));
+    }
+
+    #[test]
+    fn a_refresh_never_restores_an_account_removed_while_it_was_running() {
+        let started = test_session("Alpha", "profile-a", "old-token");
+        let other = test_session("Bravo", "profile-b", "bravo-token");
+        for mut config in [
+            json!({"authSession": null, "authAccounts": []}),
+            json!({"authSession": other, "authAccounts": [other]}),
+        ] {
+            let before = config.clone();
+            let refreshed = refreshed_session("Alpha", "profile-a");
+            assert!(store_refreshed_session(&mut config, &started, refreshed).is_none());
+            assert_eq!(config, before);
+        }
+    }
+
+    #[test]
+    fn a_refresh_does_not_replace_a_newer_sign_in() {
+        let started = test_session("Alpha", "profile-a", "old-token");
+        let mut signed_in = test_session("Alpha", "profile-a", "signed-in-token");
+        signed_in["refreshToken"] = json!("signed-in-refresh-token");
+        let mut config = json!({"authSession": signed_in, "authAccounts": [signed_in]});
+        let before = config.clone();
+        let refreshed = refreshed_session("Alpha", "profile-a");
+
+        let session = store_refreshed_session(&mut config, &started, refreshed);
+
+        assert_eq!(session, Some(signed_in));
+        assert_eq!(config, before);
     }
 
     #[test]

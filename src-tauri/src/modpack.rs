@@ -411,7 +411,6 @@ pub(crate) fn ensure_release_archives_synchronized(
     data_directory: &Path,
     bundle_root: &Path,
     channel: &Value,
-    reinstall_launcher_content: bool,
     install_checkpoint: &mut Value,
     verification: &FileVerification,
 ) -> Result<(), String> {
@@ -426,15 +425,13 @@ pub(crate) fn ensure_release_archives_synchronized(
         let mut changed = false;
         for spec in RELEASE_ARCHIVES {
             let key = spec.archive_key;
-            let force_install = invalid.contains(&key)
-                || (reinstall_launcher_content && matches!(key, "mods" | "shaderpacks"));
             changed |= ensure_release_archive_installed(
                 app,
                 data_directory,
                 bundle_root,
                 spec,
                 archives.get(key),
-                force_install,
+                invalid.contains(&key),
             )?;
             mark_install_checkpoint(install_checkpoint, spec.checkpoint_stage)?;
         }

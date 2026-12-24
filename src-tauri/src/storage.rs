@@ -67,21 +67,56 @@ pub(crate) fn oauth_webview_data_directory(session_id: &str) -> Result<PathBuf, 
         return Err("OAuth WebView session ID가 올바르지 않습니다.".to_string());
     }
 
-    let local_data_root = std::env::var("LOCALAPPDATA")
-        .ok()
-        .filter(|value| !value.trim().is_empty())
-        .map(PathBuf::from)
-        .or_else(dirs::data_local_dir)
-        .ok_or_else(|| "Windows Local AppData 경로를 찾지 못했습니다.".to_string())?;
-    let path = local_data_root
-        .join(OAUTH_WEBVIEW_DATA_DIR_NAME)
-        .join(session_id);
+    let path = oauth_webview_data_root()?.join(session_id);
     fs::create_dir_all(&path)
         .map_err(|error| io_error("OAuth WebView 격리 폴더를 만들지 못했습니다", &path, error))?;
     Ok(path)
 }
 
-pub(crate) fn remove_oauth_webview_data_directory(path: &Path) -> Result<(), String> {
+fn oauth_webview_data_root() -> Result<PathBuf, String> {
+    std::env::var("LOCALAPPDATA")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .map(PathBuf::from)
+        .or_else(dirs::data_local_dir)
+        .map(|root| root.join(OAUTH_WEBVIEW_DATA_DIR_NAME))
+        .ok_or_else(|| "Windows Local AppData 경로를 찾지 못했습니다.".to_string())
+}
+
+fn child_directories(root: &Path) -> Vec<PathBuf> {
+    fs::read_dir(root)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.path())
+        .collect()
+}
+
+// Sign-in data that an earlier run could not delete, for example because the launcher closed.
+// Call this before a new sign-in can create its own folder.
+pub(crate) fn leftover_oauth_webview_data_directories() -> Vec<PathBuf> {
+    oauth_webview_data_root()
+        .map(|root| child_directories(&root))
+        .unwrap_or_default()
+}
+
+// WebView2 releases its files a moment after the window closes, so sign-in must not wait here.
+pub(crate) fn remove_oauth_webview_data_in_background(paths: Vec<PathBuf>) {
+    if paths.is_empty() {
+        return;
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        for path in paths {
+            if remove_oauth_webview_data_directory(&path).is_err() {
+                // The folder is named after the OAuth state. Keep the path out of the log.
+                eprintln!("로그인 창 임시 폴더를 지우지 못했습니다. 다음 실행 때 다시 지웁니다.");
+            }
+        }
+    });
+}
+
+fn remove_oauth_webview_data_directory(path: &Path) -> Result<(), String> {
     let Some(parent) = path.parent() else {
         return Err("OAuth WebView 격리 폴더의 상위 경로가 없습니다.".to_string());
     };
@@ -866,6 +901,33 @@ pub(crate) fn now_ms() -> i64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_millis() as i64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod oauth_webview_data_tests {
+    use super::*;
+
+    #[test]
+    fn leftover_sign_in_data_is_removed_only_inside_the_oauth_folder() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().join(OAUTH_WEBVIEW_DATA_DIR_NAME);
+        assert!(child_directories(&root).is_empty());
+        let session = root.join("session-a");
+        fs::create_dir_all(session.join("EBWebView")).unwrap();
+        fs::write(session.join("EBWebView/Cookies"), b"cookies").unwrap();
+        fs::write(root.join("note.txt"), b"keep").unwrap();
+        let outside = directory.path().join("other/session-b");
+        fs::create_dir_all(&outside).unwrap();
+
+        assert_eq!(child_directories(&root), std::slice::from_ref(&session));
+        remove_oauth_webview_data_directory(&session).unwrap();
+        remove_oauth_webview_data_directory(&session).unwrap();
+        assert!(remove_oauth_webview_data_directory(&outside).is_err());
+
+        assert!(!session.exists());
+        assert!(root.join("note.txt").is_file());
+        assert!(outside.is_dir());
+    }
 }
 
 #[cfg(test)]

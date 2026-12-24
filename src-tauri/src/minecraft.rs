@@ -330,7 +330,7 @@ fn launch_minecraft_inner(
     let launcher_version = current_launcher_version();
     emit_launch_state(app, "사용자 설정을 읽는 중", 0.22);
     let (mut user_config, refresh_result) = {
-        let _mutation_guard = lock_user_config_mutation()?;
+        let _refresh_guard = lock_auth_refresh()?;
         let mut user_config = load_or_create_user_config()?;
         emit_launch_state(app, "로그인 세션 갱신 확인", 0.24);
         let refresh = refresh_auth_session_if_needed(&mut user_config, Some(&app_config));
@@ -494,7 +494,6 @@ fn launch_minecraft_inner(
         &data_directory,
         &bundle_root,
         channel,
-        should_reinstall_launcher_content,
         &mut install_checkpoint,
         &verification,
     )?;
