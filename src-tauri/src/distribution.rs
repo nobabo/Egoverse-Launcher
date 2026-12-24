@@ -967,8 +967,13 @@ fn fetch_highest_verified_manifest(
 }
 
 pub(crate) fn read_cached_distribution_manifest() -> Result<Arc<Value>, String> {
-    cached_verified_manifest(&distribution_cache_root(), &pinned_public_keys()?)
-        .map(|verified| verified.manifest)
+    let cached = cached_verified_manifest(&distribution_cache_root(), &pinned_public_keys()?)?;
+    if cfg!(debug_assertions) {
+        if let Some(selected) = local_debug_manifest(Some(&cached), cached.sequence) {
+            return Ok(selected);
+        }
+    }
+    Ok(cached.manifest)
 }
 
 pub(crate) fn read_bundled_distribution_manifest() -> Result<Arc<Value>, String> {
@@ -998,18 +1003,15 @@ fn local_debug_manifest(
     cached: Option<&VerifiedManifest>,
     sequence_floor: u64,
 ) -> Option<Arc<Value>> {
-    cached
-        .map(|verified| verified.manifest.clone())
+    // A newer signed bundle supersedes the cache. Keep the verified digest on ties.
+    let minimum = cached.map_or(sequence_floor, |v| sequence_floor.max(v.sequence));
+    read_bundled_distribution_manifest()
+        .ok()
+        .filter(|manifest| manifest["sequence"].as_u64().is_some_and(|s| s > minimum))
         .or_else(|| {
-            // With no verified current digest, require a new sequence just like a remote update.
-            read_bundled_distribution_manifest()
-                .ok()
-                .filter(|manifest| {
-                    manifest
-                        .get("sequence")
-                        .and_then(Value::as_u64)
-                        .is_some_and(|sequence| sequence > sequence_floor)
-                })
+            cached
+                .filter(|v| v.sequence >= sequence_floor)
+                .map(|v| v.manifest.clone())
         })
 }
 
@@ -1109,7 +1111,7 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
 
     #[test]
-    fn local_debug_prefers_verified_cache_and_rejects_a_rolled_back_bundle() {
+    fn local_debug_selects_newest_verified_manifest_and_respects_floor() {
         let bundle = read_bundled_distribution_manifest().unwrap();
         assert!(Arc::ptr_eq(
             &bundle,
@@ -1129,7 +1131,14 @@ mod tests {
         let cached = cached_verified_manifest(root.path(), &keys).unwrap();
         let selected =
             local_debug_manifest(Some(&cached), read_sequence_floor(root.path())).unwrap();
-        assert!(Arc::ptr_eq(&cached.manifest, &selected));
+        assert!(Arc::ptr_eq(&bundle, &selected));
+        assert!(local_debug_manifest(Some(&cached), bundle_sequence + 1).is_none());
+        for sequence in [bundle_sequence, bundle_sequence + 1] {
+            let (bytes, sig, keys) = signed_fixture(sequence, "1.0.7");
+            let current = verify_manifest_bytes(bytes, sig, "1.0.7", &keys).unwrap();
+            let selected = local_debug_manifest(Some(&current), sequence).unwrap();
+            assert!(Arc::ptr_eq(&current.manifest, &selected));
+        }
 
         let installed_manifest = root
             .path()

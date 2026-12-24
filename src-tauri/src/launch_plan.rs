@@ -206,11 +206,18 @@ pub(crate) fn expand_argument(value: &str, variables: &Map<String, Value>) -> St
     let mut expanded = value.to_string();
 
     for (key, replacement) in variables {
+        if !expanded.contains("${") {
+            break;
+        }
+        let token = format!("${{{key}}}");
+        if !expanded.contains(&token) {
+            continue;
+        }
         let replacement = replacement
             .as_str()
             .map(str::to_string)
             .unwrap_or_else(|| replacement.to_string().trim_matches('"').to_string());
-        expanded = expanded.replace(&format!("${{{key}}}"), &replacement);
+        expanded = expanded.replace(&token, &replacement);
     }
 
     expanded
@@ -301,24 +308,27 @@ pub(crate) fn is_managed_auth_arg(arg: &str) -> bool {
     arg == "--accessToken" || arg.starts_with("--accessToken=")
 }
 
-pub(crate) fn remove_managed_auth_args(args: Vec<String>) -> Vec<String> {
+fn sanitize_game_args(args: Vec<String>) -> Vec<String> {
     let mut sanitized = Vec::with_capacity(args.len());
-    let mut index = 0;
+    let mut args = args.into_iter().peekable();
 
-    while index < args.len() {
-        let current = &args[index];
-
-        if is_managed_auth_arg(current) {
-            index += if current == "--accessToken" && args.get(index + 1).is_some() {
-                2
-            } else {
-                1
-            };
+    while let Some(current) = args.next() {
+        if is_managed_auth_arg(&current) {
+            if current == "--accessToken" {
+                args.next();
+            }
             continue;
         }
-
-        sanitized.push(current.clone());
-        index += 1;
+        // Cached Mojang profiles can contain unresolved custom-resolution pairs.
+        // The launcher appends the player's selected dimensions once, below.
+        if matches!(
+            (current.as_str(), args.peek().map(String::as_str)),
+            ("--width", Some("${resolution_width}")) | ("--height", Some("${resolution_height}"))
+        ) {
+            args.next();
+            continue;
+        }
+        sanitized.push(current);
     }
 
     sanitized
@@ -457,12 +467,12 @@ pub(crate) fn build_launch_arguments(
 
     let java_entry_end = args.len();
     if let Some(plan) = launch_plan {
-        args.extend(remove_managed_auth_args(expand_arguments(
+        args.extend(sanitize_game_args(expand_arguments(
             value_string_vec(plan.get("gameArgs")),
             &variables,
         )));
     }
-    args.extend(remove_managed_auth_args(expand_arguments(
+    args.extend(sanitize_game_args(expand_arguments(
         value_string_vec(launch_config.get("gameArgs")),
         &variables,
     )));
@@ -481,7 +491,7 @@ pub(crate) fn build_launch_arguments(
         ));
     }
 
-    args.extend(remove_managed_auth_args(split_user_args(
+    args.extend(sanitize_game_args(split_user_args(
         settings.get("extraGameArgs"),
     )));
     append_game_resolution_args(&mut args, settings);
@@ -541,7 +551,10 @@ mod auto_connect_server_tests {
         });
         let launch_plan = json!({
             "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
-            "gameArgs": []
+            "gameArgs": [
+                "--width", "${resolution_width}", "--height", "${resolution_height}",
+                "--accessToken", "old-token", "--accessToken=stale"
+            ]
         });
 
         let args = build_launch_arguments(
@@ -557,6 +570,23 @@ mod auto_connect_server_tests {
             .values
             .windows(2)
             .any(|pair| pair == ["--quickPlayMultiplayer", "gomsv.kr"]));
+        assert_eq!(
+            configured_auto_connect_server(&json!({}), &server_manifest).unwrap(),
+            "gomsv.kr"
+        );
         assert!(!args.java_entry().iter().any(|arg| arg == "test-token"));
+        assert!(!args.values.iter().any(|arg| {
+            matches!(
+                arg.as_str(),
+                "--width" | "--height" | "old-token" | "--accessToken=stale"
+            ) || arg.starts_with("${resolution_")
+        }));
+        assert_eq!(
+            args.values
+                .iter()
+                .filter(|arg| *arg == "--accessToken")
+                .count(),
+            1
+        );
     }
 }

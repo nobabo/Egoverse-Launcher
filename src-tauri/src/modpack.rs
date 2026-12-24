@@ -457,6 +457,8 @@ fn verify_and_sync_archives(
     if install(&invalid)? {
         verification.forget_under(&bundle_root.join("mods"));
         verification.forget_under(&bundle_root.join("shaderpacks"));
+        // An older archive can overwrite a newer embedded JAR at the same path.
+        ensure_bundled_required_mods(bundle_root, manifest, verification)?;
         invalid = invalid_release_archive_keys(bundle_root, manifest, verification)?;
     }
     if !invalid.is_empty() {

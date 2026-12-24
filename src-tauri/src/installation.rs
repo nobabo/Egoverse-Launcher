@@ -12,9 +12,15 @@ pub(crate) fn client_option_value(value: &Value) -> Option<String> {
 }
 
 pub(crate) fn apply_client_config_options(game_directory: &Path) -> Result<(), String> {
-    let options_path = game_directory.join("options.txt");
+    with_client_config(|config, previous| merge_client_options(game_directory, config, previous))
+}
 
-    let client_config = load_client_config()?;
+pub(crate) fn merge_client_options(
+    game_directory: &Path,
+    client_config: &Value,
+    previous: Option<&Value>,
+) -> Result<(), String> {
+    let options_path = game_directory.join("options.txt");
     let Some(configured_options) = client_config.get("options").and_then(Value::as_object) else {
         return Ok(());
     };
@@ -40,23 +46,28 @@ pub(crate) fn apply_client_config_options(game_directory: &Path) -> Result<(), S
     };
     let mut changed = false;
     let mut existing_keys = HashSet::new();
-    let configured_language = configured_options.get("lang").and_then(client_option_value);
+    let previous_options = previous.and_then(|config| config.get("options"));
 
     for line in &mut lines {
-        let parsed = line
-            .split_once(':')
-            .map(|(key, value)| (key.to_string(), value.to_string()));
-        let Some((key, current_value)) = parsed else {
+        let Some((key, current_value)) = line.split_once(':') else {
             continue;
         };
-        existing_keys.insert(key.clone());
+        existing_keys.insert(key.to_string());
 
-        if key == "lang"
-            && configured_language
-                .as_deref()
-                .is_some_and(|language| language != current_value)
-        {
-            *line = format!("lang:{}", configured_language.as_deref().unwrap_or("ko_kr"));
+        // Only migrate values still matching the previous launcher seed. In-game
+        // edits, including a later return to the old defaults, belong to the player.
+        let Some(old) = previous_options.and_then(|options| options.get(key)) else {
+            continue;
+        };
+        let Some(new) = configured_options
+            .get(key)
+            .filter(|new| *new != old)
+            .and_then(client_option_value)
+        else {
+            continue;
+        };
+        if client_option_value(old).as_deref() == Some(current_value) {
+            *line = format!("{key}:{new}");
             changed = true;
         }
     }
@@ -84,13 +95,20 @@ pub(crate) fn apply_client_config_options(game_directory: &Path) -> Result<(), S
             error,
         )
     })?;
-    fs::write(&options_path, format!("{}\n", lines.join("\n"))).map_err(|error| {
+    // Do not reuse options.txt.tmp or options.txt.bak owned by the game or player.
+    let mut temp = tempfile::NamedTempFile::new_in(game_directory)
+        .map_err(|error| io_error("옵션 임시 파일을 만들지 못했습니다", game_directory, error))?;
+    writeln!(temp, "{}", lines.join("\n"))
+        .and_then(|_| temp.as_file().sync_all())
+        .map_err(|error| io_error("Minecraft 옵션을 쓰지 못했습니다", &options_path, error))?;
+    temp.persist(&options_path).map_err(|error| {
         io_error(
-            "Minecraft 옵션 파일을 쓰지 못했습니다",
+            "Minecraft 옵션을 적용하지 못했습니다",
             &options_path,
-            error,
+            error.error,
         )
-    })
+    })?;
+    Ok(())
 }
 
 const DEFAULT_MOD_CONFIG_SEEDS: &[(&str, &str)] = &[
@@ -111,6 +129,16 @@ const DEFAULT_MOD_CONFIG_SEEDS: &[(&str, &str)] = &[
         include_str!("../../config/mod-defaults/iris.properties"),
     ),
     (
+        "config/modernfix-mixins.properties",
+        include_str!("../../config/mod-defaults/modernfix-mixins.properties"),
+    ),
+    // ChattyTimestamps 1.1.4 sets its formatter when it reads showDate. Starting
+    // with no file can disconnect the client on its first system message.
+    (
+        "config/chattytimestamps.toml",
+        include_str!("../../config/mod-defaults/chattytimestamps.toml"),
+    ),
+    (
         "config/xaero/minimap/client.cfg",
         include_str!("../../config/mod-defaults/xaero/minimap/client.cfg"),
     ),
@@ -118,18 +146,15 @@ const DEFAULT_MOD_CONFIG_SEEDS: &[(&str, &str)] = &[
         "config/xaero/world-map/client.cfg",
         include_str!("../../config/mod-defaults/xaero/world-map/client.cfg"),
     ),
-    (
-        "config/WalksyLib/walksylib.json",
-        include_str!("../../config/mod-defaults/WalksyLib/walksylib.json"),
-    ),
 ];
 
 pub(crate) fn seed_xaero_minimap_profile(game_directory: &Path) -> Result<(), String> {
     for (relative_path, content) in DEFAULT_MOD_CONFIG_SEEDS {
         let path = game_directory.join(relative_path);
-        if path.try_exists().map_err(|error| {
-            io_error("기본 모드 설정 파일을 확인하지 못했습니다", &path, error)
-        })? {
+        if path
+            .try_exists()
+            .map_err(|error| io_error("기본 모드 설정 파일을 확인하지 못했습니다", &path, error))?
+        {
             continue;
         }
         ensure_parent_dir(&path)?;
@@ -1081,8 +1106,6 @@ fn ensure_fabric_remote_client_installed(
             error,
         )
     })?;
-    apply_client_config_options(&game_root)?;
-
     emit_launch_state(app, "Minecraft 설치 2/5: 기본 라이브러리", 0.64);
     let mut classpath = Vec::new();
     ensure_minecraft_libraries_parallel(
@@ -1192,7 +1215,7 @@ fn ensure_fabric_remote_client_installed(
     write_normalized_launch_profile(&launch_profile_path, launch_profile)?;
 
     emit_launch_state(app, "게임 파일 적용", 0.88);
-    preserve_profile_mods(&profile_root_path(), &staged_path)?;
+    preserve_profile_content(&profile_root_path(), &staged_path)?;
     replace_directory_atomic(&profile_root_path(), &staged_path)?;
     remove_path_if_exists(&profile_staged_root_path(data_directory))?;
     cleanup_empty_launcher_cache_dirs(data_directory);
@@ -1549,7 +1572,7 @@ pub(crate) fn ensure_client_bundle_installed(
     }
 
     emit_launch_state(app, "게임 파일 적용", 0.88);
-    preserve_profile_mods(&profile_root_path(), &staged_path)?;
+    preserve_profile_content(&profile_root_path(), &staged_path)?;
     replace_directory_atomic(&profile_root_path(), &staged_path)?;
     remove_path_if_exists(&profile_staged_root_path(data_directory))?;
     cleanup_empty_launcher_cache_dirs(data_directory);
@@ -1561,7 +1584,7 @@ mod client_config_tests {
     use super::*;
 
     #[test]
-    fn seeds_xaero_slime_chunk_screen_off_and_preserves_existing_profile() {
+    fn seeds_mod_defaults_once_and_preserves_existing_preferences() {
         let root = std::env::temp_dir().join(format!(
             "egoverse-xaero-profile-{}-{}",
             std::process::id(),
@@ -1574,10 +1597,18 @@ mod client_config_tests {
             .lines()
             .any(|line| line == "minimap_open_slime_chunks_screen = false"));
 
+        let timestamps = root.join("config/chattytimestamps.toml");
+        assert!(fs::read_to_string(&timestamps)
+            .unwrap()
+            .lines()
+            .any(|line| line == "showDate = true"));
+        let custom_timestamps = "displayType = \"HOVER_TEXT\"\nshowDate = false\n";
+        fs::write(&timestamps, custom_timestamps).unwrap();
         let existing = "profile_name = Default\nminimap_open_slime_chunks_screen = true\n";
         fs::write(&path, existing).unwrap();
         seed_xaero_minimap_profile(&root).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), existing);
+        assert_eq!(fs::read_to_string(timestamps).unwrap(), custom_timestamps);
 
         assert!(fs::read_to_string(
             root.join("config/sodiumextrainformation/telemetry-config.json")
@@ -1590,6 +1621,11 @@ mod client_config_tests {
         assert!(fs::read_to_string(root.join("config/iris.properties"))
             .unwrap()
             .contains("disableUpdateMessage=true"));
+        assert!(
+            fs::read_to_string(root.join("config/modernfix-mixins.properties"))
+                .unwrap()
+                .contains("mixin.perf.remove_biome_temperature_cache=false")
+        );
         assert!(!root.join("config/kokonut-updater.properties").exists());
 
         remove_path_if_exists(&root).unwrap();

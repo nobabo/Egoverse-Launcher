@@ -1,5 +1,5 @@
 {
-    "configVersion": 2,
+    "configVersion": 3,
     "name": "에고버스",
     "address": "gomsv.kr",
     "minecraftVersion": "26.3",
@@ -14,6 +14,8 @@
             "-Xms512M",
             "-Xmx8G",
             "-XX:+UseG1GC",
+            "-XX:+UseCompactObjectHeaders",
+            "-XX:MetaspaceSize=192M",
             "-XX:+ParallelRefProcEnabled",
             "-XX:MaxGCPauseMillis=200",
             "-XX:+DisableExplicitGC",

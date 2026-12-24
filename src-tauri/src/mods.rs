@@ -127,6 +127,12 @@ pub(crate) fn installed_managed_file_path(
 
 fn read_mod_metadata(path: &Path) -> Option<Value> {
     let mut archive = zip::ZipArchive::new(File::open(path).ok()?).ok()?;
+    read_fabric_metadata(&mut archive)
+}
+
+pub(crate) fn read_fabric_metadata<R: Read + io::Seek>(
+    archive: &mut zip::ZipArchive<R>,
+) -> Option<Value> {
     let entry = archive.by_name("fabric.mod.json").ok()?;
     if entry.size() > MAX_MOD_METADATA_BYTES {
         return None;
@@ -439,8 +445,8 @@ pub(crate) fn apply_bundled_mod_policy(distribution: &Value) -> Result<Value, St
     merge_mod_policy(distribution, &bundled)
 }
 
-// Only the policy is advanced. Downloads continue to use the original signed
-// release URLs and hashes, even when the bundled release is not published yet.
+// Downloads keep the signed release URLs and hashes. Debug builds also test newer
+// signed, embedded required JARs when a cached release uses the same filename.
 fn merge_mod_policy(distribution: &Value, bundled: &Value) -> Result<Value, String> {
     let mut effective = distribution.clone();
     if descriptor_size(distribution, "sequence")? >= descriptor_size(bundled, "sequence")? {
@@ -480,6 +486,13 @@ fn merge_mod_policy(distribution: &Value, bundled: &Value) -> Result<Value, Stri
                 .and_then(Value::as_str)
                 .and_then(|path| managed_mod_entry(policy, path))
             {
+                if cfg!(debug_assertions)
+                    && mod_is_required(policy_entry)
+                    && bundled_artifact(policy_entry).is_some()
+                {
+                    *file = policy_entry.clone();
+                    continue;
+                }
                 file["required"] = json!(mod_is_required(policy_entry));
                 for key in ["title", "projectUrl"] {
                     if let Some(value) = policy_entry.get(key) {
@@ -571,11 +584,67 @@ pub(crate) fn seed_managed_mod_inventory(root: &Path, manifest: &Value) -> Resul
     Ok(())
 }
 
+// Hashes are checked by the installer before reconciliation. For an unchanged,
+// flat mod directory one enumeration can answer all active/disabled path checks.
+fn mod_layout_is_current(mods_root: &Path, manifest: &Value, state: &ModState) -> bool {
+    if state.managed_files.is_empty() || state.managed_files.len() != mod_entries(manifest).count()
+    {
+        return false;
+    }
+    let Ok(entries) = fs::read_dir(mods_root) else {
+        return false;
+    };
+    let mut names = HashSet::new();
+    for entry in entries {
+        let Ok(entry) = entry else { return false };
+        let Ok(metadata) = entry.metadata() else {
+            return false;
+        };
+        if is_profile_link(&metadata) || !metadata.is_file() {
+            return false;
+        }
+        names.insert(entry.file_name().to_string_lossy().to_ascii_lowercase());
+    }
+    let mut ids = HashSet::new();
+    for (entry, saved) in mod_entries(manifest).zip(&state.managed_files) {
+        if saved["kind"] != "mod"
+            || saved["path"] != entry["path"]
+            || saved["sha256"] != entry["sha256"]
+        {
+            return false;
+        }
+        let Some(id) = saved["modId"].as_str() else {
+            return false;
+        };
+        if id.is_empty() || !ids.insert(id) {
+            return false;
+        }
+        let Some(path) = entry["path"].as_str() else {
+            return false;
+        };
+        let key = path.to_ascii_lowercase();
+        let Some(name) = key.strip_prefix("mods/") else {
+            return false;
+        };
+        let disabled = state.disabled.contains(&key);
+        if (disabled && mod_is_required(entry))
+            || names.contains(name) == disabled
+            || names.contains(&format!("{name}.disabled")) != disabled
+        {
+            return false;
+        }
+    }
+    true
+}
+
 pub(crate) fn reconcile_installed_mods(root: &Path, manifest: &Value) -> Result<bool, String> {
     let mods_root = root.join("mods");
     ensure_safe_profile_path(root, &mods_root)?;
     fs::create_dir_all(&mods_root).map_err(|error| error.to_string())?;
     let mut state = load_mod_state(root)?;
+    if mod_layout_is_current(&mods_root, manifest, &state) {
+        return Ok(false);
+    }
     let mut files_changed = false;
     let previous_disabled = state.disabled.clone();
     let expected: HashSet<_> = mod_entries(manifest)
@@ -688,9 +757,8 @@ pub(crate) fn reconcile_installed_mods(root: &Path, manifest: &Value) -> Result<
     Ok(files_changed)
 }
 
-// A Minecraft/runtime update may replace the whole profile. Copy the user's
-// mods and preferences into staging, leaving the original intact for rollback.
-pub(crate) fn preserve_profile_mods(current: &Path, staged: &Path) -> Result<(), String> {
+// Keep locally installed content and mod preferences when replacing the profile.
+pub(crate) fn preserve_profile_content(current: &Path, staged: &Path) -> Result<(), String> {
     fn copy_directory(
         root: &Path,
         source: &Path,
@@ -718,10 +786,20 @@ pub(crate) fn preserve_profile_mods(current: &Path, staged: &Path) -> Result<(),
         }
         Ok(())
     }
-    let mods = current.join("mods");
-    ensure_safe_profile_path(current, &mods)?;
-    if mods.exists() {
-        copy_directory(current, &mods, &staged.join("mods"), staged)?;
+    for kind in ["mod", "shaderpack", "resourcepack", "config"] {
+        let source = managed_file_allowed_root(current, kind);
+        ensure_safe_profile_path(current, &source)?;
+        if source.exists() {
+            let target = managed_file_allowed_root(staged, kind);
+            copy_directory(current, &source, &target, staged)?;
+        }
+    }
+    let options = current.join("options.txt");
+    ensure_safe_profile_path(current, &options)?;
+    if options.is_file() {
+        let target = staged.join("options.txt");
+        ensure_safe_profile_path(staged, &target)?;
+        fs::copy(&options, &target).map_err(|error| error.to_string())?;
     }
     let state_path = ensure_mod_state_paths(current)?;
     if state_path.exists()
@@ -853,6 +931,28 @@ mod tests {
             false
         )
         .is_err());
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn cached_same_filename_cannot_restore_an_older_client_in_debug() {
+        let bundled = read_bundled_distribution_manifest().unwrap();
+        let mut old = bundled.as_ref().clone();
+        old["sequence"] = json!(4);
+        let files = old["channels"]["stable"]["modpackManifest"]["files"].as_array_mut().unwrap();
+        let client = files.iter_mut().find(|f| bundled_artifact(f).is_some() && mod_is_required(f)).unwrap();
+        client["sha256"] = json!("0".repeat(64));
+        client["size"] = json!(42);
+        let effective = merge_mod_policy(&old, &bundled).unwrap();
+        let manifest = &effective["channels"]["stable"]["modpackManifest"];
+        let required = mod_entries(manifest).find(|f| mod_is_required(f)).unwrap();
+        let root = TestProfile::new("old-client");
+        let path = resolve_managed_target_path(&root.0, required).unwrap();
+        ensure_parent_dir(&path).unwrap();
+        fs::write(&path, [0; 42]).unwrap();
+        ensure_bundled_required_mods(&root.0, manifest, &FileVerification::default()).unwrap();
+        assert_eq!(fs::read(path).unwrap(), bundled_artifact(required).unwrap());
+        assert_eq!(effective["channels"]["stable"]["releaseArchives"], old["channels"]["stable"]["releaseArchives"]);
     }
 
     #[test]
@@ -1025,6 +1125,27 @@ mod tests {
     }
 
     #[test]
+    fn unchanged_layout_handles_toggles_but_detects_new_policy_and_duplicate_copies() {
+        let root = TestProfile::new("layout");
+        let mods = root.0.join("mods");
+        let entry = write_mod(&root.0, "Example.jar", "example", false);
+        let mut manifest = json!({"files": [entry]});
+        reconcile_installed_mods(&root.0, &manifest).unwrap();
+        set_installed_mod_enabled(&root.0, &manifest, "Example.jar", false).unwrap();
+        let state = load_mod_state(&root.0).unwrap();
+        assert!(mod_layout_is_current(&mods, &manifest, &state));
+        write_mod(&root.0, "Example.jar", "example", false);
+        assert!(!mod_layout_is_current(&mods, &manifest, &state));
+        assert!(reconcile_installed_mods(&root.0, &manifest).unwrap());
+        assert!(mod_layout_is_current(&mods, &manifest, &state));
+        manifest["files"][0]["required"] = json!(true);
+        assert!(!mod_layout_is_current(&mods, &manifest, &state));
+        assert!(reconcile_installed_mods(&root.0, &manifest).unwrap());
+        assert!(mods.join("Example.jar").exists());
+        assert!(!mods.join("Example.jar.disabled").exists());
+    }
+
+    #[test]
     fn optional_toggle_preserves_bytes_and_is_not_reinstalled_on_next_launch() {
         let root = TestProfile::new("optional");
         let optional = write_mod(&root.0, "optional.jar", "optional", false);
@@ -1164,17 +1285,42 @@ mod tests {
     }
 
     #[test]
-    fn profile_replacement_copies_mods_and_preferences_without_changing_the_original() {
+    fn profile_replacement_copies_installed_content_and_preferences() {
         let current = TestProfile::new("preserve-current");
         let staged = TestProfile::new("preserve-staged");
         let optional = write_mod(&current.0, "optional.jar", "optional", false);
         let manifest = json!({ "files": [optional] });
         set_installed_mod_enabled(&current.0, &manifest, "optional.jar", false).unwrap();
         write_mod(&current.0, "custom.jar", "custom", false);
-        preserve_profile_mods(&current.0, &staged.0).unwrap();
+        fs::write(current.0.join("options.txt"), "renderDistance:18\n").unwrap();
+        fs::create_dir(current.0.join("config")).unwrap();
+        fs::write(
+            current.0.join("config/iris.properties"),
+            "enableShaders=true",
+        )
+        .unwrap();
+        for folder in ["shaderpacks", "resourcepacks"] {
+            fs::create_dir(current.0.join(folder)).unwrap();
+            fs::write(current.0.join(folder).join("custom.zip"), folder).unwrap();
+        }
+        preserve_profile_content(&current.0, &staged.0).unwrap();
         for root in [&current.0, &staged.0] {
+            assert_eq!(
+                fs::read_to_string(root.join("options.txt")).unwrap(),
+                "renderDistance:18\n"
+            );
+            assert_eq!(
+                fs::read_to_string(root.join("config/iris.properties")).unwrap(),
+                "enableShaders=true"
+            );
             assert!(root.join("mods/optional.jar.disabled").exists());
             assert!(root.join("mods/custom.jar").exists());
+            for folder in ["shaderpacks", "resourcepacks"] {
+                assert_eq!(
+                    fs::read(root.join(folder).join("custom.zip")).unwrap(),
+                    folder.as_bytes()
+                );
+            }
             assert!(load_mod_state(root)
                 .unwrap()
                 .disabled

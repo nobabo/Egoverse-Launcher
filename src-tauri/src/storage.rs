@@ -357,10 +357,15 @@ fn migrate_seeded_app_config(embedded: &Value, seeded: &Value) -> Result<(Value,
     let mut migrated = seeded_object.clone();
 
     for (key, value) in embedded_object {
+        if key == "autoConnectServer" && seeded_object.contains_key(key) {
+            continue;
+        }
         migrated.insert(key.clone(), value.clone());
     }
 
-    Ok((Value::Object(migrated), true))
+    let mut migrated = Value::Object(migrated);
+    migrate_legacy_server_address(&mut migrated, embedded, "autoConnectServer");
+    Ok((migrated, true))
 }
 
 fn load_migrated_seeded_config(
@@ -421,19 +426,40 @@ fn migrate_seeded_client_config(embedded: &Value, seeded: &Value) -> Result<(Val
         Value::Number(embedded_version.into()),
     );
 
-    if let Some(language) = embedded.pointer("/options/lang").cloned() {
-        let options = migrated
-            .entry("options".to_string())
-            .or_insert_with(|| Value::Object(Map::new()))
-            .as_object_mut()
-            .ok_or_else(|| "로컬 client config의 options는 JSON object여야 합니다.".to_string())?;
-        options.insert("lang".to_string(), language);
+    let options = migrated
+        .entry("options".to_string())
+        .or_insert_with(|| Value::Object(Map::new()))
+        .as_object_mut()
+        .ok_or_else(|| "로컬 client config의 options는 JSON object여야 합니다.".to_string())?;
+    if seeded_version < 2 {
+        if let Some(language) = embedded.pointer("/options/lang") {
+            options.insert("lang".to_string(), language.clone());
+        }
+    }
+    if seeded_version < 3 && embedded_version >= 3 {
+        for (key, old_default) in [
+            ("biomeBlendRadius", "2"),
+            ("entityShadows", "true"),
+            ("particles", "0"),
+            ("cloudRange", "16"),
+            ("renderDistance", "16"),
+            ("simulationDistance", "12"),
+            ("weatherRadius", "10"),
+        ] {
+            if options.get(key).and_then(Value::as_str) == Some(old_default) {
+                if let Some(value) = embedded["options"].get(key) {
+                    options.insert(key.to_string(), value.clone());
+                }
+            }
+        }
     }
 
     Ok((Value::Object(migrated), true))
 }
 
-pub(crate) fn load_client_config() -> Result<Value, String> {
+pub(crate) fn with_client_config(
+    apply: impl FnOnce(&Value, Option<&Value>) -> Result<(), String>,
+) -> Result<(), String> {
     let _guard = CLIENT_CONFIG_MIGRATION_LOCK
         .lock()
         .map_err(|_| "클라이언트 설정 마이그레이션 잠금이 손상되었습니다.".to_string())?;
@@ -441,18 +467,20 @@ pub(crate) fn load_client_config() -> Result<Value, String> {
     let path = storage_root_path().join("config/client.config.json");
 
     if !path.exists() {
-        return Ok(embedded);
+        return apply(&embedded, None);
     }
 
     let seeded = read_json_file(&path)?;
     let (migrated, needs_save) = migrate_seeded_client_config(&embedded, &seeded)?;
 
+    // Advance the seed version only after options.txt was successfully applied.
+    apply(&migrated, needs_save.then_some(&seeded))?;
     if needs_save {
         let content = serde_json::to_string_pretty(&migrated).map_err(|error| error.to_string())?;
         write_config_file_atomically(&path, &format!("{content}\n"))?;
     }
 
-    Ok(migrated)
+    Ok(())
 }
 
 fn migrate_seeded_server_manifest(
@@ -468,7 +496,8 @@ fn migrate_seeded_server_manifest(
             .unwrap_or_default()
     };
     let embedded_version = version(embedded);
-    if version(seeded) >= embedded_version {
+    let seeded_version = version(seeded);
+    if seeded_version >= embedded_version {
         return Ok((migrated, changed));
     }
 
@@ -483,15 +512,47 @@ fn migrate_seeded_server_manifest(
         .pointer_mut("/launch/jvmArgs")
         .and_then(Value::as_array_mut)
     {
-        args.retain(|arg| {
-            !matches!(
-                arg.as_str(),
-                Some("-XX:+AlwaysPreTouch" | "-XX:+UseStringDeduplication")
-            )
-        });
-        for arg in args {
-            if arg.as_str() == Some("-Xms2G") {
-                *arg = json!("-Xms512M");
+        if seeded_version < 2 {
+            args.retain(|arg| {
+                !matches!(
+                    arg.as_str(),
+                    Some("-XX:+AlwaysPreTouch" | "-XX:+UseStringDeduplication")
+                )
+            });
+            for arg in args.iter_mut() {
+                if arg.as_str() == Some("-Xms2G") {
+                    *arg = json!("-Xms512M");
+                }
+            }
+        }
+        if seeded_version < 3
+            && embedded_version >= 3
+            && seeded
+                .pointer("/java/requiredMajorVersion")
+                .and_then(Value::as_u64)
+                == Some(25)
+            && args.iter().any(|arg| arg == "-XX:+UseG1GC")
+        {
+            for default in value_string_vec(embedded.pointer("/launch/jvmArgs")) {
+                let mut configured = args.iter().filter_map(Value::as_str);
+                let missing = match default.as_str() {
+                    "-XX:+UseCompactObjectHeaders" => !configured.any(|arg| {
+                        matches!(
+                            arg,
+                            "-XX:+UseCompactObjectHeaders"
+                                | "-XX:-UseCompactObjectHeaders"
+                                | "-XX:-UseCompressedClassPointers"
+                        )
+                    }),
+                    arg if arg.starts_with("-XX:MetaspaceSize=") => !configured.any(|arg| {
+                        arg.starts_with("-XX:MetaspaceSize=")
+                            || arg.starts_with("-XX:MaxMetaspaceSize=")
+                    }),
+                    _ => false,
+                };
+                if missing {
+                    args.push(json!(default));
+                }
             }
         }
     }
@@ -832,12 +893,14 @@ mod user_config_migration_tests {
     fn migrates_seeded_app_config_by_version_and_preserves_local_only_keys() {
         let embedded = json!({
             "configVersion": 2,
+            "autoConnectServer": "play.example.com",
             "supportUrl": "https://example.com/new",
             "discordNotices": {
                 "endpointUrl": "https://notices.example.com/notices"
             }
         });
         let seeded = json!({
+            "autoConnectServer": "custom.example.com:25570",
             "supportUrl": "https://example.com/old",
             "discordNotices": {
                 "endpointUrl": "https://old.example.com/notices"
@@ -851,6 +914,7 @@ mod user_config_migration_tests {
 
         assert!(changed);
         assert_eq!(migrated["configVersion"], 2);
+        assert_eq!(migrated["autoConnectServer"], "custom.example.com:25570");
         assert_eq!(migrated["supportUrl"], "https://example.com/new");
         assert_eq!(
             migrated["discordNotices"]["endpointUrl"],
@@ -946,6 +1010,80 @@ mod user_config_migration_tests {
     }
 
     #[test]
+    fn performance_defaults_migrate_once_without_replacing_player_edits() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("options.txt");
+        let backup = root.path().join("options.txt.bak");
+        fs::write(&backup, "manual backup").unwrap();
+        let embedded = read_embedded_json_file("config/client.config.json").unwrap();
+        let seeded = json!({
+            "schemaVersion": 2,
+            "options": {
+                "renderDistance": "16", "simulationDistance": "12", "cloudRange": "22",
+                "lang": "en_us", "particles": "0", "entityShadows": "true"
+            }
+        });
+        fs::write(&path, "renderDistance:16\nsimulationDistance:10\ncloudRange:22\nlang:fr_fr\nparticles:0\nmod:custom:value\n").unwrap();
+        let (current, changed) = migrate_seeded_client_config(&embedded, &seeded).unwrap();
+        assert!(changed);
+        assert_eq!(current["options"]["cloudRange"], "22");
+        assert_eq!(current["options"]["lang"], "en_us");
+        merge_client_options(root.path(), &current, Some(&seeded)).unwrap();
+        assert_eq!(fs::read_to_string(&backup).unwrap(), "manual backup");
+        let result = fs::read_to_string(&path).unwrap();
+        assert_eq!(result, "renderDistance:12\nsimulationDistance:10\ncloudRange:22\nlang:fr_fr\nparticles:1\nmod:custom:value\nentityShadows:false\n");
+
+        let edited = result.replace("renderDistance:12", "renderDistance:16");
+        fs::write(&path, &edited).unwrap();
+        assert!(!migrate_seeded_client_config(&embedded, &current).unwrap().1);
+        merge_client_options(root.path(), &current, None).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), edited);
+    }
+
+    #[test]
+    fn java_25_performance_defaults_respect_explicit_jvm_settings() {
+        let embedded = read_embedded_json_file("config/server.manifest.json").unwrap();
+        let mut seeded = json!({
+            "configVersion": 2,
+            "java": {"requiredMajorVersion": 25},
+            "launch": {"jvmArgs": ["-Xms2G", "-XX:+UseG1GC", "-Dcustom=true"]}
+        });
+        let (migrated, changed) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
+        assert!(changed);
+        assert_eq!(
+            migrated["launch"]["jvmArgs"],
+            json!([
+                "-Xms2G",
+                "-XX:+UseG1GC",
+                "-Dcustom=true",
+                "-XX:+UseCompactObjectHeaders",
+                "-XX:MetaspaceSize=192M"
+            ])
+        );
+        assert_eq!(
+            migrate_seeded_server_manifest(&embedded, &migrated).unwrap(),
+            (migrated, false)
+        );
+        for args in [
+            json!([
+                "-XX:+UseG1GC",
+                "-XX:-UseCompactObjectHeaders",
+                "-XX:MetaspaceSize=64M"
+            ]),
+            json!([
+                "-XX:+UseG1GC",
+                "-XX:-UseCompressedClassPointers",
+                "-XX:MaxMetaspaceSize=512M"
+            ]),
+            json!(["-XX:+UseZGC"]),
+        ] {
+            seeded["launch"]["jvmArgs"] = args.clone();
+            let (migrated, _) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
+            assert_eq!(migrated["launch"]["jvmArgs"], args);
+        }
+    }
+
+    #[test]
     fn migrates_only_legacy_server_jvm_defaults() {
         let embedded = read_embedded_json_file("config/server.manifest.json").unwrap();
         for old_version in [None, Some(1)] {
@@ -960,7 +1098,7 @@ mod user_config_migration_tests {
             let (migrated, changed) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
             assert!(changed);
             seeded["launch"]["jvmArgs"] = json!(["-Xms512M", "-Dcustom=one two", "-Xms4G"]);
-            seeded["configVersion"] = json!(2);
+            seeded["configVersion"] = json!(3);
             assert_eq!(migrated, seeded);
             assert_eq!(
                 migrate_seeded_server_manifest(&embedded, &seeded).unwrap(),

@@ -1,6 +1,7 @@
 use crate::*;
 use std::borrow::Cow;
 use std::process::ExitStatus;
+use std::sync::atomic::AtomicU8;
 use std::time::Instant;
 use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -325,6 +326,10 @@ fn emit_game_window_state(
 }
 
 fn minecraft_startup_stage(line: &str) -> Option<(u8, &'static str, f64)> {
+    // Crash reports also contain "Backend library: LWJGL" without a working renderer.
+    if minecraft_log_level(line) != Some("INFO") {
+        return None;
+    }
     if line.contains("Backend library: LWJGL")
         || line.contains("SDL [SYSTEM]:")
         || line.contains("ARB_direct_state_access")
@@ -340,8 +345,7 @@ fn minecraft_startup_stage(line: &str) -> Option<(u8, &'static str, f64)> {
     if line.contains("SpongePowered MIXIN Subsystem") || line.contains("Initializing MixinExtras") {
         return Some((2, "Mixin 모듈 적용 중", 0.94));
     }
-    if line.contains("Loading Minecraft ")
-        || (line.contains("Loading ") && line.contains(" mods:"))
+    if line.contains("Loading Minecraft ") || (line.contains("Loading ") && line.contains(" mods:"))
     {
         return Some((1, "모드 목록 스캔 중", 0.93));
     }
@@ -352,6 +356,26 @@ struct StartupProgressTracker {
     app: tauri::AppHandle,
     process_id: u32,
     state: Mutex<(u8, bool)>,
+    connection_stage: AtomicU8,
+}
+
+fn connection_milestone(stage: &AtomicU8, line: &str) -> Option<&'static str> {
+    let (_, entry) = line.split_once("] [")?;
+    let message = entry.strip_prefix("Render thread/INFO]: ")?.trim_end();
+    let (previous, label) = if message.starts_with("Connecting to ") {
+        (0, "First multiplayer connection attempt")
+    } else {
+        message
+            .strip_prefix("Loaded ")?
+            .strip_suffix(" advancements")?
+            .parse::<u32>()
+            .ok()?;
+        (1, "First advancement sync")
+    };
+    stage
+        .compare_exchange(previous, previous + 1, Ordering::Relaxed, Ordering::Relaxed)
+        .ok()
+        .map(|_| label)
 }
 
 impl StartupProgressTracker {
@@ -360,10 +384,24 @@ impl StartupProgressTracker {
             app,
             process_id,
             state: Mutex::new((0, false)),
+            connection_stage: AtomicU8::new(0),
         }
     }
 
     fn observe_line(&self, line: &str) {
+        let connection_stage = self.connection_stage.load(Ordering::Relaxed);
+        if connection_stage == 2 {
+            return;
+        }
+        // Quick Play normally starts after window handoff. Keep only the timing,
+        // never the address, user, or the rest of the original log entry.
+        if let Some(milestone) = connection_milestone(&self.connection_stage, line) {
+            log_launch_event(milestone);
+            return;
+        }
+        if connection_stage != 0 {
+            return;
+        }
         let Some((stage, label, progress)) = minecraft_startup_stage(line) else {
             return;
         };
@@ -384,25 +422,14 @@ impl StartupProgressTracker {
         );
     }
 
-    fn settle_and_emit(
-        &self,
-        stage: &str,
-        label: &str,
-        progress: f64,
-    ) -> Value {
-        let mut guard = self
-            .state
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
+    fn settle_and_emit(&self, stage: &str, label: &str, progress: f64) -> Value {
+        let mut guard = self.state.lock().unwrap_or_else(|error| error.into_inner());
         guard.1 = true;
         emit_game_window_state(&self.app, self.process_id, stage, label, progress)
     }
 
     fn mark_settled(&self) {
-        let mut guard = self
-            .state
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
+        let mut guard = self.state.lock().unwrap_or_else(|error| error.into_inner());
         guard.1 = true;
     }
 }
@@ -1631,5 +1658,33 @@ mod tests {
             minecraft_startup_stage("[04:07:10] [Render thread/INFO]: Random mod log"),
             None
         );
+        assert_eq!(
+            minecraft_startup_stage("\tBackend library: LWJGL version 3.4.3"),
+            None
+        );
+    }
+
+    #[test]
+    fn multiplayer_milestones_are_ordered_once_and_exclude_chat_and_addresses() {
+        let stage = AtomicU8::new(0);
+        let connect = "[04:07:21] [Render thread/INFO]: Connecting to localhost, 25569";
+        let loaded = "[04:07:30] [Render thread/INFO]: Loaded 30 advancements\r\n";
+        let observe = |line| connection_milestone(&stage, line);
+        assert_eq!(observe(loaded), None);
+        assert_eq!(
+            observe("[04:07:20] [Render thread/INFO]: [CHAT] Connecting to other.example"),
+            None
+        );
+        assert_eq!(
+            observe(connect),
+            Some("First multiplayer connection attempt")
+        );
+        assert_eq!(observe(connect), None);
+        assert_eq!(
+            observe("[04:07:29] [Render thread/INFO]: Loaded 2042 recipes"),
+            None
+        );
+        assert_eq!(observe(loaded), Some("First advancement sync"));
+        assert_eq!(observe(loaded), None);
     }
 }

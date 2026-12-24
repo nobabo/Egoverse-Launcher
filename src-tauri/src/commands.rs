@@ -643,6 +643,15 @@ pub(crate) fn is_configured_support_url(parsed_url: &Url, app_config: &Value) ->
 }
 
 pub(crate) fn is_configured_server_host(parsed_url: &Url, server_manifest: &Value) -> bool {
+    // A local Minecraft endpoint must not grant browser access to local services.
+    match parsed_url.host() {
+        Some(url::Host::Domain(host)) if host_matches(host.trim_end_matches('.'), "localhost") => {
+            return false;
+        }
+        Some(url::Host::Ipv4(ip)) if ip.is_loopback() => return false,
+        Some(url::Host::Ipv6(ip)) if ip.is_loopback() => return false,
+        _ => {}
+    }
     let Some(server_host) = server_manifest
         .get("address")
         .and_then(Value::as_str)
@@ -730,6 +739,19 @@ pub(crate) fn close_window(app: tauri::AppHandle) -> Result<Value, CommandError>
 #[cfg(test)]
 mod settings_validation_tests {
     use super::*;
+
+    #[test]
+    fn local_game_servers_do_not_expand_the_browser_allowlist() {
+        for host in ["localhost", "127.0.0.1", "[::1]"] {
+            let manifest = json!({"address": format!("{host}:25569")});
+            let url = Url::parse(&format!("https://{host}:8443/")).unwrap();
+            assert!(!is_configured_server_host(&url, &manifest));
+        }
+        assert!(is_configured_server_host(
+            &Url::parse("https://play.example.com/").unwrap(),
+            &json!({"address": "play.example.com:25569"})
+        ));
+    }
 
     #[test]
     fn argument_settings_require_arrays_and_preserve_spaces() {
