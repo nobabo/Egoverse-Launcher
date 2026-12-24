@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-24",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
   "javaMajorVersion": 25,
-  "originalModCount": 75,
-  "upgraded": 70,
+  "originalModCount": 73,
+  "upgraded": 68,
   "removed": 5,
   "addedDependencies": [
     {
@@ -23,11 +23,7 @@
     "fabricVersionPredicates": true,
     "actualGameLoading": false,
     "actualServerConnection": false,
-    "actualGameLoadingDetails": {
-      "checkedAt": null,
-      "result": "Kokonut 추가 후 실제 게임 로딩은 미검증. 이전 71개 구성의 실행 검증과 구분."
-    },
-    "launcherPlayFlow": true
+    "launcherPlayFlow": false
   },
   "entries": [
     {
@@ -35,10 +31,10 @@
       "title": "Accurate Block Placement Reborn",
       "previousFile": "AccurateBlockPlacement-Reborn-1.4.5+mc-1.21.9-1.21.11.jar",
       "status": "upgraded",
-      "version": "1.4.8",
-      "file": "mods/AccurateBlockPlacement-Reborn-1.4.8+mc-26.3.jar",
+      "version": "1.4.9",
+      "file": "mods/AccurateBlockPlacement-Reborn-1.4.9+mc-26.3-26.4.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/accurate-block-placement-reborn/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/accurate-block-placement-reborn/version/wwJBKQ1d"
     },
     {
       "slug": "anvians-lib",
@@ -155,30 +151,20 @@
       "title": "ChattyTimestamps",
       "previousFile": "chattytimestamps-1.0.1.jar",
       "status": "upgraded",
-      "version": "1.1.4",
-      "file": "mods/chattytimestamps-1.1.4.jar",
+      "version": "1.1.5",
+      "file": "mods/chattytimestamps-1.1.5.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/chattytimestamps/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/chattytimestamps/version/hFW3haeV"
     },
     {
       "slug": "cloth-config",
       "title": "Cloth Config API",
       "previousFile": "cloth-config-fabric-26.3.159.jar",
       "status": "upgraded",
-      "version": "26.3.161+fabric",
-      "file": "mods/cloth-config-fabric-26.3.161.jar",
+      "version": "26.3.172+fabric",
+      "file": "mods/cloth-config-fabric-26.3.172.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/cloth-config/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "consumableoptimizer",
-      "title": "Consumable Optimizer",
-      "previousFile": "ConsumableOptimizer-2.2.1-1.21.5.jar",
-      "status": "upgraded",
-      "version": "2.2.3+26.3",
-      "file": "mods/ConsumableOptimizer-2.2.3+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/consumableoptimizer/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/cloth-config/version/vlfDgGDj"
     },
     {
       "slug": "continuity",
@@ -215,50 +201,50 @@
       "title": "Drip Sounds",
       "previousFile": "Drip Sounds-0.5.2+1.21.10-Fabric.jar",
       "status": "upgraded",
-      "version": "0.6.3+26.3-fabric",
-      "file": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
-      "releaseType": "beta",
-      "source": "https://modrinth.com/mod/dripsounds/versions?g=26.3&l=fabric"
+      "version": "0.6.4+26.3-fabric",
+      "file": "mods/Drip Sounds-0.6.4+26.3-Fabric.jar",
+      "releaseType": "release",
+      "source": "https://modrinth.com/mod/dripsounds/version/4ZzTcmnQ"
     },
     {
       "slug": "entity-model-features",
       "title": "[EMF] Entity Model Features",
       "previousFile": "entity_model_features-3.3.12-26.3-fabric.jar",
       "status": "upgraded",
-      "version": "3.3.15-fabric-26.3",
-      "file": "mods/entity_model_features-3.3.15-26.3-fabric.jar",
+      "version": "3.3.16-fabric-26.3",
+      "file": "mods/entity_model_features-3.3.16-26.3-fabric.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/entity-model-features/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/entity-model-features/version/GVxY2L5M"
     },
     {
       "slug": "entitytexturefeatures",
       "title": "[ETF] Entity Texture Features",
       "previousFile": "entity_texture_features-7.2.7-26.3-fabric.jar",
       "status": "upgraded",
-      "version": "7.2.8-fabric-26.3",
-      "file": "mods/entity_texture_features-7.2.8-26.3-fabric.jar",
+      "version": "7.2.9-fabric-26.3",
+      "file": "mods/entity_texture_features-7.2.9-26.3-fabric.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/entitytexturefeatures/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/entitytexturefeatures/version/vkh5x5qi"
     },
     {
       "slug": "fabric-api",
       "title": "Fabric API",
       "previousFile": "fabric-api-0.165.2+26.3.jar",
       "status": "upgraded",
-      "version": "0.166.2+26.3",
-      "file": "mods/fabric-api-0.166.2+26.3.jar",
+      "version": "0.169.4+26.3",
+      "file": "mods/fabric-api-0.169.4+26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/fabric-api/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/fabric-api/version/wlxCP3za"
     },
     {
       "slug": "fabric-language-kotlin",
       "title": "Fabric Language Kotlin",
       "previousFile": "fabric-language-kotlin-1.13.12+kotlin.2.4.0.jar",
       "status": "upgraded",
-      "version": "1.14.2+kotlin.2.4.21",
-      "file": "mods/fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+      "version": "1.14.4+kotlin.2.5.0",
+      "file": "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/fabric-language-kotlin/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/fabric-language-kotlin/version/5gm6MHc3"
     },
     {
       "slug": "falling-leaves",
@@ -361,20 +347,20 @@
       "title": "ImmediatelyFast",
       "previousFile": "ImmediatelyFast-Fabric-1.14.3+1.21.11.jar",
       "status": "upgraded",
-      "version": "1.17.1+26.3-fabric",
-      "file": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "version": "1.17.2+26.3-fabric",
+      "file": "mods/ImmediatelyFast-Fabric-1.17.2+26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/immediatelyfast/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/immediatelyfast/version/T5V2fmpY"
     },
     {
       "slug": "iris",
       "title": "Iris Shaders",
       "previousFile": "iris-fabric-1.10.7+mc1.21.11.jar",
       "status": "upgraded",
-      "version": "1.11.7+26.3-fabric",
-      "file": "mods/iris-fabric-1.11.7+mc26.3.jar",
+      "version": "1.12.3+26.3-fabric",
+      "file": "mods/iris-fabric-1.12.3+mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/iris/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/iris/version/fvZhQOqk"
     },
     {
       "slug": "item-borders",
@@ -391,10 +377,10 @@
       "title": "Just Enough Items (JEI)",
       "previousFile": "jei-1.21.11-fabric-27.17.0.50.jar",
       "status": "upgraded",
-      "version": "31.14.0.72",
-      "file": "mods/jei-26.3-fabric-31.14.0.72.jar",
+      "version": "31.24.0.132",
+      "file": "mods/jei-26.3-fabric-31.24.0.132.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/jei/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/jei/version/s5IfQyC6"
     },
     {
       "slug": "korean-chat-patch",
@@ -419,10 +405,10 @@
       "title": "LambDynamicLights - Dynamic Lights",
       "previousFile": "lambdynamiclights-4.9.1+1.21.11.jar",
       "status": "upgraded",
-      "version": "4.13.0+26.3",
-      "file": "mods/lambdynamiclights-4.13.0+26.3.jar",
+      "version": "4.13.1+26.3",
+      "file": "mods/lambdynamiclights-4.13.1+26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/lambdynamiclights/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/lambdynamiclights/version/psn1Sf1S"
     },
     {
       "slug": "libjf",
@@ -439,10 +425,10 @@
       "title": "Lithium",
       "previousFile": "lithium-fabric-0.26.3+mc26.3.jar",
       "status": "upgraded",
-      "version": "mc26.3-0.26.4-fabric",
-      "file": "mods/lithium-fabric-0.26.4+mc26.3.jar",
+      "version": "mc26.3-0.26.6-fabric",
+      "file": "mods/lithium-fabric-0.26.6+mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/lithium/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/lithium/version/W9og9eYF"
     },
     {
       "slug": "make_bubbles_pop",
@@ -467,20 +453,20 @@
       "title": "MidnightLib",
       "previousFile": "midnightlib-fabric-1.9.3+1.21.11.jar",
       "status": "upgraded",
-      "version": "1.10.0+26.3-fabric",
-      "file": "mods/midnightlib-fabric-1.10.0+26.3.jar",
+      "version": "1.10.1+26.3-fabric",
+      "file": "mods/midnightlib-fabric-1.10.1+26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/midnightlib/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/midnightlib/version/BsK7ApXx"
     },
     {
       "slug": "modmenu",
       "title": "Mod Menu",
       "previousFile": "modmenu-21.0.0.jar",
       "status": "upgraded",
-      "version": "21.0.2",
-      "file": "mods/modmenu-21.0.2.jar",
+      "version": "21.0.3",
+      "file": "mods/modmenu-21.0.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/modmenu/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/modmenu/version/l3vdx2pJ"
     },
     {
       "slug": "morechathistory",
@@ -497,10 +483,10 @@
       "title": "More Culling",
       "previousFile": "moreculling-fabric-26.3-1.9.1.jar",
       "status": "upgraded",
-      "version": "1.9.1",
-      "file": "mods/moreculling-fabric-26.3-1.9.1.jar",
+      "version": "1.9.2",
+      "file": "mods/moreculling-fabric-26.3-1.9.2.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/moreculling/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/moreculling/version/loquqFkT"
     },
     {
       "slug": "mouse-tweaks",
@@ -517,10 +503,10 @@
       "title": "Optimized Block Entities [OBE]",
       "previousFile": "obe+26.3-1.2.1.jar",
       "status": "upgraded",
-      "version": "1.2.16",
-      "file": "mods/obe+26.3-1.2.16.jar",
+      "version": "1.2.18",
+      "file": "mods/obe+26.3-1.2.18.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/obe/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/obe/version/aThHTQ6w"
     },
     {
       "slug": "overflowing-bars",
@@ -587,10 +573,10 @@
       "title": "Reese's Sodium Options",
       "previousFile": "reeses-sodium-options-fabric-2.2.5+mc26.3.jar",
       "status": "upgraded",
-      "version": "mc26.3-2.2.5+fabric",
-      "file": "mods/reeses-sodium-options-fabric-2.2.5+mc26.3.jar",
+      "version": "mc26.3-2.2.9+fabric",
+      "file": "mods/reeses-sodium-options-fabric-2.2.9+mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/reeses-sodium-options/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/reeses-sodium-options/version/4J9doNaF"
     },
     {
       "slug": "rrls",
@@ -617,20 +603,20 @@
       "title": "3D Skin Layers",
       "previousFile": "skinlayers3d-fabric-1.11.2-mc1.21.11.jar",
       "status": "upgraded",
-      "version": "1.11.4",
-      "file": "mods/skinlayers3d-fabric-1.11.4-mc26.3.jar",
+      "version": "1.12.0",
+      "file": "mods/skinlayers3d-fabric-1.12.0-mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/3dskinlayers/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/3dskinlayers/version/Dt9uLOmM"
     },
     {
       "slug": "sodium-extra",
       "title": "Sodium Extra",
       "previousFile": "sodium-extra-fabric-0.9.5+mc26.3.jar",
       "status": "upgraded",
-      "version": "mc26.3-0.9.5+fabric",
-      "file": "mods/sodium-extra-fabric-0.9.5+mc26.3.jar",
+      "version": "mc26.3-0.9.7+fabric",
+      "file": "mods/sodium-extra-fabric-0.9.7+mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/sodium-extra/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/sodium-extra/version/x7dhlTg5"
     },
     {
       "slug": "sodium-extra-information",
@@ -647,10 +633,10 @@
       "title": "Sodium",
       "previousFile": "sodium-fabric-0.9.2+mc26.3.jar",
       "status": "upgraded",
-      "version": "mc26.3-0.9.2-fabric",
-      "file": "mods/sodium-fabric-0.9.2+mc26.3.jar",
+      "version": "mc26.3-0.9.4-fabric",
+      "file": "mods/sodium-fabric-0.9.4+mc26.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/sodium/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/sodium/version/WpLMZKBh"
     },
     {
       "slug": "sodium-core-shader-support",
@@ -675,8 +661,8 @@
       "title": "ToadLib",
       "previousFile": "ToadLib-1.5.2-26.3-fabric.jar",
       "status": "upgraded",
-      "version": "1.5.3-26.3-fabric",
-      "file": "mods/ToadLib-1.5.3-26.3-fabric.jar",
+      "version": "1.5.2-26.3-fabric",
+      "file": "mods/ToadLib-1.5.2-26.3-fabric.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/toadlib/version/vgv1SzFq",
       "note": "1.5.3은 JSON5 라이브러리를 포함하지 않아 초기화 중 de.marhali.json5.Json5Element 누락으로 충돌합니다. JSON5를 사용하지 않는 공식 26.3/Fabric 1.5.2로 고정했습니다."
@@ -688,8 +674,8 @@
       "status": "upgraded",
       "version": "0.7.15+26.3",
       "file": "mods/visuality-0.7.15+26.3.jar",
-      "releaseType": "beta",
-      "source": "https://modrinth.com/mod/visuality/versions?g=26.3&l=fabric"
+      "releaseType": "release",
+      "source": "https://modrinth.com/mod/visuality/version/BNe9kpJ7"
     },
     {
       "slug": "visual-workbench",
@@ -712,34 +698,24 @@
       "source": "https://modrinth.com/mod/simple-voice-chat/versions?g=26.3&l=fabric"
     },
     {
-      "slug": "walksylib",
-      "title": "WalksyLib",
-      "previousFile": "WalksyLib-2.0.5+26.3.jar",
-      "status": "upgraded",
-      "version": "2.0.7+26.3",
-      "file": "mods/WalksyLib-2.0.7+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/walksylib/versions?g=26.3&l=fabric"
-    },
-    {
       "slug": "xaeros-minimap",
       "title": "Xaero's Minimap",
       "previousFile": "xaerominimap-fabric-1.21.11-26.3.0.jar",
       "status": "upgraded",
-      "version": "fabric-26.3-26.6.2",
-      "file": "mods/xaerominimap-fabric-26.3-26.6.2.jar",
+      "version": "fabric-26.3-26.6.3",
+      "file": "mods/xaerominimap-fabric-26.3-26.6.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/xaeros-minimap/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/xaeros-minimap/version/nlWMQvIZ"
     },
     {
       "slug": "xaeros-world-map",
       "title": "Xaero's World Map",
       "previousFile": "xaeroworldmap-fabric-1.21.11-1.43.0.jar",
       "status": "upgraded",
-      "version": "fabric-26.3-1.47.2",
-      "file": "mods/xaeroworldmap-fabric-26.3-1.47.2.jar",
+      "version": "fabric-26.3-1.47.3",
+      "file": "mods/xaeroworldmap-fabric-26.3-1.47.3.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/xaeros-world-map/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/xaeros-world-map/version/WcnIWnOg"
     },
     {
       "slug": "xxl-packets",
@@ -756,20 +732,20 @@
       "title": "YetAnotherConfigLib (YACL)",
       "previousFile": "yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar",
       "status": "upgraded",
-      "version": "3.9.7+26.3-fabric",
-      "file": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
+      "version": "3.9.12+26.3-fabric",
+      "file": "mods/yet_another_config_lib_v3-3.9.12+26.3-fabric.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/yacl/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/yacl/version/GAdyZJj9"
     },
     {
       "slug": "zoomify",
       "title": "Zoomify (Zoom)",
       "previousFile": "zoomify-2.17.0+mc26.3-universal.jar",
       "status": "upgraded",
-      "version": "2.17.1+mc26.3",
-      "file": "mods/zoomify-2.17.1+mc26.3-universal.jar",
+      "version": "2.17.2+mc26.3",
+      "file": "mods/zoomify-2.17.2+mc26.3-universal.jar",
       "releaseType": "release",
-      "source": "https://modrinth.com/mod/zoomify/versions?g=26.3&l=fabric"
+      "source": "https://modrinth.com/mod/zoomify/version/TmQ26dl5"
     }
   ],
   "runtimeFixes": [
@@ -784,22 +760,190 @@
     }
   ],
   "kokonutReleaseCheck": {
-    "checkedAt": "2026-11-08",
-    "repository": "onestarluv/Kokonut",
-    "releasesUrl": "https://api.github.com/repos/onestarluv/Kokonut/releases",
+    "checkedAt": "2026-12-24",
+    "repository": "onestarluv/kokonut_client",
+    "releasesUrl": "https://api.github.com/repos/onestarluv/kokonut_client/releases",
     "authenticated": true,
     "private": true,
-    "releaseCount": 0,
-    "result": "릴리스가 없어 사용자가 제공한 26.3/Fabric용 원본 JAR 적용",
-    "file": "mods/kokonut-client-1.1.0.jar",
-    "version": "1.1.0",
-    "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
+    "releaseCount": 2,
+    "result": "Upstream 1.2.3 plus local lift-scroll and auto-reconnect additions.",
+    "file": "mods/kokonut-client-1.2.3.jar",
+    "version": "1.2.3",
+    "sha256": "ed841357bed5d9bf2bb5ce968eab1faa3a73d8174daee199ef3e0b7f0b65b596",
     "fabricModId": "kokonut_client",
-    "packMcmetaPresent": false,
-    "originalJarPreserved": true
+    "packMcmetaPresent": true,
+    "originalJarPreserved": false,
+    "clientRepository": "onestarluv/kokonut_client",
+    "latestClientTag": "v1.2.2",
+    "commit": "1e8a803"
   },
   "requiredMods": [
     "kokonut_client"
   ],
-  "optionalModCount": 71
+  "optionalModCount": 71,
+  "addedMods": [
+    {
+      "slug": "modernfix-mvus",
+      "version": "5.27.21-build.2",
+      "file": "mods/modernfix-5.27.21-build.2.jar",
+      "source": "https://modrinth.com/mod/modernfix-mvus/version/SNAb2xVu"
+    },
+    {
+      "slug": "jade",
+      "version": "26.3.5+fabric",
+      "file": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
+      "source": "https://modrinth.com/mod/jade/version/71CTWqdE"
+    },
+    {
+      "slug": "kokonut-client",
+      "version": "1.2.3",
+      "file": "mods/kokonut-client-1.2.3.jar",
+      "source": "https://github.com/onestarluv/kokonut_client"
+    }
+  ],
+  "retainedPrereleasePins": [
+    {
+      "slug": "async-pack-scan",
+      "versionId": "jAHQFrry"
+    },
+    {
+      "slug": "chat-signing-hider",
+      "versionId": "NdGAWgGG"
+    },
+    {
+      "slug": "mezzconfig",
+      "versionId": "mMKDfHk4"
+    },
+    {
+      "slug": "simple-voice-chat",
+      "versionId": "x9jLR94Q"
+    }
+  ],
+  "changesSince105": [
+    {
+      "slug": "3dskinlayers",
+      "from": "1.11.4",
+      "to": "1.12.0"
+    },
+    {
+      "slug": "accurate-block-placement-reborn",
+      "from": "1.4.8",
+      "to": "1.4.9"
+    },
+    {
+      "slug": "chattytimestamps",
+      "from": "1.1.4",
+      "to": "1.1.5"
+    },
+    {
+      "slug": "cloth-config",
+      "from": "26.3.161+fabric",
+      "to": "26.3.172+fabric"
+    },
+    {
+      "slug": "entity-model-features",
+      "from": "3.3.15-fabric-26.3",
+      "to": "3.3.16-fabric-26.3"
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "from": "7.2.8-fabric-26.3",
+      "to": "7.2.9-fabric-26.3"
+    },
+    {
+      "slug": "fabric-api",
+      "from": "0.166.2+26.3",
+      "to": "0.169.4+26.3"
+    },
+    {
+      "slug": "fabric-language-kotlin",
+      "from": "1.14.2+kotlin.2.4.21",
+      "to": "1.14.4+kotlin.2.5.0"
+    },
+    {
+      "slug": "immediatelyfast",
+      "from": "1.17.1+26.3-fabric",
+      "to": "1.17.2+26.3-fabric"
+    },
+    {
+      "slug": "iris",
+      "from": "1.11.7+26.3-fabric",
+      "to": "1.12.3+26.3-fabric"
+    },
+    {
+      "slug": "jei",
+      "from": "31.14.0.72",
+      "to": "31.24.0.132"
+    },
+    {
+      "slug": "kokonut-client",
+      "from": "1.1.0",
+      "to": "1.2.3"
+    },
+    {
+      "slug": "lambdynamiclights",
+      "from": "4.13.0+26.3",
+      "to": "4.13.1+26.3"
+    },
+    {
+      "slug": "lithium",
+      "from": "mc26.3-0.26.4-fabric",
+      "to": "mc26.3-0.26.6-fabric"
+    },
+    {
+      "slug": "midnightlib",
+      "from": "1.10.0+26.3-fabric",
+      "to": "1.10.1+26.3-fabric"
+    },
+    {
+      "slug": "modmenu",
+      "from": "21.0.2",
+      "to": "21.0.3"
+    },
+    {
+      "slug": "moreculling",
+      "from": "1.9.1",
+      "to": "1.9.2"
+    },
+    {
+      "slug": "obe",
+      "from": "1.2.16",
+      "to": "1.2.18"
+    },
+    {
+      "slug": "reeses-sodium-options",
+      "from": "mc26.3-2.2.5+fabric",
+      "to": "mc26.3-2.2.9+fabric"
+    },
+    {
+      "slug": "sodium",
+      "from": "mc26.3-0.9.2-fabric",
+      "to": "mc26.3-0.9.4-fabric"
+    },
+    {
+      "slug": "sodium-extra",
+      "from": "mc26.3-0.9.5+fabric",
+      "to": "mc26.3-0.9.7+fabric"
+    },
+    {
+      "slug": "xaeros-minimap",
+      "from": "fabric-26.3-26.6.2",
+      "to": "fabric-26.3-26.6.3"
+    },
+    {
+      "slug": "xaeros-world-map",
+      "from": "fabric-26.3-1.47.2",
+      "to": "fabric-26.3-1.47.3"
+    },
+    {
+      "slug": "yacl",
+      "from": "3.9.7+26.3-fabric",
+      "to": "3.9.12+26.3-fabric"
+    },
+    {
+      "slug": "zoomify",
+      "from": "2.17.1+mc26.3",
+      "to": "2.17.2+mc26.3"
+    }
+  ]
 }

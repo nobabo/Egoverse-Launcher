@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 5,
-  "releaseTag": "1.0.4",
-  "launcherVersion": "1.0.4",
+  "sequence": 14,
+  "releaseTag": "1.0.8",
+  "launcherVersion": "1.0.8",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.4",
+      "version": "1.0.8",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.4",
+          "version": "1.0.8",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/mods.zip",
-          "size": 49504024,
-          "sha256": "629def05026c26c005133fcfdbcb7ded34450a69ae62e9c08e8a8e0042783b04"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/mods.zip",
+          "size": 54476913,
+          "sha256": "03241fb79d75dc828e8ce3603ea8fcfadd79f10dbf127c1fa2362f0971559234"
         },
         "config": {
-          "version": "1.0.4",
+          "version": "1.0.8",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.4",
+          "version": "1.0.8",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.4/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,16 +2240,16 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.4",
+        "version": "1.0.8",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
           {
-            "path": "mods/AccurateBlockPlacement-Reborn-1.4.8+mc-26.3.jar",
+            "path": "mods/AccurateBlockPlacement-Reborn-1.4.9+mc-26.3-26.4.jar",
             "kind": "mod",
             "required": false,
-            "size": 46748,
-            "sha256": "83dc62fb83cf6ff60f56bf4359004cce936a5c7a724d1aa38c0e8d95644e1efc",
+            "size": 47035,
+            "sha256": "eba48b75d442b7bfa145d4f0544b75bc7b976a3b4409a093ad193c7855799dbe",
             "title": "Accurate Block Placement Reborn",
             "projectUrl": "https://modrinth.com/mod/kzwxhsjp"
           },
@@ -2353,31 +2353,22 @@
             "projectUrl": "https://modrinth.com/mod/6KrNtW32"
           },
           {
-            "path": "mods/chattytimestamps-1.1.4.jar",
+            "path": "mods/chattytimestamps-1.1.5.jar",
             "kind": "mod",
             "required": false,
-            "size": 281312,
-            "sha256": "f9b48a9d8badce8ec00278e46dfa606251b9e598af00e2a49ac2e9f97642cbdd",
+            "size": 281347,
+            "sha256": "82fc185919d0a06a63aea60c44c8df2f566ebd131ff76da16944524e9b29c0b0",
             "title": "ChattyTimestamps",
             "projectUrl": "https://modrinth.com/mod/F2h37xwP"
           },
           {
-            "path": "mods/cloth-config-fabric-26.3.161.jar",
+            "path": "mods/cloth-config-fabric-26.3.172.jar",
             "kind": "mod",
             "required": false,
-            "size": 1135028,
-            "sha256": "fcc63f434593d996c601402e019476014ed9e7562acefd27f764ead740aef4a4",
+            "size": 1135848,
+            "sha256": "2e992b7e2311c4c652b64798924f24e021b4207314bc80e3e7a6ee99a0143529",
             "title": "Cloth Config API",
             "projectUrl": "https://modrinth.com/mod/9s6osm5g"
-          },
-          {
-            "path": "mods/ConsumableOptimizer-2.2.3+26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 142919,
-            "sha256": "f4b578769e3b3346d7d9ef2dcb2c72b948d0c497e9cd417373f10c51183bb277",
-            "title": "Consumable Optimizer",
-            "projectUrl": "https://modrinth.com/mod/4alTd2ag"
           },
           {
             "path": "mods/continuity-3.0.1+26.3.jar",
@@ -2407,47 +2398,47 @@
             "projectUrl": "https://modrinth.com/mod/QwxR6Gcd"
           },
           {
-            "path": "mods/Drip Sounds-0.6.3+26.3-Fabric.jar",
+            "path": "mods/Drip Sounds-0.6.4+26.3-Fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 70279,
-            "sha256": "945d16673bcdb83ea29696b2cbdcfff5ded3156f1d7b64d6037a7195c5900f86",
+            "size": 70280,
+            "sha256": "d11bcf73e873a8d983f499279a3a75146209745783598c259ed5343b6ef74f61",
             "title": "Drip Sounds",
             "projectUrl": "https://modrinth.com/mod/T8MMXTpr"
           },
           {
-            "path": "mods/entity_model_features-3.3.15-26.3-fabric.jar",
+            "path": "mods/entity_model_features-3.3.16-26.3-fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 677760,
-            "sha256": "2986351f367715403843f483aaee1b6405696a51e2835bbb9ecc8e613174fae4",
+            "size": 686053,
+            "sha256": "6da82b9dea484d1f6bb906ed90f023d0bade4decab5a23c0308f337ecee4bc44",
             "title": "[EMF] Entity Model Features",
             "projectUrl": "https://modrinth.com/mod/4I1XuqiY"
           },
           {
-            "path": "mods/entity_texture_features-7.2.8-26.3-fabric.jar",
+            "path": "mods/entity_texture_features-7.2.9-26.3-fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 806738,
-            "sha256": "015a95b4c5c21fb5bb14504dbbd790fc6da02de841336b079587e4ae4f8485b0",
+            "size": 808641,
+            "sha256": "2ce8cde23b2093f88bcfe0faeb6013fee60f3a73126e58230aff6676c3afa784",
             "title": "[ETF] Entity Texture Features",
             "projectUrl": "https://modrinth.com/mod/BVzZfTc1"
           },
           {
-            "path": "mods/fabric-api-0.166.2+26.3.jar",
+            "path": "mods/fabric-api-0.169.4+26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1797523,
-            "sha256": "e8acacc7836f39237c83c2a664b039647ee36f93822797acc40cda44666002ea",
+            "size": 1831392,
+            "sha256": "543fe0bcae4c7a43d49e711460523e3c4f6253a7c668a9f9b09288e90053d475",
             "title": "Fabric API",
             "projectUrl": "https://modrinth.com/mod/P7dR8mSH"
           },
           {
-            "path": "mods/fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+            "path": "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
             "kind": "mod",
             "required": false,
-            "size": 8142878,
-            "sha256": "fbdbf5286ab9d65fedb49e6e01c15e338ae303eb7b9d8c7423d0a9bcfe526ef9",
+            "size": 8344584,
+            "sha256": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b",
             "title": "Fabric Language Kotlin",
             "projectUrl": "https://modrinth.com/mod/Ha28R6CL"
           },
@@ -2524,20 +2515,20 @@
             "projectUrl": "https://modrinth.com/mod/5faXoLqX"
           },
           {
-            "path": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+            "path": "mods/ImmediatelyFast-Fabric-1.17.2+26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 99586,
-            "sha256": "4b346661cd0811d98a6df8c9faeb8fafd9326ab88248430e8bec845ef1ff6dca",
+            "size": 107560,
+            "sha256": "8a352b89a4c855203dc6e541242e545519b3963947c78b9dc312bbd2fecc898b",
             "title": "ImmediatelyFast",
             "projectUrl": "https://modrinth.com/mod/5ZwdcRci"
           },
           {
-            "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
+            "path": "mods/iris-fabric-1.12.3+mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 2850938,
-            "sha256": "83ab4d3013dd56ac05ae503a2f596968911001c4ef3d82c59c5c79e64c34dd98",
+            "size": 3233440,
+            "sha256": "b05f37e8820296bdfcedd79951bc2ed47703289a9c6752d41ec2b533423b15b9",
             "title": "Iris Shaders",
             "projectUrl": "https://modrinth.com/mod/YL57xq9U"
           },
@@ -2551,11 +2542,11 @@
             "projectUrl": "https://modrinth.com/mod/b1fMg6sH"
           },
           {
-            "path": "mods/jei-26.3-fabric-31.14.0.72.jar",
+            "path": "mods/jei-26.3-fabric-31.24.0.132.jar",
             "kind": "mod",
             "required": false,
-            "size": 2410982,
-            "sha256": "79d222604dd70517d2bd4c7e9cc3687ea5e777e0e249f4e9de6f0965bb0856fc",
+            "size": 7142239,
+            "sha256": "6612199c35b0b195829f36814b209a749fe55047a4329fb7b4cf121927138f12",
             "title": "Just Enough Items (JEI)",
             "projectUrl": "https://modrinth.com/mod/u6dRKJwZ"
           },
@@ -2569,11 +2560,11 @@
             "projectUrl": "https://modrinth.com/mod/fQEb0iXm"
           },
           {
-            "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
+            "path": "mods/lambdynamiclights-4.13.1+26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1345715,
-            "sha256": "b7550288423affed86370acd80d064876d7e256f5489461b7ff7941627552ab2",
+            "size": 1345731,
+            "sha256": "ef79ac9783939cb65c369fd8c92e4c7ef02bf6b955e433dbf95bd9c92a0532a0",
             "title": "LambDynamicLights - Dynamic Lights",
             "projectUrl": "https://modrinth.com/mod/yBW8D80W"
           },
@@ -2587,11 +2578,11 @@
             "projectUrl": "https://modrinth.com/mod/WKwQAwke"
           },
           {
-            "path": "mods/lithium-fabric-0.26.4+mc26.3.jar",
+            "path": "mods/lithium-fabric-0.26.6+mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 921530,
-            "sha256": "d4677707fd539d778382deaaea4a466243a81062432ee85f8d62a0eedb49f114",
+            "size": 924614,
+            "sha256": "1105ac94bed633f32e5d79de00139dd2425dca322ba6da74550aceaa889695af",
             "title": "Lithium",
             "projectUrl": "https://modrinth.com/mod/gvQqBUqZ"
           },
@@ -2614,20 +2605,29 @@
             "projectUrl": "https://modrinth.com/mod/7tEfOcA7"
           },
           {
-            "path": "mods/midnightlib-fabric-1.10.0+26.3.jar",
+            "path": "mods/midnightlib-fabric-1.10.1+26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 65973,
-            "sha256": "026883c754e53e13726c3dbe31bd661533ece702c0c20bbc9415a5deb1b74b29",
+            "size": 66720,
+            "sha256": "487ddba412d4324a40cfe91b212056980efca4280452d398528efe0e6d03bdf5",
             "title": "MidnightLib",
             "projectUrl": "https://modrinth.com/mod/codAaoxh"
           },
           {
-            "path": "mods/modmenu-21.0.2.jar",
+            "path": "mods/modernfix-5.27.21-build.2.jar",
             "kind": "mod",
             "required": false,
-            "size": 864098,
-            "sha256": "2c2d1f85f74658f550bf8940ff6625ae529a9dd9a780a2dde1149dc3832d16ef",
+            "size": 1180607,
+            "sha256": "9b87dbcbed2a0daae939b82613648c2fc498b7fb73ac88534057bcb29cee2486",
+            "title": "ModernFix-mVUS",
+            "projectUrl": "https://modrinth.com/mod/TjSm1wrD"
+          },
+          {
+            "path": "mods/modmenu-21.0.3.jar",
+            "kind": "mod",
+            "required": false,
+            "size": 864145,
+            "sha256": "159ed0af8af08a012d01c2308ce4de4db084afdb19a585c2f0c704d29bce2b60",
             "title": "Mod Menu",
             "projectUrl": "https://modrinth.com/mod/mOgUt4GM"
           },
@@ -2641,11 +2641,11 @@
             "projectUrl": "https://modrinth.com/mod/8qkXwOnk"
           },
           {
-            "path": "mods/moreculling-fabric-26.3-1.9.1.jar",
+            "path": "mods/moreculling-fabric-26.3-1.9.2.jar",
             "kind": "mod",
             "required": false,
-            "size": 297173,
-            "sha256": "29dae8871d97b44ea353957a5b758b90753f4a9d8502d004a5308269dcdf5eb2",
+            "size": 297119,
+            "sha256": "6e5cd977c5c588e26535bc03d898c5d2ebd3c204c8b45e2677ffd40b98d8eb3b",
             "title": "More Culling",
             "projectUrl": "https://modrinth.com/mod/51shyZVL"
           },
@@ -2659,11 +2659,11 @@
             "projectUrl": "https://modrinth.com/mod/aC3cM3Vq"
           },
           {
-            "path": "mods/obe+26.3-1.2.16.jar",
+            "path": "mods/obe+26.3-1.2.18.jar",
             "kind": "mod",
             "required": false,
-            "size": 278527,
-            "sha256": "50113263262380e38e2f0aa805d0f8fe702ea10ddf2b6b8a9441fcd1e9842e2b",
+            "size": 284006,
+            "sha256": "e5957a4976ef49a6b9d57e4642fbef2dfb38b9359089e5a15a9a718921706717",
             "title": "Optimized Block Entities [OBE]",
             "projectUrl": "https://modrinth.com/mod/AtOSAunf"
           },
@@ -2722,11 +2722,11 @@
             "projectUrl": "https://modrinth.com/mod/QAGBst4M"
           },
           {
-            "path": "mods/reeses-sodium-options-fabric-2.2.5+mc26.3.jar",
+            "path": "mods/reeses-sodium-options-fabric-2.2.9+mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 258082,
-            "sha256": "b692acb0f84d7477deae48e2ba0908e1913c0d87db53daa4d23cbe646e9028f0",
+            "size": 269171,
+            "sha256": "cd4fee8282aedcd0b290913515df91e66abfe44b522719bc04bded1a4e5d7158",
             "title": "Reese's Sodium Options",
             "projectUrl": "https://modrinth.com/mod/Bh37bMuy"
           },
@@ -2749,29 +2749,29 @@
             "projectUrl": "https://modrinth.com/mod/fuuu3xnx"
           },
           {
-            "path": "mods/skinlayers3d-fabric-1.11.4-mc26.3.jar",
+            "path": "mods/skinlayers3d-fabric-1.12.0-mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1892299,
-            "sha256": "82450ed109221b571f60f6115c31a384f9cfb072deb5135b11c16febce672387",
+            "size": 1892876,
+            "sha256": "7084beb1ee200ff3d1f276a92889983e94c05abda7ce58a44d19644d0c7ace8f",
             "title": "3D Skin Layers",
             "projectUrl": "https://modrinth.com/mod/zV5r3pPn"
           },
           {
-            "path": "mods/sodium-extra-fabric-0.9.5+mc26.3.jar",
+            "path": "mods/sodium-extra-fabric-0.9.7+mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 481973,
-            "sha256": "486d54cd1914e8c8e49c2f02b3e760f1a0d64c0d242ae175870784582b374dc2",
+            "size": 483057,
+            "sha256": "c36a08cc9a5b1cab3c0063236e422491c4948ecfd70694eebc504a456dc49488",
             "title": "Sodium Extra",
             "projectUrl": "https://modrinth.com/mod/PtjYWJkn"
           },
           {
-            "path": "mods/sodium-fabric-0.9.2+mc26.3.jar",
+            "path": "mods/sodium-fabric-0.9.4+mc26.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1908068,
-            "sha256": "87a5bb39f7e6e41106e77f122f82fc93f9d3bc0b6ebcb746b314172a446a287a",
+            "size": 1918734,
+            "sha256": "eaabe835d00c45d27fecdaeb41f4a1d8b2152882619f8732b0f4a8c79667462f",
             "title": "Sodium",
             "projectUrl": "https://modrinth.com/mod/AANobbMI"
           },
@@ -2794,11 +2794,11 @@
             "projectUrl": "https://modrinth.com/mod/sBn7rVvc"
           },
           {
-            "path": "mods/ToadLib-1.5.3-26.3-fabric.jar",
+            "path": "mods/ToadLib-1.5.2-26.3-fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 467283,
-            "sha256": "b2e2c2c925957e798166d346ef385bf290b7a629ce43af2ba0e81debc7f62a9c",
+            "size": 437845,
+            "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
             "title": "ToadLib",
             "projectUrl": "https://modrinth.com/mod/CYQ7VYrM"
           },
@@ -2830,29 +2830,20 @@
             "projectUrl": "https://modrinth.com/mod/9eGKb6K1"
           },
           {
-            "path": "mods/WalksyLib-2.0.7+26.3.jar",
+            "path": "mods/xaerominimap-fabric-26.3-26.6.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1947954,
-            "sha256": "74bd516d6bd98e9baf33ba8f6a54d770b6d629ccd9322cc4cf7137c35febcbd0",
-            "title": "WalksyLib",
-            "projectUrl": "https://modrinth.com/mod/7P86n6Vg"
-          },
-          {
-            "path": "mods/xaerominimap-fabric-26.3-26.6.2.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 2233189,
-            "sha256": "418f8b1481cfa133d366c2224ecddec79cc466152754febcb1b386137e2d5f71",
+            "size": 2233178,
+            "sha256": "9c64b1a54878c656b487971419b261bd56932abf1265cc2ccd0af9496b9688ef",
             "title": "Xaero's Minimap",
             "projectUrl": "https://modrinth.com/mod/1bokaNcj"
           },
           {
-            "path": "mods/xaeroworldmap-fabric-26.3-1.47.2.jar",
+            "path": "mods/xaeroworldmap-fabric-26.3-1.47.3.jar",
             "kind": "mod",
             "required": false,
-            "size": 1488669,
-            "sha256": "815fbfd7da1e0c3b6a7a05227b7b342c7857fe6ab0fe42f072e14f8dfc19e1f8",
+            "size": 1488742,
+            "sha256": "e38c243c589061288ce5be94b6deb5dc17db1daea8c1a4ff5f1ffbf633841580",
             "title": "Xaero's World Map",
             "projectUrl": "https://modrinth.com/mod/NcUtCpym"
           },
@@ -2866,31 +2857,40 @@
             "projectUrl": "https://modrinth.com/mod/SeCuopwJ"
           },
           {
-            "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
+            "path": "mods/yet_another_config_lib_v3-3.9.12+26.3-fabric.jar",
             "kind": "mod",
             "required": false,
-            "size": 1125377,
-            "sha256": "c52d41d444522d9abba994cd4c4ee2e71a065d7c31010f92a9959b80ccb4b0f5",
+            "size": 1127152,
+            "sha256": "58f92e6ba2aa8953ef173678f77fb75905f45c60896a9c71b22463baacdd7454",
             "title": "YetAnotherConfigLib (YACL)",
             "projectUrl": "https://modrinth.com/mod/1eAoo2KR"
           },
           {
-            "path": "mods/zoomify-2.17.1+mc26.3-universal.jar",
+            "path": "mods/zoomify-2.17.2+mc26.3-universal.jar",
             "kind": "mod",
             "required": false,
-            "size": 580539,
-            "sha256": "70907af2a23f6480dcedad4212204e122ae11948bc3d663f6d9babde8d3c0750",
+            "size": 580221,
+            "sha256": "7e1fa1490c4d14cf7ad28ddbb903b20a0626dade11a16302b9e897b76f080436",
             "title": "Zoomify (Zoom)",
             "projectUrl": "https://modrinth.com/mod/w7ThoJFB"
           },
           {
-            "path": "mods/kokonut-client-1.1.0.jar",
+            "path": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
+            "kind": "mod",
+            "required": false,
+            "size": 1092685,
+            "sha256": "4899d6c60afa2af859b3a7e0824d0ef6b404f26458f831e3d877faa36be9af1c",
+            "title": "Jade",
+            "projectUrl": "https://modrinth.com/mod/nvQzSEkH"
+          },
+          {
+            "path": "mods/kokonut-client-1.2.3.jar",
             "kind": "mod",
             "required": true,
-            "size": 134779,
-            "sha256": "7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a",
+            "size": 184046,
+            "sha256": "ed841357bed5d9bf2bb5ce968eab1faa3a73d8174daee199ef3e0b7f0b65b596",
             "title": "Kokonut Client",
-            "projectUrl": "https://github.com/onestarluv/Kokonut"
+            "projectUrl": "https://github.com/onestarluv/kokonut_client"
           }
         ]
       }

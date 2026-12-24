@@ -71,11 +71,19 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 
 관리자 정책 변경 시 빌드 전에 `node .github/scripts/sign-distribution.mjs config/distribution.json <새 임시 서명 경로>`로 서명하고 검증한 공개 서명을 `config/distribution.json.sig`에 반영합니다. 개인키는 포함하지 않습니다. `config/distribution.sources.json`의 `sourceType: bundled` 파일은 Rust 빌드에서 함께 내장되므로, 향후 Kokonut 버전 교체 시 별도의 Rust 파일명 하드코딩을 바꿀 필요가 없습니다.
 
+## 광산 Jade 연동
+
+[Jade 26.3.5](https://modrinth.com/mod/jade/version/71CTWqdE)는 선택 모드입니다. 광산 블록 이름은 흰색, Nexo ID는 파란색으로 표시합니다. 연동 기능은 Kokonut Client에 포함되어 있으니 예전 별도 `kokonut-mine-jade` JAR은 mods 폴더에서 빼 주세요. Jade를 꺼도 광산 소리블록의 깜빡임 방지는 동작합니다.
+
+서버의 Kokonut_Mine이 접속과 Nexo 갱신 때 `kokonut:mine_jade` 채널로 블록 상태, ID, 모델, 표시 이름을 보냅니다. 클라이언트는 정확히 일치하는 상태에만 정보를 표시하고 접속 종료 시 목록을 비웁니다. 광산의 줄 위치는 전송하지 않습니다. 아이콘에는 서버 리소스팩이 필요합니다.
+
+2026-12-15에 최신 태그 `v1.1.0`을 확인하고 [PR #1 커밋 5285929](https://github.com/onestarluv/kokonut_client/commit/52859295e6091609a5d9c51a6bf76ef144f665bc)를 빌드했습니다. 1.0.6(sequence 11)에 포함한 `kokonut-client-1.1.0.jar`의 SHA-256은 `f8edc73a41a64ba6a1ee40816c25c78aca68a2d2c95d3ab79a1b7bd81f53544d`입니다. 모드 74개 중 코코넛 클라이언트 외 26개를 안정판으로 업데이트했습니다.
+
 ## Kokonut Client 업데이트 확인
 
 모드팩 업데이트 시 모든 Modrinth 모드는 **안정판(`release`) 버전만** 적용합니다(`beta`/`alpha` 버전은 다운로드하지 않으며, 해당 Minecraft 버전의 안정판이 아직 없는 기존 모드는 현재 핀 버전을 유지합니다).
 
-모드팩 변경·배포 전 [GitHub 릴리스](https://github.com/onestarluv/Kokonut/releases)를 확인합니다. `1.1.0`에 고정하거나 Modrinth에 없다는 이유로 제외하지 않습니다.
+모드팩 변경·배포 전 [GitHub 릴리스](https://github.com/onestarluv/kokonut_client/releases)를 확인합니다. `1.1.0`에 고정하거나 Modrinth에 없다는 이유로 제외하지 않습니다.
 
 1. Minecraft/Fabric 호환 버전으로 JAR을 교체하고 중복 버전을 제거합니다. Modrinth 모드는 `.files/mods`, Kokonut Client는 `config/mods`의 원본과 아래 소스 설정을 함께 갱신합니다.
 2. `config/distribution.sources.json`, `config/distribution.json`의 버전·크기·해시와 변경 기록을 갱신합니다. GitHub 모드는 출처 검증·빌드 지원과 최종 `mods.zip` 포함 여부도 확인합니다.
@@ -86,4 +94,8 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 
 2026-11-08 확인: `onestarluv/Kokonut`은 비공개 저장소이며 GitHub 인증 조회 시 릴리스가 없습니다. 제공받은 `kokonut-client-1.1.0.jar`(Fabric 모드 ID `kokonut_client`, Minecraft 26.3)를 원본 그대로 `config/mods`에 포함했습니다. SHA-256은 `7930c06486163cffd0add57a77f741ab9b776c36e1aad8184269221fdf96730a`입니다. 원본에 `pack.mcmeta`는 없으며 실제 게임 로딩은 아직 검증하지 않았습니다.
 
-향후 릴리스는 `gh api repos/onestarluv/Kokonut/releases`로 확인합니다. 호환되는 새 JAR이 나오면 인증된 GitHub에서 내려받아 `config/mods`의 사본을 교체하고, `distribution.sources.json`의 `sourcePath`, `targetPath`, 버전·해시·크기를 함께 갱신합니다. `sourceType: bundled` 파일도 해시를 확인한 뒤 `mods.zip`에 포함하므로 일반 사용자에게 GitHub 인증 정보를 전달하지 않습니다. 로컬 사본의 버전을 영구 고정하지 않습니다.
+2026-12-01 확인: `onestarluv/kokonut_client` 저장소에서 `v1.1.0` 릴리스(`2026-11-02`)보다 최신인 `main` 커밋 `6a553d7`(`2026-11-25`)을 확인·빌드(`gradlew check build` 통과)하여 `config/mods/kokonut-client-1.1.0.jar`(144,296B, SHA-256 `62e89e892f0d6031d9cea514be2f7ec11d65d6cd71fe0537df7bc5f362349002`)로 교체하고 배포 manifest(`1.0.5`, `sequence: 6`)를 재서명했습니다.
+
+2026-12-24 확인: 최신 릴리스는 `v1.2.2`이고 `main` 커밋 `1e8a803`이 1.2.3입니다. 1.2.3에 로컬 수정인 승강기 스크롤과 자동 재접속을 합쳐 빌드한 `kokonut-client-1.2.3.jar`(SHA-256 `ed841357bed5d9bf2bb5ce968eab1faa3a73d8174daee199ef3e0b7f0b65b596`)를 1.0.8(sequence 14)에 포함했습니다. 원본 1.2.3으로 교체하면 두 기능이 빠지므로, 다음 버전에서도 `Client` 저장소에서 합쳐 빌드합니다.
+
+향후 릴리스는 `gh api repos/onestarluv/kokonut_client/releases`로 확인합니다. 호환되는 새 JAR이 나오면 인증된 GitHub에서 내려받아 `config/mods`의 사본을 교체하고, `distribution.sources.json`의 `sourcePath`, `targetPath`, 버전·해시·크기를 함께 갱신합니다. `sourceType: bundled` 파일도 해시를 확인한 뒤 `mods.zip`에 포함하므로 일반 사용자에게 GitHub 인증 정보를 전달하지 않습니다. 로컬 사본의 버전을 영구 고정하지 않습니다.
