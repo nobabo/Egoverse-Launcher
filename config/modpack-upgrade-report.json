@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-24",
+  "checkedAt": "2026-12-25",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
   "javaMajorVersion": 25,
-  "originalModCount": 73,
-  "upgraded": 68,
+  "originalModCount": 66,
+  "upgraded": 61,
   "removed": 5,
   "addedDependencies": [
     {
@@ -16,12 +16,12 @@
       "source": "https://modrinth.com/mod/mezzconfig/version/mMKDfHk4"
     }
   ],
-  "totalMods": 72,
+  "totalMods": 65,
   "verification": {
     "sha256": true,
     "sha512": true,
     "fabricVersionPredicates": true,
-    "actualGameLoading": false,
+    "actualGameLoading": true,
     "actualServerConnection": false,
     "launcherPlayFlow": false
   },
@@ -55,16 +55,6 @@
       "file": "mods/appleskin-fabric-mc26.3-3.0.10.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/appleskin/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "architectury-api",
-      "title": "Architectury API",
-      "previousFile": "architectury-fabric-22.0.5.jar",
-      "status": "upgraded",
-      "version": "22.1.7+fabric",
-      "file": "mods/architectury-fabric-22.1.7.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/architectury-api/versions?g=26.3&l=fabric"
     },
     {
       "slug": "async-pack-scan",
@@ -115,16 +105,6 @@
       "file": "mods/boatiview-fabric-0.0.11-26.3.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/boat-item-view/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "bookshelf-inspector",
-      "title": "Bookshelf Inspector",
-      "previousFile": "bookshelfinspector-fabric-2.3+1.21.11.jar",
-      "status": "upgraded",
-      "version": "2.4+26.3",
-      "file": "mods/bookshelfinspector-fabric-2.4+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/bookshelf-inspector/versions?g=26.3&l=fabric"
     },
     {
       "slug": "chat-heads",
@@ -529,26 +509,6 @@
       "source": "https://modrinth.com/mod/particle-core/versions?g=26.3&l=fabric"
     },
     {
-      "slug": "placeholder-api",
-      "title": "Text Placeholder API",
-      "previousFile": "placeholder-api-2.8.2+1.21.10.jar",
-      "status": "upgraded",
-      "version": "3.2.0+26.3",
-      "file": "mods/placeholder-api-3.2.0+26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/placeholder-api/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "prickle",
-      "title": "Prickle",
-      "previousFile": "prickle-fabric-1.21.11-21.11.1.jar",
-      "status": "upgraded",
-      "version": "26.3.0.2",
-      "file": "mods/PrickleMC-fabric-MC26.3-26.3.0.2.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/prickle/versions?g=26.3&l=fabric"
-    },
-    {
       "slug": "prism-lib",
       "title": "Prism",
       "previousFile": "Prism-1.21.11-fabric-1.1.0.jar",
@@ -647,27 +607,6 @@
       "source": "https://modrinth.com/mod/sodium-core-shader-support/versions?g=26.3&l=fabric"
     },
     {
-      "slug": "tlib",
-      "title": "TLib",
-      "previousFile": "tlib-fabric-1.5.0-1.21.11.jar",
-      "status": "upgraded",
-      "version": "1.5.0-26.3",
-      "file": "mods/tlib-fabric-1.5.0-26.3.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/tlib/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "toadlib",
-      "title": "ToadLib",
-      "previousFile": "ToadLib-1.5.2-26.3-fabric.jar",
-      "status": "upgraded",
-      "version": "1.5.2-26.3-fabric",
-      "file": "mods/ToadLib-1.5.2-26.3-fabric.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/toadlib/version/vgv1SzFq",
-      "note": "1.5.3은 JSON5 라이브러리를 포함하지 않아 초기화 중 de.marhali.json5.Json5Element 누락으로 충돌합니다. JSON5를 사용하지 않는 공식 26.3/Fabric 1.5.2로 고정했습니다."
-    },
-    {
       "slug": "visuality",
       "title": "Visuality",
       "previousFile": "visuality-0.7.13+1.21.11.jar",
@@ -676,16 +615,6 @@
       "file": "mods/visuality-0.7.15+26.3.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/visuality/version/BNe9kpJ7"
-    },
-    {
-      "slug": "visual-workbench",
-      "title": "Visual Workbench",
-      "previousFile": "VisualWorkbench-v21.11.1-mc1.21.11-Fabric.jar",
-      "status": "upgraded",
-      "version": "26.3.0",
-      "file": "mods/visualworkbench-v26.3.0-mc26.3.x+fabric.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/visual-workbench/versions?g=26.3&l=fabric"
     },
     {
       "slug": "simple-voice-chat",
@@ -780,7 +709,7 @@
   "requiredMods": [
     "kokonut_client"
   ],
-  "optionalModCount": 71,
+  "optionalModCount": 64,
   "addedMods": [
     {
       "slug": "modernfix-mvus",

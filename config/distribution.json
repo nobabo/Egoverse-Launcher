@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 14,
-  "releaseTag": "1.0.8",
-  "launcherVersion": "1.0.8",
+  "sequence": 15,
+  "releaseTag": "1.0.9",
+  "launcherVersion": "1.0.9",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.8",
+      "version": "1.0.9",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.8",
+          "version": "1.0.9",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/mods.zip",
-          "size": 54476913,
-          "sha256": "03241fb79d75dc828e8ce3603ea8fcfadd79f10dbf127c1fa2362f0971559234"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.9/mods.zip",
+          "size": 52545733,
+          "sha256": "aa90d8a21210ebbf7a718afaabdc59ccee39fbdda7bb7f54c1abf63ceb1aca19"
         },
         "config": {
-          "version": "1.0.8",
+          "version": "1.0.9",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.9/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.8",
+          "version": "1.0.9",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.8/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.9/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.8",
+        "version": "1.0.9",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2270,15 +2270,6 @@
             "sha256": "cb05087c39f0d860611aa1fae7cf63560214d1b71378a7c903c18dc370b5c3ce",
             "title": "AppleSkin",
             "projectUrl": "https://modrinth.com/mod/EsAfCjCV"
-          },
-          {
-            "path": "mods/architectury-fabric-22.1.7.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 652866,
-            "sha256": "06b9e9cf5395789a00c47332dbb8d502e91286f77974f650a0267440dc401d52",
-            "title": "Architectury API",
-            "projectUrl": "https://modrinth.com/mod/lhGA9TYQ"
           },
           {
             "path": "mods/async-pack-scan-26.3.0.jar",
@@ -2324,15 +2315,6 @@
             "sha256": "41bc0f04e01b38e683c781694002d3e917fac4d00b6bb2d64b700fdebe9ac23d",
             "title": "Boat Item View",
             "projectUrl": "https://modrinth.com/mod/BdKIyOLe"
-          },
-          {
-            "path": "mods/bookshelfinspector-fabric-2.4+26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 408636,
-            "sha256": "27fad92c3c6757033c7303b1366bc8c4bc630ef29466ae6dab432838310e6af3",
-            "title": "Bookshelf Inspector",
-            "projectUrl": "https://modrinth.com/mod/rOrXjyPb"
           },
           {
             "path": "mods/chat_heads-1.3.3-fabric-26.3.jar",
@@ -2686,24 +2668,6 @@
             "projectUrl": "https://modrinth.com/mod/RSeLon5O"
           },
           {
-            "path": "mods/placeholder-api-3.2.0+26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 254959,
-            "sha256": "d9a5351b42a8d79cfc2e7f2a471472f9e4dff3b13874c8d420dbb93600b91a85",
-            "title": "Text Placeholder API",
-            "projectUrl": "https://modrinth.com/mod/eXts2L7r"
-          },
-          {
-            "path": "mods/PrickleMC-fabric-MC26.3-26.3.0.2.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 85386,
-            "sha256": "87e1559cdb66684784e25eb08e096f6918e81f6b3c473588a491295ea8bf9682",
-            "title": "Prickle",
-            "projectUrl": "https://modrinth.com/mod/aaRl8GiW"
-          },
-          {
             "path": "mods/Prism-26.3-fabric-1.1.3.jar",
             "kind": "mod",
             "required": false,
@@ -2785,24 +2749,6 @@
             "projectUrl": "https://modrinth.com/mod/696WgnvT"
           },
           {
-            "path": "mods/tlib-fabric-1.5.0-26.3.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 231814,
-            "sha256": "c7ec714ad95e87afc5b80916b988b3f7b9c002e4bb59298752ff384d265434f6",
-            "title": "TLib",
-            "projectUrl": "https://modrinth.com/mod/sBn7rVvc"
-          },
-          {
-            "path": "mods/ToadLib-1.5.2-26.3-fabric.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 437845,
-            "sha256": "08e9f932aed76baf1b16a3ac41e4c4586de03c08955b76e80e55a3f9b485b609",
-            "title": "ToadLib",
-            "projectUrl": "https://modrinth.com/mod/CYQ7VYrM"
-          },
-          {
             "path": "mods/visuality-0.7.15+26.3.jar",
             "kind": "mod",
             "required": false,
@@ -2810,15 +2756,6 @@
             "sha256": "9810f96dc433719eb0c6e02229930308e708b5698c12c596e44c7d563b789f63",
             "title": "Visuality",
             "projectUrl": "https://modrinth.com/mod/rI0hvYcd"
-          },
-          {
-            "path": "mods/visualworkbench-v26.3.0-mc26.3.x+fabric.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 64535,
-            "sha256": "4fb89de55a51567c2bae98041bbdfb1f746eb9c0fa3a590ddd186ede94cf1de1",
-            "title": "Visual Workbench",
-            "projectUrl": "https://modrinth.com/mod/kfqD1JRw"
           },
           {
             "path": "mods/voicechat-fabric-2.6.27+26.3.jar",

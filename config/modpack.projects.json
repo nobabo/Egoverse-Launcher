@@ -21,12 +21,6 @@
       "title": "AppleSkin"
     },
     {
-      "slug": "architectury-api",
-      "projectId": "lhGA9TYQ",
-      "previousFile": "architectury-19.0.1-fabric.jar",
-      "title": "Architectury API"
-    },
-    {
       "slug": "async-pack-scan",
       "projectId": "FuRR0tKd",
       "previousFile": "async-pack-scan-0.2.14.jar",
@@ -55,12 +49,6 @@
       "projectId": "BdKIyOLe",
       "previousFile": "boatiview-fabric-0.0.8-1.21.11.jar",
       "title": "Boat Item View"
-    },
-    {
-      "slug": "bookshelf-inspector",
-      "projectId": "rOrXjyPb",
-      "previousFile": "bookshelfinspector-fabric-2.3+1.21.11.jar",
-      "title": "Bookshelf Inspector"
     },
     {
       "slug": "chat-heads",
@@ -309,18 +297,6 @@
       "title": "Particle Core"
     },
     {
-      "slug": "placeholder-api",
-      "projectId": "eXts2L7r",
-      "previousFile": "placeholder-api-2.8.2+1.21.10.jar",
-      "title": "Text Placeholder API"
-    },
-    {
-      "slug": "prickle",
-      "projectId": "aaRl8GiW",
-      "previousFile": "prickle-fabric-1.21.11-21.11.1.jar",
-      "title": "Prickle"
-    },
-    {
       "slug": "prism-lib",
       "projectId": "1OE8wbN0",
       "previousFile": "Prism-1.21.11-fabric-1.1.0.jar",
@@ -381,28 +357,10 @@
       "title": "Sodium Core Shader Support"
     },
     {
-      "slug": "tlib",
-      "projectId": "sBn7rVvc",
-      "previousFile": "tlib-fabric-1.5.0-1.21.11.jar",
-      "title": "TLib"
-    },
-    {
-      "slug": "toadlib",
-      "projectId": "CYQ7VYrM",
-      "previousFile": "ToadLib-1.4.4-1.21.11.jar",
-      "title": "ToadLib"
-    },
-    {
       "slug": "visuality",
       "projectId": "rI0hvYcd",
       "previousFile": "visuality-0.7.13+1.21.11.jar",
       "title": "Visuality"
-    },
-    {
-      "slug": "visual-workbench",
-      "projectId": "kfqD1JRw",
-      "previousFile": "VisualWorkbench-v21.11.1-mc1.21.11-Fabric.jar",
-      "title": "Visual Workbench"
     },
     {
       "slug": "simple-voice-chat",
