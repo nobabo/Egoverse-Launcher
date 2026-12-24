@@ -77,7 +77,7 @@
 .overlay-heading h2 {
     margin: 0;
     color: var(--text-primary);
-    font-size: 1.4rem;
+    font-size: var(--font-text);
     font-weight: 700;
     line-height: 1.4;
 }
@@ -94,7 +94,7 @@
     padding: 0;
     border: 0;
     color: var(--text-secondary);
-    font-size: 1.4rem;
+    font-size: var(--font-text);
 }
 
 .overlay-body {
@@ -108,7 +108,7 @@
 .overlay-body li {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: var(--font-text);
     line-height: 1.7;
     word-break: keep-all;
 }
@@ -150,10 +150,11 @@
     background: #f5f5f5;
     color: var(--text-primary);
     font-family: var(--launcher-font);
-    font-size: 0.72rem;
+    font-size: var(--font-small);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

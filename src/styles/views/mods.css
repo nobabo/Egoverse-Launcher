@@ -4,26 +4,37 @@
 
 .mods-add {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px 24px;
+    gap: 24px;
     margin-top: 8px;
     padding: 20px 24px;
 }
 
 .mods-add__copy h3 {
     margin: 0 0 8px;
-    font-size: 15px;
+    font-size: var(--font-text);
 }
 
-.mods-add__copy p,
+.mods-actions {
+    flex: none;
+}
+
 .mods-help {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-small);
+    font-weight: 700;
     line-height: 1.7;
-    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
+.mods-add__copy p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--font-text);
+    line-height: 1.4;
+    word-break: keep-all;
 }
 
 .mods-actions,
@@ -81,7 +92,7 @@
     border-radius: 8px;
     background: var(--terminal-surface);
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--font-text);
 }
 
 .mods-search input:focus-visible {
@@ -107,10 +118,11 @@
     border-radius: 6px;
     background: transparent;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-small);
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 160ms ease, color 160ms ease;
+    font-weight: 700;
 }
 
 .mods-filter:hover {
@@ -149,8 +161,8 @@
 
 .mods-feedback {
     margin: 0;
-    font-size: 12px;
-    line-height: 1.7;
+    font-size: var(--font-text);
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
@@ -236,7 +248,7 @@
 
 .mod-row__name {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--font-text);
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -254,9 +266,10 @@
     display: block;
     margin-top: 4px;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-small);
     line-height: 1.6;
     overflow-wrap: anywhere;
+    font-weight: 700;
 }
 
 .mod-row__badge {
@@ -264,8 +277,9 @@
     border-radius: 4px;
     background: #e6e6e9;
     color: var(--text-primary);
-    font-size: 11px;
+    font-size: var(--font-small);
     white-space: nowrap;
+    font-weight: 700;
 }
 
 .mod-row__badge--local {
@@ -304,8 +318,9 @@
     border-radius: 6px;
     background: transparent;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-small);
     cursor: pointer;
+    font-weight: 700;
 }
 
 .mod-switch:disabled {
@@ -330,8 +345,9 @@
     border-radius: 6px;
     background: var(--text-primary);
     color: #fff;
-    font-size: 12px;
+    font-size: var(--font-small);
     white-space: nowrap;
+    font-weight: 700;
 }
 
 .mod-switch-wrap:hover > .mod-switch__tooltip {
@@ -382,7 +398,7 @@
     border: 1px dashed #c4c4c9;
     border-radius: 12px;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-text);
     line-height: 1.8;
     text-align: center;
 }

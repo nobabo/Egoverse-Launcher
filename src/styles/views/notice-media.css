@@ -20,8 +20,9 @@
     border-radius: 6px;
     background: var(--terminal-surface);
     color: var(--terminal-text);
-    font-size: 0.85rem;
+    font-size: var(--font-small);
     cursor: pointer;
+    font-weight: 700;
 }
 
 .notice-media-window__toolbar button[aria-pressed="true"] {

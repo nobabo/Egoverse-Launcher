@@ -33,9 +33,9 @@
     gap: 10px;
     margin: 0 0 20px;
     color: #505050;
-    font-size: 12px;
+    font-size: var(--font-small);
     font-weight: 700;
-    letter-spacing: 0.24em;
+    letter-spacing: 3px;
 }
 
 .launcher-menu__eyebrow::before {
@@ -48,10 +48,10 @@
 .launcher-menu__title {
     margin: 0;
     overflow-wrap: anywhere;
-    font-size: 72px;
+    font-size: 60px;
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.04em;
+    letter-spacing: 0;
 }
 
 .launcher-menu__actions {
@@ -73,7 +73,7 @@
     border-radius: 6px;
     background: #fff;
     color: #151515;
-    font-size: 12px;
+    font-size: var(--font-small);
     font-weight: 700;
     cursor: pointer;
     transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
@@ -105,7 +105,7 @@
     border-color: #151515;
     background: #151515;
     color: #fff;
-    font-size: 24px;
+    font-size: var(--font-text);
 }
 
 .menu-button--play .button-icon {
@@ -393,7 +393,7 @@
     background: #fff;
     color: #151515;
     box-shadow: 0 8px 36px rgb(0 0 0 / 12%);
-    font-size: 0.85rem;
+    font-size: var(--font-text);
     line-height: 1.5;
     text-align: center;
 }
@@ -420,7 +420,7 @@
     }
 
     .launcher-menu__title {
-        font-size: 48px;
+        font-size: 40px;
     }
 }
 

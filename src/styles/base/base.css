@@ -12,6 +12,9 @@
     font-style: normal;
     font-weight: 700;
     font-display: swap;
+
+    /* Bold is drawn on a 12px grid and regular on 10px. Matching them keeps both on whole pixels, as in game. */
+    size-adjust: 120%;
 }
 
 :root {
@@ -46,6 +49,11 @@
     --terminal-text-secondary: #505050;
     --terminal-text-muted: #707070;
     --launcher-font: 'Egoverse UI', 'Malgun Gothic', sans-serif;
+
+    /* The server fonts stay sharp only at multiples of 10px. Use the small size with bold text. */
+    --font-small: 10px;
+    --font-text: 20px;
+    --font-title: 30px;
     --terminal-display-font: var(--launcher-font);
 
     color-scheme: light;
@@ -66,6 +74,7 @@ body {
     overflow: hidden;
     color: var(--text-primary);
     font-family: var(--terminal-display-font);
+    font-size: var(--font-text);
     background: var(--terminal-bg);
     scrollbar-width: thin;
     scrollbar-color: #b5b5b5 transparent;

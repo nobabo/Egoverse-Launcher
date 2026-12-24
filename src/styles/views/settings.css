@@ -1,6 +1,6 @@
 .settings-form {
     display: grid;
-    gap: 28px;
+    gap: 20px;
 }
 
 .settings-section {
@@ -11,12 +11,12 @@
 .settings-section__title {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-small);
     font-weight: 700;
 }
 
 .setting-item {
-    padding: 22px 24px;
+    padding: 18px 24px;
 }
 
 .setting-item + .setting-item {
@@ -32,22 +32,22 @@
 
 .setting-row__copy {
     display: grid;
-    gap: 6px;
+    gap: 2px;
     min-width: 0;
 }
 
 .setting-row__title {
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: var(--font-text);
     font-weight: 700;
 }
 
 .settings-help {
     margin: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-text);
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.4;
 }
 
 .setting-row .custom-select {
@@ -85,7 +85,7 @@
     border-radius: 7px;
     background: transparent;
     color: var(--text-primary);
-    font-size: 16px;
+    font-size: var(--font-text);
     font-weight: 700;
     cursor: pointer;
 }
@@ -104,7 +104,7 @@
     border: 0;
     background: transparent;
     color: var(--text-primary);
-    font-size: 18px;
+    font-size: var(--font-text);
     font-weight: 700;
     text-align: right;
     appearance: textfield;
@@ -123,7 +123,8 @@
 .memory-stepper__unit {
     padding: 0 10px 0 6px;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-small);
+    font-weight: 700;
 }
 
 .memory-slider {
@@ -132,7 +133,7 @@
 
     display: grid;
     gap: 8px;
-    margin-top: 18px;
+    margin-top: 14px;
 }
 
 .memory-slider__input {
@@ -179,7 +180,8 @@
     display: flex;
     justify-content: space-between;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-small);
+    font-weight: 700;
 }
 
 .memory-slider__recommended {
@@ -202,7 +204,7 @@
     align-items: center;
     gap: 14px;
     min-width: 0;
-    padding: 18px 20px;
+    padding: 14px 20px;
     border: 1px solid var(--terminal-border);
     border-radius: 12px;
     background: var(--terminal-surface);
@@ -226,12 +228,12 @@
 
 .folder-button__copy {
     display: grid;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
 }
 
 .folder-button strong {
-    font-size: 15px;
+    font-size: var(--font-text);
 }
 
 /* Advanced */
@@ -240,7 +242,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 20px 24px;
+    padding: 14px 24px;
     border-radius: 12px;
     list-style: none;
     cursor: pointer;
@@ -306,12 +308,11 @@
     min-width: 0;
     margin: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--font-text);
 }
 
 .settings-actions--dirty .settings-actions__status {
     color: var(--text-primary);
-    font-weight: 700;
 }
 
 .settings-actions .primary-button {

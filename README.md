@@ -52,7 +52,7 @@ pnpm build
 - `src/vendor/tauri`는 실행에 필요한 소스입니다. 삭제하지 않습니다.
 - `config/fabric-profile.snapshot.json`은 Rust 빌드 입력입니다. 원문 바이트를 보존하고 잠금파일과 함께 갱신합니다.
 - 번들 설정은 최초 기본값입니다. 기존 사용자 설정을 매 실행마다 덮어쓰지 않습니다.
-- 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
+- 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 서버 팩과 같은 파일이며, 게임처럼 또렷하게 보이도록 글자 크기는 10px의 배수만 사용합니다(`src/styles/base/base.css`의 `--font-small`·`--font-text`·`--font-title`). 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
 - 개인키·토큰·로컬 설정·빌드 산출물은 커밋하지 않습니다. 인증 변경 시 PKCE, 로그 비밀정보 제거, DPAPI 복구, URL allowlist를 검토합니다.
 
 ## 모드 관리와 필수 모드 지정

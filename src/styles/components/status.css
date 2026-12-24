@@ -31,7 +31,7 @@
 }
 
 .status-text {
-    font-size: 0.84rem;
+    font-size: var(--font-small);
     font-weight: 700;
 }
 

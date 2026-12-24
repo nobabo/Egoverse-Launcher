@@ -33,21 +33,21 @@
 }
 
 .panel-title {
-    font-size: 2rem;
+    font-size: var(--font-title);
     line-height: 1;
 }
 
 .plain-copy {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 0.98rem;
+    font-size: var(--font-text);
     line-height: 1.72;
     max-width: 58ch;
 }
 
 .plain-copy.compact {
     max-width: none;
-    font-size: 0.92rem;
+    font-size: var(--font-text);
     line-height: 1.5;
     margin-top: -5px;
     margin-bottom: 15px;
@@ -75,12 +75,12 @@
 
 .detail-label {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-text);
 }
 
 .detail-value {
     color: var(--text-primary);
-    font-size: 0.98rem;
+    font-size: var(--font-text);
     font-weight: 700;
     text-align: right;
 }

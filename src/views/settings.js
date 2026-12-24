@@ -241,7 +241,7 @@ export function renderSettingsView(state) {
                         'span',
                         { className: 'setting-row__copy' },
                         el('span', { className: 'setting-row__title', text: '고급 설정' }),
-                        el('span', { className: 'settings-help', text: '실행 인자를 직접 추가합니다. 잘 모르면 비워 두세요.' })
+                        el('span', { className: 'settings-help', text: '실행 인자를 직접 추가합니다.' })
                     )
                 ),
                 el(

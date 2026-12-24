@@ -47,8 +47,8 @@
 }
 
 .topbar .status-pill .status-text {
-    font-size: 12px;
-    font-weight: 400;
+    font-size: var(--font-small);
+    font-weight: 700;
 }
 
 .topbar .status-pill .status-dot {
