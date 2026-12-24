@@ -18,6 +18,7 @@ crate-type = ["rlib"]
 dirs = "6"
 base64 = "0.22"
 getrandom = "0.4"
+percent-encoding = "2"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 rfd = { version = "0.15", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -32,6 +33,7 @@ ed25519-dalek = "3.0.0"
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+webview2-com = "0.38.2"
 tempfile = "3"
 windows = { version = "0.61.3", features = ["Media_MediaProperties", "Media_Transcoding", "Storage_Streams", "Win32_System_WinRT"] }
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }

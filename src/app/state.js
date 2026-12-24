@@ -11,6 +11,7 @@ export function createInitialState(){
         modsLoading: false,
         modsError: null,
         modsNotice: '',
+        modrinthDownload: null,
         modsRequestId: 0,
         modsCanModify: false,
         modPendingFile: null,

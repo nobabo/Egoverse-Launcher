@@ -44,6 +44,7 @@ use modpack::*;
 mod mods;
 use mods::*;
 mod launch_plan;
+mod modrinth;
 use launch_plan::*;
 mod aot_cache;
 use aot_cache::*;
@@ -56,6 +57,7 @@ use minecraft::*;
 mod commands;
 use commands::*;
 mod notice_media;
+mod window_power;
 mod startup_context;
 use startup_context::*;
 
@@ -93,6 +95,7 @@ pub fn run() {
                 .initialization_script(startup_context_script())
                 .build()?;
             main_window.show()?;
+            window_power::install(&main_window);
             if !cfg!(debug_assertions) {
                 tauri::async_runtime::spawn_blocking(|| {
                     if let Err(error) = prefetch_distribution_manifest() {
@@ -120,6 +123,7 @@ pub fn run() {
             commands::open_managed_directory,
             commands::get_mods,
             commands::set_mod_enabled,
+            modrinth::open_modrinth,
             commands::save_settings,
             commands::launch,
             minecraft_process::get_minecraft_launch_state,

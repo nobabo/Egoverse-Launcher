@@ -17,15 +17,19 @@ impl Drop for LaunchPermit<'_> {
     }
 }
 
-pub(crate) fn lock_game_profile(path: &Path) -> Result<File, String> {
+pub(crate) fn open_game_profile_lock(path: &Path) -> Result<File, String> {
     ensure_parent_dir(path)?;
-    let file = OpenOptions::new()
+    OpenOptions::new()
         .create(true)
         .truncate(false)
         .read(true)
         .write(true)
         .open(path)
-        .map_err(|error| io_error("프로필 잠금 파일을 열지 못했습니다", path, error))?;
+        .map_err(|error| io_error("프로필 잠금 파일을 열지 못했습니다", path, error))
+}
+
+pub(crate) fn lock_game_profile(path: &Path) -> Result<File, String> {
+    let file = open_game_profile_lock(path)?;
     file.try_lock().map_err(|_| {
         "다른 런처가 게임 프로필을 사용 중입니다. 기존 실행을 종료한 뒤 다시 시도해 주세요."
             .to_string()

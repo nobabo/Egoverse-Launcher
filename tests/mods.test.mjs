@@ -53,7 +53,7 @@ test('installed mods show required locks, current state, search, folder and comp
     await controller.refreshMods()
     assert.equal(document.querySelector('.mods-add__copy p').textContent, '26.3 패브릭 모드만 적용 가능합니다!')
     assert.equal(document.querySelector('[data-managed-directory]').textContent, '모드 폴더 열기')
-    assert.equal(document.querySelector('[data-external-url]').textContent, '모드린스에서 찾기')
+    assert.equal(document.querySelector('#mods-modrinth-button').textContent, '모드린스에서 찾기')
     assert.equal(document.querySelectorAll('.mod-row').length, 3)
     const requiredSwitch = document.querySelector('[data-mod-file="core.jar"]')
     const optionalSwitch = document.querySelector('[data-mod-file="optional.jar"]')
@@ -67,8 +67,9 @@ test('installed mods show required locks, current state, search, folder and comp
     assert.equal(optionalSwitch.title, '선택 모드 비활성화')
     assert.equal(document.querySelector('[data-mod-file="local.jar"]').getAttribute('aria-checked'), 'false')
     assert.equal(document.querySelector('[data-managed-directory]').dataset.managedDirectory, 'mods')
-    const link = new URL(document.querySelector('[data-external-url]').dataset.externalUrl)
+    const link = new URL(document.querySelector('#mods-modrinth-button').dataset.modrinthUrl)
     assert.equal(link.origin, 'https://modrinth.com')
+    assert.equal(link.pathname, '/discover/mods')
     assert.equal(link.searchParams.get('v'), '26.3')
     assert.equal(link.searchParams.get('g'), 'categories:fabric')
     assert.equal(document.querySelector('[name="required"]'), null)
@@ -76,6 +77,36 @@ test('installed mods show required locks, current state, search, folder and comp
     render()
     assert.equal(document.querySelectorAll('.mod-row').length, 1)
     assert.match(document.querySelector('.mod-row').textContent, /선택 모드/)
+})
+
+test('Modrinth defaults to 26.3 and keeps the profile version in a single search parameter', t => {
+    const { state, render } = openMods(t)
+    state.bootstrap.serverManifest = null
+    render()
+    const fallback = new URL(document.querySelector('#mods-modrinth-button').dataset.modrinthUrl)
+    assert.equal(fallback.searchParams.get('v'), '26.3')
+    assert.equal(fallback.searchParams.get('g'), 'categories:fabric')
+    assert.match(document.querySelector('.mods-add__copy p').textContent, /26\.3/)
+
+    assert.equal(new URL(modrinthModsUrl(' 26.3.1 ')).searchParams.get('v'), '26.3.1')
+    const url = new URL(modrinthModsUrl('26.3&l=neoforge'))
+    assert.deepEqual([...url.searchParams], [['v', '26.3&l=neoforge'], ['g', 'categories:fabric']])
+})
+
+test('Modrinth download results report the folder and refresh the installed mod list', async t => {
+    const { controller, getMods } = openMods(t)
+    await controller.handleModrinthDownloadStatus({
+        status: 'installed', folder: 'shaderpacks', message: 'Example.zip 파일을 shaderpacks 폴더에 추가했습니다.'
+    })
+    assert.equal(getMods.mock.callCount(), 0)
+    assert.match(document.querySelector('#mods-download-status').textContent, /shaderpacks/)
+
+    await controller.handleModrinthDownloadStatus({
+        status: 'installed', folder: 'mods', message: 'Example.jar 파일을 mods 폴더에 추가했습니다.'
+    })
+    assert.equal(getMods.mock.callCount(), 1)
+    assert.equal(document.querySelectorAll('.mod-row').length, 3)
+    assert.match(document.querySelector('#mods-download-status').textContent, /Example\.jar/)
 })
 
 test('toggles apply the backend result, prevent overlapping writes and reject required or running changes', async t => {
@@ -144,9 +175,6 @@ test('administrator policy survives manifest generation and invalid boolean valu
     for(const required of ['false', 0, null]){
         assert.throws(() => modManifestEntry({ ...source, required }), /boolean/)
     }
-    const url = new URL(modrinthModsUrl('26.3&l=neoforge'))
-    assert.equal(url.searchParams.get('g'), 'categories:fabric')
-    assert.equal(url.searchParams.get('v'), '26.3&l=neoforge')
 })
 
 test('mod rows show icons and developer credits, keep toggles separate, and reject unsafe source links', async t => {

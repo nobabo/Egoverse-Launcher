@@ -59,6 +59,12 @@ export function createLauncherBridge(){
         setModEnabled(fileName, enabled){
             return invoke('set_mod_enabled', { fileName, enabled })
         },
+        openModrinth(url){
+            return invoke('open_modrinth', { url })
+        },
+        onModrinthDownloadStatus(callback){
+            return listen('mods:download-status', event => callback(event.payload))
+        },
         saveSettings(patch, options = {}){
             return invoke('save_settings', {
                 patch,

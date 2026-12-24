@@ -1,12 +1,14 @@
 import { el } from '../components/dom.js'
 import { viewHeader } from '../components/terminal.js'
 
+function compatibleMinecraftVersion(value){
+    return (typeof value === 'string' && value.trim()) || '26.3'
+}
+
 export function modrinthModsUrl(minecraftVersion){
     const url = new URL('https://modrinth.com/discover/mods')
+    url.searchParams.set('v', compatibleMinecraftVersion(minecraftVersion))
     url.searchParams.set('g', 'categories:fabric')
-    if(typeof minecraftVersion === 'string' && minecraftVersion.trim()){
-        url.searchParams.set('v', minecraftVersion.trim())
-    }
     return url.toString()
 }
 
@@ -81,8 +83,8 @@ export function renderModsView(state){
     const query = state.modSearch.trim().toLocaleLowerCase()
     const filtered = mods.filter(mod => `${mod.name} ${mod.fileName} ${mod.version ?? ''} ${(mod.authors ?? []).join(' ')}`.toLocaleLowerCase().includes(query))
     const enabledCount = mods.filter(mod => mod.enabled).length
-    const version = state.bootstrap.serverManifest?.minecraftVersion
-    let emptyMessage = '설치된 모드가 없습니다. Modrinth에서 모드를 내려받아 mods 폴더에 넣어 주세요.'
+    const version = compatibleMinecraftVersion(state.bootstrap.serverManifest?.minecraftVersion)
+    let emptyMessage = '설치된 모드가 없습니다. 모드린스에서 모드를 찾아 추가할 수 있습니다.'
     if(state.modsLoading && state.mods == null){
         emptyMessage = '설치된 모드를 불러오는 중입니다.'
     } else if(state.modsError && state.mods == null){
@@ -96,7 +98,8 @@ export function renderModsView(state){
         el('article', { className: 'mods-add' },
             el('div', { className: 'mods-add__copy' },
                 el('h3', { text: '모드 추가' }),
-                el('p', { text: `${version ?? '26.3'} 패브릭 모드만 적용 가능합니다!` })
+                el('p', { text: `${version} 패브릭 모드만 적용 가능합니다!` }),
+                el('p', { text: '모드린스에서 다운로드하면 게임 폴더에 자동으로 추가됩니다.' })
             ),
             el('div', { className: 'mods-actions' },
                 el('button', {
@@ -105,7 +108,8 @@ export function renderModsView(state){
                 }),
                 el('button', {
                     className: 'secondary-button', text: '모드린스에서 찾기',
-                    dataset: { externalUrl: modrinthModsUrl(version) }, attrs: { type: 'button', disabled: busy ? '' : null }
+                    dataset: { modrinthUrl: modrinthModsUrl(version) },
+                    attrs: { id: 'mods-modrinth-button', type: 'button', disabled: busy ? '' : null }
                 })
             )
         ),
@@ -131,6 +135,11 @@ export function renderModsView(state){
             : '필수 모드는 관리자가 지정하며 끌 수 없습니다. 모드를 끌 때는 함께 사용하는 모드의 의존성도 확인해 주세요.' }),
         el('p', { className: 'mods-feedback mods-feedback--error', text: state.modsError ?? '', attrs: { role: 'alert', hidden: state.modsError ? null : '' } }),
         el('p', { className: 'mods-feedback', text: state.modsNotice, attrs: { role: 'status' } }),
+        el('p', {
+            className: state.modrinthDownload?.status === 'error' ? 'mods-feedback mods-feedback--error' : 'mods-feedback',
+            text: state.modrinthDownload?.message,
+            attrs: { id: 'mods-download-status', role: 'status' }
+        }),
         el('div', { attrs: { 'aria-busy': String(state.modsLoading), 'aria-label': '설치된 모드 목록' } },
             filtered.length > 0
                 ? el('ul', { className: 'mods-list' }, filtered.map((mod, index) => modRow(mod, state, index)))

@@ -58,5 +58,10 @@ fn main() {
     )
     .unwrap();
     #[cfg(windows)]
-    tauri_build::build();
+    {
+        tauri_build::build();
+        // The WebView2 smoke test also needs the Common Controls v6 manifest.
+        let out = std::env::var("OUT_DIR").unwrap();
+        println!("cargo:rustc-link-arg-examples={out}/resource.lib");
+    }
 }

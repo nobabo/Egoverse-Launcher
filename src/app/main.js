@@ -644,6 +644,14 @@ async function handleDelegatedViewClick(event){
         case 'mods-refresh-button':
             await modsController.refreshMods()
             break
+        case 'mods-modrinth-button':
+            target.disabled = true
+            try {
+                await window.egoverseLauncher.openModrinth(target.dataset.modrinthUrl)
+            } finally {
+                target.disabled = false
+            }
+            break
         case 'sign-in-button':
             await handleSignIn()
             break
@@ -781,7 +789,8 @@ async function initialize(){
     const [bootstrap, windowState] = await Promise.all([
         window.egoverseLauncher.getBootstrap(),
         window.egoverseLauncher.getWindowState(),
-        window.egoverseLauncher.onLaunchStateChanged(launcherController.handleLaunchStateChanged)
+        window.egoverseLauncher.onLaunchStateChanged(launcherController.handleLaunchStateChanged),
+        window.egoverseLauncher.onModrinthDownloadStatus(modsController.handleModrinthDownloadStatus)
     ])
     await launcherController.refreshMinecraftLaunchState()
     state.bootstrap = bootstrap

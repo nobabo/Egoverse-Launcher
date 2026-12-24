@@ -11,6 +11,7 @@ export default [
         ignores: [
             '.files/**',
             '.tmp/**',
+            'jade-client/build/**',
             '.workers/**',
             'workers/*/.wrangler/**',
             'workers/*/node_modules/**',

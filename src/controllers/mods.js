@@ -56,5 +56,17 @@ export function createModsController({ state, render }){
         }
     }
 
-    return { refreshMods, toggleMod }
+    async function handleModrinthDownloadStatus(download){
+        state.modrinthDownload = download
+        if(state.activeView !== 'mods'){
+            return
+        }
+        if(download.status === 'installed' && download.folder === 'mods' && state.pendingAction == null){
+            await refreshMods()
+        } else {
+            render()
+        }
+    }
+
+    return { refreshMods, toggleMod, handleModrinthDownloadStatus }
 }
