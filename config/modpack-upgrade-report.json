@@ -21,7 +21,7 @@
     "sha256": true,
     "sha512": true,
     "fabricVersionPredicates": true,
-    "actualGameLoading": true,
+    "actualGameLoading": false,
     "actualServerConnection": false,
     "launcherPlayFlow": false
   },
@@ -689,22 +689,22 @@
     }
   ],
   "kokonutReleaseCheck": {
-    "checkedAt": "2026-12-24",
+    "checkedAt": "2026-12-25",
     "repository": "onestarluv/kokonut_client",
     "releasesUrl": "https://api.github.com/repos/onestarluv/kokonut_client/releases",
     "authenticated": true,
     "private": true,
     "releaseCount": 2,
-    "result": "Upstream 1.2.3 plus local lift-scroll and auto-reconnect additions.",
+    "result": "Upstream main (still 1.2.3) plus local lift-scroll and auto-reconnect additions.",
     "file": "mods/kokonut-client-1.2.3.jar",
     "version": "1.2.3",
-    "sha256": "ed841357bed5d9bf2bb5ce968eab1faa3a73d8174daee199ef3e0b7f0b65b596",
+    "sha256": "265ea2304e2e2dfd1009b7aacfe81e28472e702697d8a0424e84e020125a4c02",
     "fabricModId": "kokonut_client",
     "packMcmetaPresent": true,
     "originalJarPreserved": false,
     "clientRepository": "onestarluv/kokonut_client",
     "latestClientTag": "v1.2.2",
-    "commit": "1e8a803"
+    "commit": "a77dbf9"
   },
   "requiredMods": [
     "kokonut_client"
