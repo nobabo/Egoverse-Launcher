@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25",
+  "checkedAt": "2026-12-27",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
@@ -689,22 +689,22 @@
     }
   ],
   "kokonutReleaseCheck": {
-    "checkedAt": "2026-12-25",
+    "checkedAt": "2026-12-27",
     "repository": "onestarluv/kokonut_client",
     "releasesUrl": "https://api.github.com/repos/onestarluv/kokonut_client/releases",
     "authenticated": true,
     "private": true,
     "releaseCount": 2,
-    "result": "Upstream main (still 1.2.3) plus local lift-scroll and auto-reconnect additions.",
+    "result": "Upstream main (still 1.2.3) plus local auto-reconnect addition and Egoverse Jade label.",
     "file": "mods/kokonut-client-1.2.3.jar",
     "version": "1.2.3",
-    "sha256": "265ea2304e2e2dfd1009b7aacfe81e28472e702697d8a0424e84e020125a4c02",
+    "sha256": "cd98530096921e075cad854a7ee7e2ff2b8a37fdc520d3f5d8eaa5c6a26d4f95",
     "fabricModId": "kokonut_client",
     "packMcmetaPresent": true,
     "originalJarPreserved": false,
     "clientRepository": "onestarluv/kokonut_client",
     "latestClientTag": "v1.2.2",
-    "commit": "a77dbf9"
+    "commit": "0ba1745"
   },
   "requiredMods": [
     "kokonut_client"

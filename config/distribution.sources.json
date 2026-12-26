@@ -3,8 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.10",
-  "sequence": 16,
+  "releaseTag": "1.0.11",
+  "sequence": 17,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -1625,9 +1625,9 @@
       "targetPath": "mods/kokonut-client-1.2.3.jar",
       "kind": "mod",
       "required": true,
-      "size": 186950,
-      "sha256": "265ea2304e2e2dfd1009b7aacfe81e28472e702697d8a0424e84e020125a4c02",
-      "sha512": "0958084534c7ec5cdabb271893e9d55c86f0261bf333f1faae505e4e1e05f2dca391956a6c87ea6bbe0ad3fed70f1f900e5d017ca2c7c6131c09edc526a136db",
+      "size": 188026,
+      "sha256": "cd98530096921e075cad854a7ee7e2ff2b8a37fdc520d3f5d8eaa5c6a26d4f95",
+      "sha512": "d8a6c4b790a04b6ed58ee69eced6e24cd0dff6bf79a3a3e399da03ab886efb96d00efdc5f50a169a288780fe778ac2688abdb6c221f07c21b645581d62821943",
       "license": "All-Rights-Reserved"
     }
   ]

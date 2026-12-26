@@ -84,7 +84,7 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 
 ## 광산 Jade 연동
 
-[Jade 26.3.5](https://modrinth.com/mod/jade/version/71CTWqdE)는 선택 모드입니다. 광산 블록 이름은 흰색, Nexo ID는 파란색으로 표시합니다. 연동 기능은 Kokonut Client에 포함되어 있으니 예전 별도 `kokonut-mine-jade` JAR은 mods 폴더에서 빼 주세요. Jade를 꺼도 광산 소리블록의 깜빡임 방지는 동작합니다.
+[Jade 26.3.5](https://modrinth.com/mod/jade/version/71CTWqdE)는 선택 모드입니다. 광산 블록 이름은 흰색으로, 그 아래 출처는 파란색 `Egoverse`로 표시합니다. 연동 기능은 Kokonut Client에 포함되어 있으니 예전 별도 `kokonut-mine-jade` JAR은 mods 폴더에서 빼 주세요. Jade를 꺼도 광산 소리블록의 깜빡임 방지는 동작합니다.
 
 서버의 Kokonut_Mine이 접속과 Nexo 갱신 때 `kokonut:mine_jade` 채널로 블록 상태, ID, 모델, 표시 이름을 보냅니다. 클라이언트는 정확히 일치하는 상태에만 정보를 표시하고 접속 종료 시 목록을 비웁니다. 광산의 줄 위치는 전송하지 않습니다. 아이콘에는 서버 리소스팩이 필요합니다.
 
@@ -110,5 +110,7 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 2026-12-24 확인: 최신 릴리스는 `v1.2.2`이고 `main` 커밋 `1e8a803`이 1.2.3입니다. 1.2.3에 로컬 수정인 승강기 스크롤과 자동 재접속을 합쳐 빌드한 `kokonut-client-1.2.3.jar`(SHA-256 `ed841357bed5d9bf2bb5ce968eab1faa3a73d8174daee199ef3e0b7f0b65b596`)를 1.0.8(sequence 14)에 포함했습니다. 원본 1.2.3으로 교체하면 두 기능이 빠지므로, 다음 버전에서도 `Client` 저장소에서 합쳐 빌드합니다.
 
 2026-12-25 확인: `main`이 `a77dbf9`까지 진행됐고 버전 번호는 1.2.3 그대로입니다. 같은 로컬 수정을 합쳐 빌드한 `kokonut-client-1.2.3.jar`(SHA-256 `265ea2304e2e2dfd1009b7aacfe81e28472e702697d8a0424e84e020125a4c02`)를 1.0.10(sequence 16)에 포함했습니다. 파일명이 1.0.8·1.0.9와 같으므로 해시로 구분합니다.
+
+2026-12-27 확인: 승강기 스크롤이 `main`에 병합됐고, `0ba1745`에서 웨이스톤 목록까지 넓어졌습니다. 버전 번호는 1.2.3 그대로입니다. 로컬 수정인 자동 재접속과 Jade 출처 문구를 합쳐 빌드한 `kokonut-client-1.2.3.jar`(SHA-256 `cd98530096921e075cad854a7ee7e2ff2b8a37fdc520d3f5d8eaa5c6a26d4f95`)를 1.0.11(sequence 17)에 포함했습니다.
 
 향후 릴리스는 `gh api repos/onestarluv/kokonut_client/releases`로 확인합니다. 호환되는 새 JAR이 나오면 인증된 GitHub에서 내려받아 `config/mods`의 사본을 교체하고, `distribution.sources.json`의 `sourcePath`, `targetPath`, 버전·해시·크기를 함께 갱신합니다. `sourceType: bundled` 파일도 해시를 확인한 뒤 `mods.zip`에 포함하므로 일반 사용자에게 GitHub 인증 정보를 전달하지 않습니다. 로컬 사본의 버전을 영구 고정하지 않습니다.

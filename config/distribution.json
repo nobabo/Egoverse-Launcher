@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 16,
-  "releaseTag": "1.0.10",
-  "launcherVersion": "1.0.10",
+  "sequence": 17,
+  "releaseTag": "1.0.11",
+  "launcherVersion": "1.0.11",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.10",
+      "version": "1.0.11",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.10",
+          "version": "1.0.11",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.10/mods.zip",
-          "size": 52547917,
-          "sha256": "1b2c639622e4de45c835a82e3245b1c28982c628a79459ef6caf32f229a5a670"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/mods.zip",
+          "size": 52548863,
+          "sha256": "00219298ad1f2cef55de9590bfe801f8bd1962275a6087ee3e72ae0253306921"
         },
         "config": {
-          "version": "1.0.10",
+          "version": "1.0.11",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.10/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.10",
+          "version": "1.0.11",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.10/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.10",
+        "version": "1.0.11",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2824,8 +2824,8 @@
             "path": "mods/kokonut-client-1.2.3.jar",
             "kind": "mod",
             "required": true,
-            "size": 186950,
-            "sha256": "265ea2304e2e2dfd1009b7aacfe81e28472e702697d8a0424e84e020125a4c02",
+            "size": 188026,
+            "sha256": "cd98530096921e075cad854a7ee7e2ff2b8a37fdc520d3f5d8eaa5c6a26d4f95",
             "title": "Kokonut Client",
             "projectUrl": "https://github.com/onestarluv/kokonut_client"
           }
