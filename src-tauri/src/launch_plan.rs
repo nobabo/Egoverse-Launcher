@@ -404,7 +404,7 @@ pub(crate) fn build_launch_arguments(
             server_manifest
                 .pointer("/java/recommendedRamMb")
                 .and_then(Value::as_u64)
-                .unwrap_or(8192)
+                .unwrap_or(6144)
         });
     let mut args = Vec::new();
 

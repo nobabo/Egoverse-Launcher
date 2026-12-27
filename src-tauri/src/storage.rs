@@ -543,6 +543,13 @@ fn migrate_seeded_server_manifest(
         SERVER_MANIFEST_VERSION_KEY.to_string(),
         json!(embedded_version),
     );
+    if seeded_version < 4 && embedded_version >= 4 {
+        if let Some(recommended) = migrated.pointer_mut("/java/recommendedRamMb") {
+            if recommended.as_u64() == Some(8192) {
+                *recommended = embedded["java"]["recommendedRamMb"].clone();
+            }
+        }
+    }
     if let Some(args) = migrated
         .pointer_mut("/launch/jvmArgs")
         .and_then(Value::as_array_mut)
@@ -607,7 +614,7 @@ pub(crate) fn default_user_config() -> Value {
         "settings": {
             "dataDirectory": default_data_directory().to_string_lossy(),
             "allowPrerelease": false,
-            "maxRamMb": 8192,
+            "maxRamMb": 6144,
             "gameResolution": "default",
             "extraJvmArgs": [],
             "extraGameArgs": []
@@ -1146,6 +1153,19 @@ mod user_config_migration_tests {
     }
 
     #[test]
+    fn migrates_only_the_old_default_recommended_ram() {
+        let embedded = read_embedded_json_file("config/server.manifest.json").unwrap();
+        assert_eq!(embedded["java"]["recommendedRamMb"], 6144);
+        assert_eq!(default_user_config()["settings"]["maxRamMb"], 6144);
+        for (current, expected) in [(8192, 6144), (10240, 10240)] {
+            let seeded = json!({"configVersion": 3, "java": {"recommendedRamMb": current}});
+            let (migrated, changed) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
+            assert!(changed);
+            assert_eq!(migrated["java"]["recommendedRamMb"], expected);
+        }
+    }
+
+    #[test]
     fn migrates_only_legacy_server_jvm_defaults() {
         let embedded = read_embedded_json_file("config/server.manifest.json").unwrap();
         for old_version in [None, Some(1)] {
@@ -1160,7 +1180,7 @@ mod user_config_migration_tests {
             let (migrated, changed) = migrate_seeded_server_manifest(&embedded, &seeded).unwrap();
             assert!(changed);
             seeded["launch"]["jvmArgs"] = json!(["-Xms512M", "-Dcustom=one two", "-Xms4G"]);
-            seeded["configVersion"] = json!(3);
+            seeded["configVersion"] = json!(4);
             assert_eq!(migrated, seeded);
             assert_eq!(
                 migrate_seeded_server_manifest(&embedded, &seeded).unwrap(),
@@ -1169,7 +1189,7 @@ mod user_config_migration_tests {
         }
 
         let newer =
-            json!({"configVersion": 3, "launch": {"jvmArgs": ["-Xms2G", "-XX:+AlwaysPreTouch"]}});
+            json!({"configVersion": 4, "launch": {"jvmArgs": ["-Xms2G", "-XX:+AlwaysPreTouch"]}});
         assert_eq!(
             migrate_seeded_server_manifest(&embedded, &newer).unwrap(),
             (newer, false)

@@ -1,4 +1,4 @@
-export const DEFAULT_RAM_GB = 8
+export const DEFAULT_RAM_GB = 6
 export const DEFAULT_GAME_RESOLUTION = 'default'
 
 const MEMORY_SLIDER_MAX_GB = 32

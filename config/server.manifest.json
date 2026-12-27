@@ -1,18 +1,18 @@
 {
-    "configVersion": 3,
+    "configVersion": 4,
     "name": "에고버스",
     "address": "gomsv.kr",
     "minecraftVersion": "26.3",
     "java": {
         "requiredMajorVersion": 25,
         "minimumRamMb": 4096,
-        "recommendedRamMb": 8192
+        "recommendedRamMb": 6144
     },
     "launch": {
         "workingDirectory": "instances/egoverse",
         "jvmArgs": [
             "-Xms512M",
-            "-Xmx8G",
+            "-Xmx6G",
             "-XX:+UseG1GC",
             "-XX:+UseCompactObjectHeaders",
             "-XX:MetaspaceSize=192M",
