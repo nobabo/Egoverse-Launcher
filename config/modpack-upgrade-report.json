@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-27",
+  "checkedAt": "2026-12-28",
   "fromMinecraftVersion": "1.21.11",
   "minecraftVersion": "26.3",
   "loaderVersion": "0.20.1",
   "javaMajorVersion": 25,
-  "originalModCount": 66,
-  "upgraded": 61,
+  "originalModCount": 64,
+  "upgraded": 59,
   "removed": 5,
   "addedDependencies": [
     {
@@ -16,12 +16,12 @@
       "source": "https://modrinth.com/mod/mezzconfig/version/mMKDfHk4"
     }
   ],
-  "totalMods": 65,
+  "totalMods": 63,
   "verification": {
     "sha256": true,
     "sha512": true,
     "fabricVersionPredicates": true,
-    "actualGameLoading": false,
+    "actualGameLoading": true,
     "actualServerConnection": false,
     "launcherPlayFlow": false
   },
@@ -489,16 +489,6 @@
       "source": "https://modrinth.com/mod/obe/version/aThHTQ6w"
     },
     {
-      "slug": "overflowing-bars",
-      "title": "Overflowing Bars",
-      "previousFile": "OverflowingBars-v21.11.0-mc1.21.11-Fabric.jar",
-      "status": "upgraded",
-      "version": "26.3.0",
-      "file": "mods/overflowingbars-v26.3.0-mc26.3.x+fabric.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/overflowing-bars/versions?g=26.3&l=fabric"
-    },
-    {
       "slug": "particle-core",
       "title": "Particle Core",
       "previousFile": "particle_core-0.3.2+1.21.11.jar",
@@ -517,16 +507,6 @@
       "file": "mods/Prism-26.3-fabric-1.1.3.jar",
       "releaseType": "release",
       "source": "https://modrinth.com/mod/prism-lib/versions?g=26.3&l=fabric"
-    },
-    {
-      "slug": "puzzles-lib",
-      "title": "Puzzles Lib",
-      "previousFile": "puzzleslib-v26.3.17-mc26.3.x+fabric.jar",
-      "status": "upgraded",
-      "version": "26.3.19",
-      "file": "mods/puzzleslib-v26.3.19-mc26.3.x+fabric.jar",
-      "releaseType": "release",
-      "source": "https://modrinth.com/mod/puzzles-lib/versions?g=26.3&l=fabric"
     },
     {
       "slug": "reeses-sodium-options",
@@ -709,7 +689,7 @@
   "requiredMods": [
     "kokonut_client"
   ],
-  "optionalModCount": 64,
+  "optionalModCount": 62,
   "addedMods": [
     {
       "slug": "modernfix-mvus",

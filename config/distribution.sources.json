@@ -3,8 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.11",
-  "sequence": 17,
+  "releaseTag": "1.0.12",
+  "sequence": 18,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -1157,29 +1157,6 @@
       "required": false
     },
     {
-      "projectId": "XD7XOrAF",
-      "slug": "overflowing-bars",
-      "title": "Overflowing Bars",
-      "versionId": "ZHqDQjLH",
-      "version": "26.3.0",
-      "releaseType": "release",
-      "gameVersions": [
-        "26.3"
-      ],
-      "loaders": [
-        "fabric"
-      ],
-      "sourceUrl": "https://cdn.modrinth.com/data/XD7XOrAF/versions/ZHqDQjLH/overflowingbars-v26.3.0-mc26.3.x%2Bfabric.jar",
-      "targetPath": "mods/overflowingbars-v26.3.0-mc26.3.x+fabric.jar",
-      "kind": "mod",
-      "size": 88306,
-      "sha256": "f1e2b6f718cdf4d7a068bf929d6f894e7dbb7cfce0e801ff7144f700028688b5",
-      "sha512": "afb3597a47618c7b7395418322271c0500f2c438f7fe97e4b107c745f9e035a18701309ddbf61244f072dbc83b41c90fbb7eadf68d921a356cd84e96560ff48d",
-      "license": "MPL-2.0",
-      "addedDependency": false,
-      "required": false
-    },
-    {
       "projectId": "RSeLon5O",
       "slug": "particle-core",
       "title": "Particle Core",
@@ -1223,29 +1200,6 @@
       "sha256": "2abadba0325de2e50d428f6275d7c21a67c6b4a3fa3020f06c127f0523e0dbb5",
       "sha512": "fe6c9760c85ca6157e3219b1d61004ab8b2190a5ae9ccd1475a4ed2eec121dcf6c02883bb7575b4a31667c4f2d477d92081656c582f5274ee85a262fa9fb874f",
       "license": "CC-BY-NC-ND-4.0",
-      "addedDependency": false,
-      "required": false
-    },
-    {
-      "projectId": "QAGBst4M",
-      "slug": "puzzles-lib",
-      "title": "Puzzles Lib",
-      "versionId": "DD11hxwX",
-      "version": "26.3.19",
-      "releaseType": "release",
-      "gameVersions": [
-        "26.3"
-      ],
-      "loaders": [
-        "fabric"
-      ],
-      "sourceUrl": "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar",
-      "targetPath": "mods/puzzleslib-v26.3.19-mc26.3.x+fabric.jar",
-      "kind": "mod",
-      "size": 1097860,
-      "sha256": "b62a832449faeddf8025813514c746104420cd6e7fd17ac758d190866039906b",
-      "sha512": "fe974d66f6ab0390de5f1893e13abcfb5566430c7d188f3a38f034b8d3ffc8d004ea8335b472085a4b19313085474f7d4aa471d628774122feb6c1546bd940f9",
-      "license": "MPL-2.0",
       "addedDependency": false,
       "required": false
     },

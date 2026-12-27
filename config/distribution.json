@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 17,
-  "releaseTag": "1.0.11",
-  "launcherVersion": "1.0.11",
+  "sequence": 18,
+  "releaseTag": "1.0.12",
+  "launcherVersion": "1.0.12",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.11",
+      "version": "1.0.12",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.11",
+          "version": "1.0.12",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/mods.zip",
-          "size": 52548863,
-          "sha256": "00219298ad1f2cef55de9590bfe801f8bd1962275a6087ee3e72ae0253306921"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/mods.zip",
+          "size": 51553366,
+          "sha256": "651014ca277b414c8e1c068553d2d9fdac16c411075b2d80200b5329a5127137"
         },
         "config": {
-          "version": "1.0.11",
+          "version": "1.0.12",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.11",
+          "version": "1.0.12",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.11/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.11",
+        "version": "1.0.12",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2650,15 +2650,6 @@
             "projectUrl": "https://modrinth.com/mod/AtOSAunf"
           },
           {
-            "path": "mods/overflowingbars-v26.3.0-mc26.3.x+fabric.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 88306,
-            "sha256": "f1e2b6f718cdf4d7a068bf929d6f894e7dbb7cfce0e801ff7144f700028688b5",
-            "title": "Overflowing Bars",
-            "projectUrl": "https://modrinth.com/mod/XD7XOrAF"
-          },
-          {
             "path": "mods/particle_core-0.3.3+fix1+26.2.jar",
             "kind": "mod",
             "required": false,
@@ -2675,15 +2666,6 @@
             "sha256": "2abadba0325de2e50d428f6275d7c21a67c6b4a3fa3020f06c127f0523e0dbb5",
             "title": "Prism",
             "projectUrl": "https://modrinth.com/mod/1OE8wbN0"
-          },
-          {
-            "path": "mods/puzzleslib-v26.3.19-mc26.3.x+fabric.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 1097860,
-            "sha256": "b62a832449faeddf8025813514c746104420cd6e7fd17ac758d190866039906b",
-            "title": "Puzzles Lib",
-            "projectUrl": "https://modrinth.com/mod/QAGBst4M"
           },
           {
             "path": "mods/reeses-sodium-options-fabric-2.2.9+mc26.3.jar",

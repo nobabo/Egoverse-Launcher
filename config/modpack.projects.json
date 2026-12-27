@@ -285,12 +285,6 @@
       "title": "Optimized Block Entities [OBE]"
     },
     {
-      "slug": "overflowing-bars",
-      "projectId": "XD7XOrAF",
-      "previousFile": "OverflowingBars-v21.11.0-mc1.21.11-Fabric.jar",
-      "title": "Overflowing Bars"
-    },
-    {
       "slug": "particle-core",
       "projectId": "RSeLon5O",
       "previousFile": "particle_core-0.3.2+1.21.11.jar",
@@ -301,12 +295,6 @@
       "projectId": "1OE8wbN0",
       "previousFile": "Prism-1.21.11-fabric-1.1.0.jar",
       "title": "Prism"
-    },
-    {
-      "slug": "puzzles-lib",
-      "projectId": "QAGBst4M",
-      "previousFile": "PuzzlesLib-v21.11.13-mc1.21.11-Fabric.jar",
-      "title": "Puzzles Lib"
     },
     {
       "slug": "reeses-sodium-options",
