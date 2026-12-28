@@ -70,7 +70,7 @@ pub(crate) async fn open_notice_media(
         "notice-image-"
     };
     let label = format!("{prefix}{}", NEXT_WINDOW_ID.fetch_add(1, Ordering::Relaxed));
-    let dev_url = app.config().build.dev_url.clone();
+
     WebviewWindowBuilder::new(app, label, WebviewUrl::App("notice-media.html".into()))
         .title(title)
         .inner_size(1040.0, 700.0)
@@ -81,16 +81,10 @@ pub(crate) async fn open_notice_media(
         .minimizable(true)
         .maximizable(true)
         .data_directory(local_webview_data_directory().map_err(command_error)?)
-        .on_navigation(move |target| {
-            let local = matches!(
-                (target.scheme(), target.host_str()),
-                ("http" | "https", Some("tauri.localhost")) | ("tauri", Some("localhost"))
-            ) && target.port().is_none();
-            let dev = dev_url
-                .as_ref()
-                .is_some_and(|base| target.origin() == base.origin());
-            (local || dev) && target.path() == "/notice-media.html"
-        })
+        .on_navigation(crate::app_page_navigation(
+            "/notice-media.html",
+            app.config().build.dev_url.as_ref(),
+        ))
         .initialization_script(init)
         .build()
         .map_err(command_error)?;

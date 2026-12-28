@@ -61,6 +61,77 @@ mod startup_context;
 mod window_power;
 use startup_context::*;
 
+fn app_page_navigation(
+    page: &'static str,
+    dev_url: Option<&Url>,
+) -> impl Fn(&Url) -> bool + 'static {
+    // Tauri serves frontendDist on a per-run loopback port during development.
+    let dev_origin = dev_url
+        .filter(|base| {
+            tauri::is_dev()
+                && matches!(base.scheme(), "http" | "https")
+                && matches!(base.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"))
+        })
+        .map(Url::origin);
+
+    move |target| {
+        if target.path() != page || !target.username().is_empty() || target.password().is_some() {
+            return false;
+        }
+        let bundled = matches!(
+            (target.scheme(), target.host_str()),
+            ("http" | "https", Some("tauri.localhost")) | ("tauri", Some("localhost"))
+        ) && target.port().is_none();
+        bundled
+            || dev_origin
+                .as_ref()
+                .is_some_and(|origin| *origin == target.origin())
+    }
+}
+
+#[test]
+fn main_navigation_accepts_only_the_configured_dev_server_and_page() {
+    let base = Url::parse("http://127.0.0.1:1430").unwrap();
+    let allow = app_page_navigation("/landing.html", Some(&base));
+    assert_eq!(allow(&base.join("landing.html").unwrap()), tauri::is_dev());
+    for url in [
+        "http://127.0.0.1:1431/landing.html",
+        "https://127.0.0.1:1430/landing.html",
+        "http://localhost:1430/landing.html",
+        "http://127.0.0.1:1430/notice-media.html",
+        "http://user@127.0.0.1:1430/landing.html",
+    ] {
+        assert!(!allow(&Url::parse(url).unwrap()), "{url}");
+    }
+
+    let remote = Url::parse("https://example.org/").unwrap();
+    let allow = app_page_navigation("/landing.html", Some(&remote));
+    assert!(!allow(&remote.join("landing.html").unwrap()));
+}
+
+#[test]
+fn bundled_navigation_keeps_launcher_pages_separate() {
+    let main = app_page_navigation("/landing.html", None);
+    let media = app_page_navigation("/notice-media.html", None);
+    for base in [
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+        "tauri://localhost",
+    ] {
+        let base = Url::parse(base).unwrap();
+        let landing = base.join("landing.html").unwrap();
+        let notice = base.join("notice-media.html").unwrap();
+        assert!(main(&landing) && !media(&landing));
+        assert!(media(&notice) && !main(&notice));
+    }
+    assert!(!main(
+        &Url::parse("http://127.0.0.1:1430/landing.html").unwrap()
+    ));
+    assert!(!main(
+        &Url::parse("http://tauri.localhost:1430/landing.html").unwrap()
+    ));
+}
+
 fn command_allowed(label: &str, command: &str) -> bool {
     match command {
         "prepare_notice_video" => label.starts_with("notice-video-"),
@@ -112,13 +183,10 @@ pub fn run() {
 
             let main_window = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
                 .data_directory(data_directory)
-                .on_navigation(|url| {
-                    matches!(
-                        (url.scheme(), url.host_str()),
-                        ("http" | "https", Some("tauri.localhost")) | ("tauri", Some("localhost"))
-                    ) && url.port().is_none()
-                        && url.path() == "/landing.html"
-                })
+                .on_navigation(app_page_navigation(
+                    "/landing.html",
+                    app.config().build.dev_url.as_ref(),
+                ))
                 .initialization_script(startup_context_script())
                 .build()?;
             main_window.show()?;
