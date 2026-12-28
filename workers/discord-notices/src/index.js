@@ -18,15 +18,14 @@ const FEED_SOURCES = new Map([
     ['/notices/preview', [{ binding: 'DISCORD_PREVIEW_CHANNEL_ID', label: '미리보기' }]]
 ])
 
-function applyCorsHeaders(headers) {
-    headers.set('access-control-allow-origin', '*')
-    headers.set('access-control-allow-methods', 'GET, OPTIONS')
-    headers.set('access-control-allow-headers', 'content-type')
-}
+const LAUNCHER_ORIGINS = new Set(['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'])
+const MAX_COMPONENT_DEPTH = 8
+const RASTER_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'])
+
 function jsonResponse(payload, init = {}) {
     const headers = new Headers(init.headers)
     headers.set('content-type', 'application/json; charset=utf-8')
-    applyCorsHeaders(headers)
+    headers.set('x-content-type-options', 'nosniff')
 
     return new Response(JSON.stringify(payload), {
         ...init,
@@ -80,7 +79,7 @@ function discordMediaUrl(value) {
         !url.username && !url.password && !url.port ? url : null
 }
 
-function normalizeMedia(item, assumeImage = false) {
+function normalizeMedia(item) {
     const url = discordMediaUrl(item?.url) ?? discordMediaUrl(item?.proxy_url)
     if (url == null) {
         return null
@@ -90,8 +89,9 @@ function normalizeMedia(item, assumeImage = false) {
     const filename = firstText(item.filename, url.pathname)
     const isMp4 = contentType === 'video/mp4' ||
         ((!contentType || contentType === 'application/octet-stream') && /\.mp4$/i.test(filename))
-    const isImage = contentType.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif)$/i.test(filename) ||
-        (assumeImage && !contentType)
+    if (/\.svgz?$/i.test(filename) || /\.svgz?$/i.test(url.pathname)) return null
+    const isImage = RASTER_MIME_TYPES.has(contentType) ||
+        ((!contentType || contentType === 'application/octet-stream') && /\.(png|jpe?g|webp|gif|avif)$/i.test(filename))
 
     if (!isMp4 && !isImage) {
         return null
@@ -124,8 +124,8 @@ function embedBody(embed) {
     return firstText(embed.description, fieldText, embed.title)
 }
 
-function componentText(component) {
-    if (component == null || typeof component !== 'object') {
+function componentText(component, depth = 0) {
+    if (depth >= MAX_COMPONENT_DEPTH || component == null || typeof component !== 'object') {
         return ''
     }
 
@@ -137,14 +137,14 @@ function componentText(component) {
         component.description
     )
     const childText = Array.isArray(component.components)
-        ? component.components.map(componentText).filter(Boolean).join('\n')
+        ? component.components.map(child => componentText(child, depth + 1)).filter(Boolean).join('\n')
         : ''
 
     return firstText(ownText, childText)
 }
 
-function componentMedia(component) {
-    if (component == null || typeof component !== 'object') {
+function componentMedia(component, depth = 0) {
+    if (depth >= MAX_COMPONENT_DEPTH || component == null || typeof component !== 'object') {
         return []
     }
 
@@ -154,9 +154,9 @@ function componentMedia(component) {
         component.accessory
     ]
     return [
-        normalizeMedia(component.media, true),
+        normalizeMedia(component.media),
         normalizeMedia(component.file),
-        ...children.flatMap(componentMedia)
+        ...children.flatMap(child => componentMedia(child, depth + 1))
     ].filter(Boolean)
 }
 
@@ -185,7 +185,7 @@ function messageBody(message) {
     for (const source of messageSources(message)) {
         const embed = source.embeds?.[0]
         const componentTexts = Array.isArray(source.components)
-            ? source.components.map(componentText).filter(Boolean).join('\n')
+            ? source.components.map(component => componentText(component)).filter(Boolean).join('\n')
             : ''
         const pollText = firstText(source.poll?.question?.text)
         const body = firstText(source.content, embedBody(embed), componentTexts, pollText)
@@ -225,9 +225,9 @@ function messageMedia(message) {
         const media = [
             ...(source.attachments ?? []).map((attachment) => normalizeMedia(attachment)),
             ...(source.embeds ?? []).map((embed) =>
-                normalizeMedia(embed?.video) ?? normalizeMedia(embed?.image, true) ?? normalizeMedia(embed?.thumbnail, true)
+                normalizeMedia(embed?.video) ?? normalizeMedia(embed?.image) ?? normalizeMedia(embed?.thumbnail)
             ),
-            ...(source.components ?? []).flatMap(componentMedia)
+            ...(source.components ?? []).flatMap(component => componentMedia(component))
         ].filter(Boolean)
 
         if (media.length > 0) {
@@ -364,10 +364,11 @@ async function cachedChannelNotices(request, env, path, { binding, label }, limi
             payload: { notices: [], error: 'Discord notices are temporarily unavailable.' }
         }
     }
+    const retrySeconds = Number(result.retryAfter)
     const ttl = result.ok
         ? Math.min(positiveInteger(env.CACHE_TTL_SECONDS, 60), 3600)
         : result.status === 429
-          ? Math.min(positiveInteger(result.retryAfter, 60), 3600)
+          ? (Number.isFinite(retrySeconds) && retrySeconds > 0 ? Math.min(Math.ceil(retrySeconds), 3600) : 60)
           : 5
     const headers = { 'cache-control': `public, max-age=${ttl}` }
     if (!result.ok) {
@@ -423,44 +424,59 @@ async function handleNotices(request, env, path, sources) {
 
 export default {
     async fetch(request, env) {
-        if (request.method === 'OPTIONS') {
-            const headers = new Headers()
-            applyCorsHeaders(headers)
-            return new Response(null, { status: 204, headers })
+        const origin = request.headers.get('origin')
+        if (origin !== null && !LAUNCHER_ORIGINS.has(origin)) {
+            return jsonResponse({ error: 'Origin not allowed.' }, { status: 403, headers: { 'cache-control': 'no-store', vary: 'Origin' } })
         }
-
-        const url = new URL(request.url)
-
-        if (request.method !== 'GET') {
-            return jsonResponse({ error: 'Method not allowed.' }, { status: 405 })
+        const response = request.method === 'OPTIONS'
+            ? new Response(null, { status: 204 })
+            : await handleRequest(request, env)
+        // Decorate a copy after cache lookup. Shared Discord responses must not carry a caller's origin.
+        const headers = new Headers(response.headers)
+        headers.delete('access-control-allow-origin')
+        headers.set('x-content-type-options', 'nosniff')
+        headers.append('vary', 'Origin')
+        if (origin !== null) {
+            headers.set('access-control-allow-origin', origin)
+            headers.set('access-control-allow-methods', 'GET, OPTIONS')
+            headers.set('access-control-allow-headers', 'content-type')
         }
-
-        if (url.pathname === '/' || url.pathname === '/health') {
-            const bundled = env.NOTICE_SOURCE === 'bundled'
-            const configured =
-                bundled ||
-                Boolean(
-                    env.DISCORD_BOT_TOKEN &&
-                    env.DISCORD_CHANNEL_ID &&
-                    env.DISCORD_GUILD_ID &&
-                    env.NOTICE_UPSTREAM_LIMITER
-                )
-            return jsonResponse(
-                {
-                    ok: configured,
-                    source: bundled ? 'egoverse' : 'discord',
-                    configured,
-                    ...(bundled ? {} : { guildId: env.DISCORD_GUILD_ID, channelId: env.DISCORD_CHANNEL_ID })
-                },
-                { status: configured ? 200 : 503, headers: { 'cache-control': 'no-store' } }
-            )
-        }
-
-        const sources = FEED_SOURCES.get(url.pathname)
-        if (sources != null) {
-            return handleNotices(request, env, url.pathname, sources)
-        }
-
-        return jsonResponse({ error: 'Not found.' }, { status: 404 })
+        return new Response(response.body, { status: response.status, headers })
     }
+}
+
+async function handleRequest(request, env) {
+    const url = new URL(request.url)
+
+    if (request.method !== 'GET') {
+        return jsonResponse({ error: 'Method not allowed.' }, { status: 405 })
+    }
+
+    if (url.pathname === '/' || url.pathname === '/health') {
+        const bundled = env.NOTICE_SOURCE === 'bundled'
+        const configured =
+            bundled ||
+            Boolean(
+                env.DISCORD_BOT_TOKEN &&
+                env.DISCORD_CHANNEL_ID &&
+                env.DISCORD_GUILD_ID &&
+                env.NOTICE_UPSTREAM_LIMITER
+            )
+        return jsonResponse(
+            {
+                ok: configured,
+                source: bundled ? 'egoverse' : 'discord',
+                configured,
+                ...(bundled ? {} : { guildId: env.DISCORD_GUILD_ID, channelId: env.DISCORD_CHANNEL_ID })
+            },
+            { status: configured ? 200 : 503, headers: { 'cache-control': 'no-store' } }
+        )
+    }
+
+    const sources = FEED_SOURCES.get(url.pathname)
+    if (sources != null) {
+        return handleNotices(request, env, url.pathname, sources)
+    }
+
+    return jsonResponse({ error: 'Not found.' }, { status: 404 })
 }

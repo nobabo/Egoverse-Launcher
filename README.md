@@ -51,7 +51,9 @@ pnpm build
 
 - `src/vendor/tauri`는 실행에 필요한 소스입니다. 삭제하지 않습니다.
 - `config/fabric-profile.snapshot.json`은 Rust 빌드 입력입니다. 원문 바이트를 보존하고 잠금파일과 함께 갱신합니다.
-- 번들 설정은 최초 기본값입니다. 기존 사용자 설정을 매 실행마다 덮어쓰지 않습니다.
+- 기존 사용자 설정과 게임 옵션은 유지합니다. 로컬 `app.config.json`과 `server.manifest.json`에서는 각각 표시 이름인 `productName`과 `name`만 읽어 적용합니다. 로그인 주소, 서버, 실행 인자와 작업 경로는 빌드에 포함된 설정에서 변경합니다.
+- 게임 저장 위치는 로컬 드라이브 아래의 일반 폴더로 지정합니다. 공유 경로, 장치 경로, 링크와 정션을 사용할 수 없습니다. 클라이언트 실행에는 서명된 Fabric 잠금 목록이 필요합니다. 실행 클래스와 인자는 해시를 확인한 Minecraft 및 Fabric 메타데이터에서 구성합니다.
+- 최대 메모리는 설정 화면에서 조절합니다. 추가 JVM 인자는 `-Xms`, `-Xss`와 일부 메모리·G1 옵션만 허용합니다. 전체 목록은 `src-tauri/src/commands.rs`의 `allowed_jvm_arg`에 있습니다. 게임 인자는 `--fullscreen`, `--disableMultiplayer`, `--disableChat`만 허용합니다. 이전에 저장한 인자가 거부되면 설정에서 해당 항목을 삭제하고 저장합니다.
 - 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 서버 팩과 같은 파일이며, 게임처럼 또렷하게 보이도록 글자 크기는 10px의 배수만 사용합니다(`src/styles/base/base.css`의 `--font-small`·`--font-text`·`--font-title`). 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
 - 개인키·토큰·로컬 설정·빌드 산출물은 커밋하지 않습니다. 인증 변경 시 PKCE, 로그 비밀정보 제거, DPAPI 복구, URL allowlist를 검토합니다.
 
@@ -63,7 +65,7 @@ pnpm build
 
 JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display.json`에서 모드 ID별 표시 정보를 보완합니다. Kokonut은 제공받은 원본 이미지 `src/assets/kokonut-mod.jpg`와 개발자 `Ping_Pong`을 사용합니다. 이 정보는 앱에 내장되며 원본 JAR이나 필수 정책을 수정하지 않습니다. EMF·ETF의 설명에 포함된 비표준 줄바꿈도 읽어 `Traben`과 JAR 내 아이콘을 표시합니다.
 
-**모드 폴더 열기**는 실제 게임 프로필의 `mods` 폴더를 엽니다. **모드린스에서 찾기**를 누르면 현재 Minecraft 버전과 Fabric이 선택된 검색 창이 열립니다. 이 창에서 개별 파일을 다운로드하면 모드는 `mods`, 셰이더는 `shaderpacks`, 리소스팩은 `resourcepacks`에 자동으로 추가됩니다. 게임이 실행 중이면 종료 후 추가됩니다. 의존 모드도 개별 파일로 다운로드할 수 있습니다.
+**모드 폴더 열기**는 현재 게임 프로필의 `mods` 폴더를 엽니다. **모드린스에서 찾기**는 현재 Minecraft 버전과 Fabric을 선택한 검색 창을 엽니다. 설치할 때마다 파일 이름과 출처를 확인하고 승인하세요. JAR은 게임에서 코드를 실행할 수 있습니다. 파일당 최대 128 MiB, 동시에 최대 두 건을 처리합니다. 모드는 `mods`, 셰이더는 `shaderpacks`, 리소스팩은 `resourcepacks`에 추가합니다. 게임 실행 중에는 종료 후 반영합니다.
 
 필수 여부는 **관리자 배포 설정**인 `config/distribution.sources.json`의 각 모드 항목에 `required`로 지정합니다.
 
@@ -78,9 +80,14 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 
 변경 후 `pnpm distribution:build --write`로 배포 manifest를 갱신하고 검증·재서명하여 새 배포로 내보냅니다. `distribution:sync:modpack`도 이 값을 보존합니다. **필수 모드 지정은 사용자 설정이나 IPC로 변경할 수 없으며, 백엔드는 서명 검증을 통과한 배포 목록만 사용합니다.** 사용자가 폴더에서 필수 파일을 끄거나 삭제해도 다음 게임 실행에서 검증·복구합니다. 배포 모드의 버전이 바뀌어도 Fabric 모드 ID가 같으면 선택 모드의 비활성화 설정을 이어받습니다.
 
-런처에도 `config/distribution.json`과 공개 서명 파일 `config/distribution.json.sig`를 함께 내장합니다. 기존 캐시의 sequence가 더 낮으면 같은 Minecraft/로더의 필수 정책만 내장 정책으로 보완합니다. 모드 목록·전환 명령·게임 실행이 모두 같은 정책을 사용하므로 구버전 캐시가 모든 모드를 다시 잠그지 않습니다. 더 최신인 원격 서명 정책은 그대로 따릅니다. 다운로드 URL·해시는 원격 배포의 값을 유지하며, 아직 원격 목록에 없는 내장 필수 JAR은 서명된 해시를 확인한 뒤 게임 준비 시 설치합니다. 로컬 사용자 설정 파일을 수정해 필수 정책을 바꿀 수는 없습니다.
+런처는 `config/distribution.json`과 공개 서명 `config/distribution.json.sig`를 함께 내장합니다. 내장 목록의 시퀀스와 이전에 적용한 시퀀스 중 큰 값이 하한입니다. 새 설치나 캐시 삭제 후에도 내장 목록보다 오래된 배포를 사용하지 않습니다. 더 높은 시퀀스의 검증된 캐시가 있으면 그 목록을 사용합니다. `config/distribution.sources.json`에서 `sourceType`이 `bundled`인 파일은 Rust 빌드에 포함됩니다.
 
-관리자 정책 변경 시 빌드 전에 `node .github/scripts/sign-distribution.mjs config/distribution.json <새 임시 서명 경로>`로 서명하고 검증한 공개 서명을 `config/distribution.json.sig`에 반영합니다. 개인키는 포함하지 않습니다. `config/distribution.sources.json`의 `sourceType: bundled` 파일은 Rust 빌드에서 함께 내장되므로, 향후 Kokonut 버전 교체 시 별도의 Rust 파일명 하드코딩을 바꿀 필요가 없습니다.
+## 배포 목록 갱신과 서명
+
+1. `config/distribution.sources.json`과 `config/distribution.json`의 `releaseTag`와 `sequence`를 함께 올립니다. Java만 갱신한 배포 1.0.13(시퀀스 19)은 Temurin 25.0.5.1+2를 사용하고 `archiveTag`와 `channels.stable.version`은 기존 압축 파일의 태그 1.0.12를 유지합니다. 압축 파일을 변경할 때는 `archiveTag`를 제거하고 콘텐츠 버전을 새 태그에 맞춥니다.
+2. 변경한 항목에 따라 `pnpm distribution:lock:runtime` 또는 `pnpm distribution:lock:minecraft`로 잠금 파일을 갱신합니다. `pnpm distribution:build`, `pnpm distribution:verify:runtime`, `pnpm distribution:verify:mods`로 검증합니다.
+3. 승인된 별도 서명 환경에서만 `DISTRIBUTION_ED25519_KEY_ID`와 `DISTRIBUTION_ED25519_PRIVATE_KEY_PKCS8_B64`를 서명 프로세스에 주입합니다. `node .github/scripts/sign-distribution.mjs config/distribution.json <새 서명 파일 경로>`를 실행합니다. 기존 로컬 DPAPI 키 파일은 자동으로 읽거나 삭제하지 않습니다. 운영자는 복구 가능 여부를 확인한 뒤 기존 키를 격리하거나 교체합니다.
+4. `node .github/scripts/verify-signed-distribution.mjs config/distribution.json <새 서명 파일 경로> <예상 태그>`로 검증한 서명을 `config/distribution.json.sig`에 반영합니다. `pnpm distribution:verify:signature`는 이 파일과 추적 중인 소스의 태그 및 시퀀스를 대조합니다. 태그 기반 CI에서는 GitHub 태그도 일치해야 합니다. 서명 후 JSON 바이트를 바꾸지 않습니다.
 
 ## 광산 Jade 연동
 
@@ -99,7 +106,7 @@ JAR 자체에 정보가 부족한 경우 관리자 소스인 `config/mod-display
 1. Minecraft/Fabric 호환 버전으로 JAR을 교체하고 중복 버전을 제거합니다. Modrinth 모드는 `.files/mods`, Kokonut Client는 `config/mods`의 원본과 아래 소스 설정을 함께 갱신합니다.
 2. `config/distribution.sources.json`, `config/distribution.json`의 버전·크기·해시와 변경 기록을 갱신합니다. GitHub 모드는 출처 검증·빌드 지원과 최종 `mods.zip` 포함 여부도 확인합니다.
 3. `pnpm distribution:verify:mods`, `pnpm distribution:build`를 실행하고 실제 게임 로딩·서버 접속을 별도로 확인합니다.
-4. 배포 manifest를 다시 서명합니다. 서명 후 JSON 바이트를 바꾸지 않습니다. 키는 `%APPDATA%/egoverse-launcher/secrets`에 보관합니다.
+4. 위의 **배포 목록 갱신과 서명** 절차로 다시 서명하고 검증합니다.
 
 확인 날짜·태그·파일명·해시를 기록하며, GitHub 조회 실패 시 최신 여부 미확인으로 남깁니다.
 

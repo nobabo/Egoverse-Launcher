@@ -165,6 +165,12 @@ pub(crate) fn parse_oauth_callback(
         });
     }
 
+    if !values.contains_key("error") {
+        return Err(AuthError::new(
+            "AUTH_REDIRECT_INVALID",
+            "로그인 응답 코드가 없습니다.",
+        ));
+    }
     if values.get("error").map(String::as_str) == Some("access_denied") {
         return Err(sign_in_cancelled());
     }
@@ -298,6 +304,7 @@ pub(crate) fn auth_http_client() -> Result<reqwest::blocking::Client, AuthError>
     reqwest::blocking::Client::builder()
         .connect_timeout(Duration::from_secs(AUTH_HTTP_CONNECT_TIMEOUT_SECONDS))
         .timeout(Duration::from_secs(AUTH_HTTP_REQUEST_TIMEOUT_SECONDS))
+        .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|error| AuthError::new("AUTH_CLIENT_FAILED", error.to_string()))
 }
@@ -531,7 +538,7 @@ pub(crate) fn microsoft_loopback_redirect_uri(app_config: &Value) -> Result<Stri
     if !is_external_loopback_redirect(&redirect_url) {
         return Err(AuthError::new(
             "AUTH_REDIRECT_INVALID",
-            "외부 브라우저 redirect는 http://localhost여야 합니다.",
+            "외부 브라우저 로그인에는 등록된 http://localhost 또는 http://127.0.0.1 주소가 필요합니다.",
         ));
     }
 
@@ -695,7 +702,7 @@ pub(crate) fn is_external_loopback_redirect(redirect_url: &Url) -> bool {
     redirect_url.scheme() == "http"
         && redirect_url.username().is_empty()
         && redirect_url.password().is_none()
-        && redirect_url.host_str() == Some("localhost")
+        && matches!(redirect_url.host_str(), Some("localhost" | "127.0.0.1"))
         && redirect_url.port().is_none()
         && redirect_url.path() == "/"
         && redirect_url.query().is_none()
@@ -704,16 +711,16 @@ pub(crate) fn is_external_loopback_redirect(redirect_url: &Url) -> bool {
 
 fn read_loopback_request(stream: &mut TcpStream) -> Result<Vec<u8>, AuthError> {
     const MAX_HEADER_BYTES: usize = 16 * 1024;
+    let deadline = Instant::now() + Duration::from_secs(2);
     stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
+        .set_write_timeout(Some(Duration::from_millis(500)))
         .map_err(|error| AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()))?;
-    stream
-        .set_write_timeout(Some(Duration::from_secs(5)))
-        .map_err(|error| AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()))?;
-
     let mut request = Vec::new();
     let mut chunk = [0_u8; 1024];
     while !request.windows(4).any(|window| window == b"\r\n\r\n") {
+        stream
+            .set_read_timeout(Some(deadline.saturating_duration_since(Instant::now())))
+            .map_err(|error| AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()))?;
         let count = stream
             .read(&mut chunk)
             .map_err(|error| AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()))?;
@@ -769,7 +776,10 @@ pub(crate) fn parse_loopback_request_url(
     }
 
     let expected_host = format!(
-        "localhost:{}",
+        "{}:{}",
+        expected_redirect
+            .host_str()
+            .ok_or_else(|| AuthError::new("AUTH_LOOPBACK_INVALID", "호스트가 없습니다."))?,
         expected_redirect
             .port()
             .ok_or_else(|| AuthError::new("AUTH_LOOPBACK_INVALID", "Loopback port가 없습니다."))?
@@ -835,19 +845,11 @@ async fn capture_authorization_code_external(
     if !is_external_loopback_redirect(&registered_redirect) {
         return Err(AuthError::new(
             "AUTH_REDIRECT_INVALID",
-            "외부 브라우저 redirect는 http://localhost여야 합니다.",
+            "외부 브라우저 로그인에는 등록된 http://localhost 또는 http://127.0.0.1 주소가 필요합니다.",
         ));
     }
 
-    let listener = TcpListener::bind(("127.0.0.1", 0))
-        .map_err(|error| AuthError::new("AUTH_LOOPBACK_BIND_FAILED", error.to_string()))?;
-    listener
-        .set_nonblocking(true)
-        .map_err(|error| AuthError::new("AUTH_LOOPBACK_BIND_FAILED", error.to_string()))?;
-    let port = listener
-        .local_addr()
-        .map_err(|error| AuthError::new("AUTH_LOOPBACK_BIND_FAILED", error.to_string()))?
-        .port();
+    let (listeners, port) = bind_loopback(&registered_redirect)?;
     let mut redirect_url = registered_redirect.clone();
     redirect_url.set_port(Some(port)).map_err(|_| {
         AuthError::new(
@@ -879,46 +881,82 @@ async fn capture_authorization_code_external(
         .map_err(|error| AuthError::new("AUTH_BROWSER_OPEN_FAILED", error.to_string()))?;
 
     tauri::async_runtime::spawn_blocking(move || {
-        let deadline = Instant::now() + SIGN_IN_TIMEOUT;
-        loop {
-            check_sign_in_cancelled(&cancelled)?;
-            if Instant::now() >= deadline {
-                return Err(sign_in_timeout());
-            }
-            match listener.accept() {
-                Ok((mut stream, peer)) => {
-                    if !peer.ip().is_loopback() {
-                        write_loopback_response(&mut stream, false);
-                        return Err(AuthError::new(
-                            "AUTH_LOOPBACK_INVALID",
-                            "Loopback listener가 외부 peer 요청을 거부했습니다.",
-                        ));
-                    }
-                    let result = read_loopback_request(&mut stream)
-                        .and_then(|request| parse_loopback_request_url(&request, &redirect_url))
-                        .and_then(|target| {
-                            parse_oauth_callback(
-                                &target,
-                                &redirect_url,
-                                &oauth_state,
-                                &code_verifier,
-                            )
-                        });
-                    let result = check_sign_in_cancelled(&cancelled).and(result);
-                    write_loopback_response(&mut stream, result.is_ok());
-                    return result;
-                }
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                    std::thread::sleep(SIGN_IN_POLL_INTERVAL);
-                }
-                Err(error) => {
-                    return Err(AuthError::new("AUTH_LOOPBACK_FAILED", error.to_string()));
-                }
-            }
-        }
+        receive_loopback_callback(
+            &listeners,
+            &redirect_url,
+            &oauth_state,
+            &code_verifier,
+            &cancelled,
+        )
     })
     .await
     .map_err(|error| AuthError::new("AUTH_TASK_FAILED", error.to_string()))?
+}
+
+fn bind_loopback(registered: &Url) -> Result<(Vec<TcpListener>, u16), AuthError> {
+    let bind_error =
+        |error: io::Error| AuthError::new("AUTH_LOOPBACK_BIND_FAILED", error.to_string());
+    // Entra registrations using localhost must keep that exact redirect host.
+    // Reserve the same ephemeral port on both loopback addresses before opening the browser.
+    for _ in 0..8 {
+        let ipv4 = TcpListener::bind(("127.0.0.1", 0)).map_err(bind_error)?;
+        let port = ipv4.local_addr().map_err(bind_error)?.port();
+        let mut listeners = vec![ipv4];
+        if registered.host_str() == Some("localhost") {
+            match TcpListener::bind(("::1", port)) {
+                Ok(ipv6) => listeners.push(ipv6),
+                Err(e) if e.kind() == io::ErrorKind::AddrInUse => continue,
+                Err(e) if e.kind() == io::ErrorKind::AddrNotAvailable => {}
+                Err(e) => return Err(bind_error(e)),
+            }
+        }
+        for listener in &listeners {
+            listener.set_nonblocking(true).map_err(bind_error)?;
+        }
+        return Ok((listeners, port));
+    }
+    Err(AuthError::new(
+        "AUTH_LOOPBACK_BIND_FAILED",
+        "로그인 응답 포트를 확보하지 못했습니다.",
+    ))
+}
+
+fn receive_loopback_callback(
+    listeners: &[TcpListener],
+    redirect_url: &Url,
+    state: &str,
+    verifier: &str,
+    cancelled: &AtomicBool,
+) -> Result<AuthGrant, AuthError> {
+    let deadline = Instant::now() + SIGN_IN_TIMEOUT;
+    loop {
+        check_sign_in_cancelled(cancelled)?;
+        if Instant::now() >= deadline {
+            return Err(sign_in_timeout());
+        }
+        for listener in listeners {
+            let (mut stream, peer) = match listener.accept() {
+                Ok(pair) => pair,
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => continue,
+                Err(e) => return Err(AuthError::new("AUTH_LOOPBACK_FAILED", e.to_string())),
+            };
+            if !peer.ip().is_loopback() {
+                continue;
+            }
+            let result = read_loopback_request(&mut stream)
+                .and_then(|request| parse_loopback_request_url(&request, redirect_url))
+                .and_then(|target| parse_oauth_callback(&target, redirect_url, state, verifier));
+            check_sign_in_cancelled(cancelled)?;
+            write_loopback_response(&mut stream, result.is_ok());
+            if result.as_ref().is_err_and(|error| {
+                !matches!(error.code.as_str(), "AUTH_CANCELLED" | "AUTH_FAILED")
+            }) {
+                continue;
+            }
+            return result;
+        }
+        std::thread::sleep(SIGN_IN_POLL_INTERVAL);
+    }
 }
 
 enum AuthWindowEvent {
@@ -988,7 +1026,7 @@ async fn capture_authorization_code_webview(
         .map_err(|error| AuthError::new("AUTH_REDIRECT_INVALID", error.to_string()))?;
     let navigation_sender = sender.clone();
     let page_load_sender = sender.clone();
-    let auth_data_directory = oauth_webview_data_directory(&oauth_state)
+    let auth_data_directory = oauth_webview_data_directory(&create_random_base64url(24))
         .map_err(|error| AuthError::new("AUTH_WINDOW_DATA_FAILED", error))?;
 
     let auth_window_result =
@@ -1368,8 +1406,11 @@ mod auth_account_tests {
     fn external_loopback_redirect_and_http_request_are_strict() {
         let registered = Url::parse("http://localhost").unwrap();
         assert!(is_external_loopback_redirect(&registered));
+        assert!(is_external_loopback_redirect(
+            &Url::parse("http://127.0.0.1").unwrap()
+        ));
         for blocked in [
-            "http://127.0.0.1",
+            "http://127.0.0.2",
             "http://localhost:1234",
             "http://localhost/other",
             "https://localhost",
@@ -1396,6 +1437,41 @@ mod auth_account_tests {
         ] {
             assert!(parse_loopback_request_url(blocked, &redirect).is_err());
         }
+    }
+
+    #[test]
+    fn stray_loopback_requests_do_not_cancel_login() {
+        let mut redirect = Url::parse("http://127.0.0.1").unwrap();
+        let (listeners, port) = bind_loopback(&redirect).unwrap();
+        redirect.set_port(Some(port)).unwrap();
+        let cancelled = AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                for path in [
+                    "/favicon.ico",
+                    "/?state=wrong&code=x",
+                    "/?state=known&code=ok",
+                ] {
+                    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+                    write!(
+                        stream,
+                        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"
+                    )
+                    .unwrap();
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(3)))
+                        .unwrap();
+                    let mut reply = String::new();
+                    stream.read_to_string(&mut reply).unwrap();
+                    assert!(!reply.contains("known"));
+                }
+            });
+            let grant =
+                receive_loopback_callback(&listeners, &redirect, "known", "verifier", &cancelled)
+                    .unwrap();
+            assert_eq!(grant.code, "ok");
+            assert_eq!(grant.code_verifier, "verifier");
+        });
     }
 
     #[test]

@@ -11,6 +11,8 @@ pub(crate) const MINECRAFT_INSTALL_STAGES: [&str; 5] = [
 pub(crate) fn migrate_legacy_install_state(data_directory: &Path) -> Result<(), String> {
     let path = launcher_install_state_path();
     let legacy_path = legacy_install_state_path(data_directory);
+    ensure_local_path(&legacy_path)?;
+    ensure_local_path(&path)?;
 
     if path.exists() || !legacy_path.exists() {
         return Ok(());
@@ -45,14 +47,17 @@ pub(crate) fn state_backup_path(path: &Path) -> PathBuf {
 }
 
 pub(crate) fn recover_json_state_file(path: &Path) -> Result<(), String> {
+    ensure_local_path(path)?;
+    ensure_local_path(&state_temp_path(path))?;
+    ensure_local_path(&state_backup_path(path))?;
     ensure_parent_dir(path)?;
     let temp_path = state_temp_path(path);
     let backup_path = state_backup_path(path);
 
     if temp_path.exists() {
         if read_json_file(&temp_path).is_ok() {
-            if path.exists() {
-                remove_path_if_exists(path)?;
+            if path.is_dir() {
+                return Err("상태 파일 위치에 폴더가 있습니다.".into());
             }
             fs::rename(&temp_path, path).map_err(|error| {
                 contextual_error(
@@ -64,11 +69,11 @@ pub(crate) fn recover_json_state_file(path: &Path) -> Result<(), String> {
                     error,
                 )
             })?;
-            remove_path_if_exists(&backup_path)?;
+            remove_file_if_exists(&backup_path)?;
             return Ok(());
         }
 
-        remove_path_if_exists(&temp_path)?;
+        remove_file_if_exists(&temp_path)?;
     }
 
     if !path.exists() && backup_path.exists() {
@@ -86,7 +91,7 @@ pub(crate) fn recover_json_state_file(path: &Path) -> Result<(), String> {
     }
 
     if path.exists() {
-        remove_path_if_exists(&backup_path)?;
+        remove_file_if_exists(&backup_path)?;
     }
 
     Ok(())
@@ -110,65 +115,12 @@ pub(crate) fn write_json_state_atomic(
     label: &str,
 ) -> Result<(), String> {
     recover_json_state_file(path)?;
-    let temp_path = state_temp_path(path);
-    let backup_path = state_backup_path(path);
-    remove_path_if_exists(&temp_path)?;
-    remove_path_if_exists(&backup_path)?;
-
     let content = format!(
         "{}\n",
         serde_json::to_string_pretty(state).map_err(|error| error.to_string())?
     );
-    let mut file = File::create(&temp_path).map_err(|error| {
-        io_error(
-            &format!("{label} 임시 파일을 만들지 못했습니다"),
-            &temp_path,
-            error,
-        )
-    })?;
-    file.write_all(content.as_bytes()).map_err(|error| {
-        io_error(
-            &format!("{label} 임시 파일을 쓰지 못했습니다"),
-            &temp_path,
-            error,
-        )
-    })?;
-    file.sync_all().map_err(|error| {
-        io_error(
-            &format!("{label} 임시 파일을 동기화하지 못했습니다"),
-            &temp_path,
-            error,
-        )
-    })?;
-
-    if path.exists() {
-        fs::rename(path, &backup_path).map_err(|error| {
-            contextual_error(
-                &format!(
-                    "{label} 기존 파일을 백업하지 못했습니다 (from: {}, to: {})",
-                    display_path(path),
-                    display_path(&backup_path)
-                ),
-                error,
-            )
-        })?;
-    }
-
-    if let Err(error) = fs::rename(&temp_path, path) {
-        if backup_path.exists() && !path.exists() {
-            let _ = fs::rename(&backup_path, path);
-        }
-        return Err(contextual_error(
-            &format!(
-                "{label} 임시 파일을 적용하지 못했습니다 (from: {}, to: {})",
-                display_path(&temp_path),
-                display_path(path)
-            ),
-            error,
-        ));
-    }
-
-    remove_path_if_exists(&backup_path)
+    write_config_file_atomically(path, &content)
+        .map_err(|error| contextual_error(&format!("{label} 저장 실패"), error))
 }
 
 pub(crate) fn save_install_state(data_directory: &Path, state: &Value) -> Result<(), String> {
@@ -301,6 +253,32 @@ mod install_checkpoint_tests {
             &checkpoint,
             "minecraft-2-libraries"
         ));
+    }
+
+    #[test]
+    fn failed_state_replacement_keeps_the_original_and_never_removes_directories() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("state.json");
+        let first = json!({"value": 1});
+        let second = json!({"value": 2});
+        write_json_state_atomic(&path, &first, "test").unwrap();
+        let locked = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        assert!(write_json_state_atomic(&path, &second, "test").is_err());
+        drop(locked);
+        assert_eq!(read_json_file(&path).unwrap(), first);
+        write_json_state_atomic(&path, &second, "test").unwrap();
+        assert_eq!(read_json_file(&path).unwrap(), second);
+        let temporary = state_temp_path(&path);
+        fs::create_dir(&temporary).unwrap();
+        fs::write(temporary.join("keep"), b"keep").unwrap();
+        assert!(write_json_state_atomic(&path, &first, "test").is_err());
+        assert!(temporary.join("keep").exists());
+        assert_eq!(read_json_file(&path).unwrap(), second);
     }
 
     #[test]

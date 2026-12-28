@@ -65,11 +65,8 @@ export function createLauncherBridge(){
         onModrinthDownloadStatus(callback){
             return listen('mods:download-status', event => callback(event.payload))
         },
-        saveSettings(patch, options = {}){
-            return invoke('save_settings', {
-                patch,
-                unsafeAcknowledged: options.unsafeAcknowledged === true
-            })
+        saveSettings(patch){
+            return invoke('save_settings', { patch })
         },
         launch(){
             return invoke('launch')

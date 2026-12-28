@@ -21,7 +21,6 @@ export function createInitialState(){
         launchProgress: null,
         launchTransitionId: null,
         pendingAction: null,
-        pendingSettingsPatch: null,
         settingsDraft: null,
         settingsAdvancedOpen: false,
         settingsSavePending: false,

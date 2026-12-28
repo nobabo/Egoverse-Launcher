@@ -112,6 +112,7 @@ pub(crate) fn launcher_storage_relative_path(path: &Path) -> Option<String> {
 
 pub(crate) fn minecraft_process_log_path() -> Result<PathBuf, String> {
     let logs_directory = launcher_logs_directory_path();
+    ensure_local_path(&logs_directory)?;
     fs::create_dir_all(&logs_directory).map_err(|error| {
         io_error(
             "Minecraft 프로세스 로그 폴더를 만들지 못했습니다",
@@ -213,13 +214,15 @@ pub(crate) fn ensure_default_server_list(
     Ok(())
 }
 
-fn game_data_directory(user_config: &Value) -> PathBuf {
-    user_config
+fn game_data_directory(user_config: &Value) -> Result<PathBuf, String> {
+    let path = user_config
         .pointer("/settings/dataDirectory")
         .and_then(Value::as_str)
         .filter(|path| !path.trim().is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(default_data_directory)
+        .unwrap_or_else(default_data_directory);
+    validate_data_directory(&path)?;
+    Ok(path)
 }
 
 pub(crate) fn preverify_installed_files() -> Result<(), String> {
@@ -228,13 +231,12 @@ pub(crate) fn preverify_installed_files() -> Result<(), String> {
     if !install_checkpoint_completed(&checkpoint, "complete") {
         return Ok(());
     }
-    let distribution =
-        read_cached_distribution_manifest().or_else(|_| read_bundled_distribution_manifest())?;
+    let distribution = read_cached_distribution_manifest()?;
     let distribution = apply_bundled_mod_policy(&distribution)?;
     let user_config = read_json_file(&user_config_path())?;
     let app_config = load_app_config()?;
     let server_manifest = load_server_manifest()?;
-    let data_directory = game_data_directory(&user_config);
+    let data_directory = game_data_directory(&user_config)?;
     let (name, channel) = selected_distribution_channel(&distribution, &user_config, &app_config)?;
     let runtime = channel
         .get("runtime")
@@ -276,7 +278,7 @@ pub(crate) fn preverify_installed_files() -> Result<(), String> {
                     }
                 }
                 Inventory::Client => {
-                    verify_profile_installation(channel, &verification)?;
+                    verify_profile_installation(&data_directory, channel, &verification)?;
                 }
                 Inventory::Mods => {
                     if let Some(manifest) = channel.get("modpackManifest") {
@@ -379,7 +381,7 @@ fn launch_minecraft_inner(
     }
 
     emit_launch_state(app, "설치 폴더 확인", 0.30);
-    let data_directory = game_data_directory(&user_config);
+    let data_directory = game_data_directory(&user_config)?;
     let settings = user_config
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -517,7 +519,7 @@ fn launch_minecraft_inner(
         &server_manifest,
         &user_config,
         &app_config,
-        launch_plan_value,
+        &launch_plan,
     )?;
     emit_launch_state(app, "실행 정보 최종 저장", 0.80);
     let client_bundle = channel

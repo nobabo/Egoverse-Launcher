@@ -2,6 +2,29 @@ use crate::*;
 
 pub(crate) const PROTECTED_SECRET_PREFIX: &str = "dpapi:v1:";
 
+pub(crate) fn has_plaintext_auth_tokens(config: &Value) -> bool {
+    config
+        .get("authSession")
+        .into_iter()
+        .chain(
+            config
+                .get("authAccounts")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten(),
+        )
+        .any(|session| {
+            ["accessToken", "refreshToken"].iter().any(|field| {
+                session
+                    .get(field)
+                    .and_then(Value::as_str)
+                    .is_some_and(|value| {
+                        !value.is_empty() && !value.starts_with(PROTECTED_SECRET_PREFIX)
+                    })
+            })
+        })
+}
+
 pub(crate) fn protect_secret(value: &str) -> Result<String, String> {
     if value.is_empty() || value.starts_with(PROTECTED_SECRET_PREFIX) {
         return Ok(value.to_string());
@@ -157,13 +180,20 @@ pub(crate) fn dpapi_protect(bytes: &[u8], encrypt: bool) -> Result<Vec<u8>, Stri
         return Err(std::io::Error::last_os_error().to_string());
     }
 
+    if output.pbData.is_null() {
+        return Err("토큰 보호 처리 결과가 비어 있습니다.".into());
+    }
     let protected = unsafe {
-        let slice = std::slice::from_raw_parts(output.pbData, output.cbData as usize);
+        use zeroize::Zeroize;
+        let slice = std::slice::from_raw_parts_mut(output.pbData, output.cbData as usize);
         let protected = slice.to_vec();
+        slice.zeroize();
         LocalFree(output.pbData as *mut core::ffi::c_void);
         protected
     };
-
+    if protected.is_empty() {
+        return Err("토큰 보호 처리 결과가 비어 있습니다.".into());
+    }
     Ok(protected)
 }
 

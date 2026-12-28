@@ -145,9 +145,9 @@ fn transcode_notice_video(
     unsafe { RoInitialize(RO_INIT_MULTITHREADED)? };
     let _apartment = RuntimeApartment;
 
-    let source = StorageFile::GetFileFromPathAsync(&HSTRING::from(input.as_os_str()))?.get()?;
-    let target = StorageFile::GetFileFromPathAsync(&HSTRING::from(output.as_os_str()))?.get()?;
-    let source_profile = MediaEncodingProfile::CreateFromFileAsync(&source)?.get()?;
+    let source = StorageFile::GetFileFromPathAsync(&HSTRING::from(input.as_os_str()))?.join()?;
+    let target = StorageFile::GetFileFromPathAsync(&HSTRING::from(output.as_os_str()))?.join()?;
+    let source_profile = MediaEncodingProfile::CreateFromFileAsync(&source)?.join()?;
     let source_video = source_profile.Video()?;
     let profile = MediaEncodingProfile::CreateMp4(VideoEncodingQuality::HD1080p)?;
     let video = profile.Video()?;
@@ -171,7 +171,7 @@ fn transcode_notice_video(
     let transcoder = MediaTranscoder::new()?;
     let prepared = transcoder
         .PrepareFileTranscodeAsync(&source, &target, &profile)?
-        .get()?;
+        .join()?;
     if !prepared.CanTranscode()? {
         return Err(Error::new(
             E_FAIL,
@@ -190,7 +190,7 @@ fn transcode_notice_video(
         operation.Cancel()?;
         return Err(Error::new(E_ABORT, "The video window closed."));
     }
-    operation.get()
+    operation.join()
 }
 
 #[tauri::command]
@@ -201,6 +201,10 @@ pub(crate) async fn prepare_notice_video(
     if !window.label().starts_with(VIDEO_WINDOW_PREFIX) {
         return Err(command_error("공지 동영상 창에서 요청해 주세요."));
     }
+    static ACTIVE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let permit = crate::WorkPermit::acquire(&ACTIVE, 2).ok_or_else(|| {
+        command_error("다른 공지 동영상을 처리하고 있습니다. 잠시 후 다시 시도해 주세요.")
+    })?;
     let url = discord_media_url(&url)
         .ok_or_else(|| command_error("지원하지 않는 공지 첨부 주소입니다."))?;
 
@@ -219,6 +223,7 @@ pub(crate) async fn prepare_notice_video(
     });
 
     tauri::async_runtime::spawn_blocking(move || {
+        let _permit = permit;
         let files = tempfile::Builder::new()
             .prefix("egoverse-notice-")
             .tempdir()

@@ -254,8 +254,12 @@ pub(crate) fn verify_runtime_managed_files(
         let relative_path = validated_artifact_relative_path(descriptor_string(file, "path")?)?;
         verification.check(runtime_root, &runtime_root.join(relative_path), file)
     })?;
-
-    Ok(())
+    let allowed = managed_files
+        .iter()
+        .filter_map(|file| file["path"].as_str())
+        .map(|path| runtime_root.join(path.replace('/', std::path::MAIN_SEPARATOR_STR)))
+        .collect();
+    check_file_inventory(&runtime_root.join("bin"), &allowed)
 }
 
 pub(crate) fn migrate_legacy_runtime_if_needed(
@@ -380,15 +384,7 @@ pub(crate) fn ensure_runtime_installed(
 pub(crate) fn validated_artifact_relative_path(value: &str) -> Result<PathBuf, String> {
     let normalized = value.replace('\\', "/");
     let path = Path::new(&normalized);
-    let mut has_component = false;
-
-    if path.is_absolute()
-        || path.components().any(|component| {
-            has_component = true;
-            !matches!(component, std::path::Component::Normal(_))
-        })
-        || !has_component
-    {
+    if normalized.split('/').any(|part| !safe_path_component(part)) || path.is_absolute() {
         return Err(format!(
             "다운로드 artifact 경로가 올바르지 않습니다: {value}"
         ));
@@ -549,12 +545,12 @@ pub(crate) fn ensure_locked_json_artifact(
         Some(descriptor_size(descriptor, "size")?),
         label,
     )?;
-    read_json_file(target_path)
+    read_locked_json(target_path, descriptor)
 }
 
-fn matching_fabric_snapshot(descriptor: &Value, bytes: &[u8]) -> Result<Option<Value>, String> {
+fn matching_locked_json(descriptor: &Value, bytes: &[u8]) -> Result<Option<Value>, String> {
     let expected_size = descriptor_size(descriptor, "size")?;
-    let expected_hash = descriptor_required_sha256(descriptor, "Fabric profile metadata")?;
+    let expected_hash = descriptor_required_sha256(descriptor, "실행 메타데이터")?;
     if bytes.len() as u64 != expected_size
         || format!("{:x}", Sha256::digest(bytes)) != expected_hash
     {
@@ -562,13 +558,13 @@ fn matching_fabric_snapshot(descriptor: &Value, bytes: &[u8]) -> Result<Option<V
     }
     serde_json::from_slice(bytes)
         .map(Some)
-        .map_err(|error| format!("고정된 Fabric profile JSON을 읽지 못했습니다: {error}"))
+        .map_err(|error| format!("고정된 실행 메타데이터 JSON을 읽지 못했습니다: {error}"))
 }
 
 fn ensure_locked_fabric_profile(descriptor: &Value, target_path: &Path) -> Result<Value, String> {
     // Fabric Meta generates timestamps on demand. Use the exact original response
     // only when the verified distribution descriptor authenticates its bytes.
-    if let Some(profile) = matching_fabric_snapshot(
+    if let Some(profile) = matching_locked_json(
         descriptor,
         include_bytes!("../../config/fabric-profile.snapshot.json"),
     )? {
@@ -955,6 +951,13 @@ pub(crate) fn ensure_minecraft_assets(
         .get("assetIndex")
         .ok_or_else(|| "Minecraft assetIndex가 없습니다.".to_string())?;
     let asset_index_id = descriptor_string(asset_index, "id")?.to_string();
+    let checksum = descriptor_string(asset_index, "sha1")?;
+    if !safe_path_component(&asset_index_id)
+        || checksum.len() != 40
+        || !checksum.bytes().all(|c| c.is_ascii_hexdigit())
+    {
+        return Err("Minecraft assetIndex 경로나 SHA-1이 잘못되었습니다.".into());
+    }
     let asset_index_path = assets_root
         .join("indexes")
         .join(format!("{asset_index_id}.json"));
@@ -962,13 +965,17 @@ pub(crate) fn ensure_minecraft_assets(
     ensure_remote_artifact(
         descriptor_string(asset_index, "url")?,
         &asset_index_path,
-        descriptor_optional_string(asset_index, "sha1"),
+        Some(checksum),
         descriptor_optional_size(asset_index, "size"),
         "asset index",
     )
     .map_err(|error| format!("Minecraft asset index 설치 실패: {error}"))?;
 
-    let asset_index_json = read_json_file(&asset_index_path)?;
+    let bytes = fs::read(&asset_index_path).map_err(|e| e.to_string())?;
+    if !format!("{:x}", Sha1::digest(&bytes)).eq_ignore_ascii_case(checksum) {
+        return Err("Minecraft assetIndex 해시가 일치하지 않습니다.".into());
+    }
+    let asset_index_json: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     let objects = asset_index_json
         .get("objects")
         .and_then(Value::as_object)
@@ -1041,6 +1048,7 @@ fn ensure_fabric_remote_client_installed(
     let locked_artifacts = LockedArtifacts::new(artifact_lock)?;
 
     let staged_path = profile_staged_path(data_directory, channel);
+    ensure_local_path(&staged_path)?;
     fs::create_dir_all(&staged_path).map_err(|error| {
         io_error(
             "Fabric staged 폴더를 만들지 못했습니다",
@@ -1083,6 +1091,7 @@ fn ensure_fabric_remote_client_installed(
     let game_root = staged_path.clone();
     let libraries_root = game_root.join("libraries");
     let natives_root = game_root.join("natives");
+    remove_path_if_exists(&natives_root)?;
     let versions_root = game_root.join("versions").join(minecraft_version);
     let assets_root = game_root.join("assets");
     fs::create_dir_all(&libraries_root).map_err(|error| {
@@ -1163,54 +1172,14 @@ fn ensure_fabric_remote_client_installed(
     emit_launch_state(app, "Minecraft 설치 5/5: 리소스 파일", 0.76);
     let asset_index_name = ensure_minecraft_assets(app, &assets_root, &version_json)?;
     mark_install_checkpoint(install_checkpoint, MINECRAFT_INSTALL_STAGES[4])?;
-    let version_id = fabric_profile
-        .get("id")
-        .and_then(Value::as_str)
-        .unwrap_or(minecraft_version);
-    let jvm_args = normalize_launch_args(
-        [
-            flatten_argument_list(version_json.pointer("/arguments/jvm")),
-            flatten_argument_list(fabric_profile.pointer("/arguments/jvm")),
-        ]
-        .concat(),
-        version_id,
+    let launch_profile = fabric_launch_profile(
+        channel,
+        &version_json,
+        &fabric_profile,
         &asset_index_name,
-    );
-    let game_args = normalize_launch_args(
-        [
-            flatten_argument_list(version_json.pointer("/arguments/game")),
-            flatten_argument_list(fabric_profile.pointer("/arguments/game")),
-        ]
-        .concat(),
-        version_id,
-        &asset_index_name,
-    );
-    let launch_profile = json!({
-        "schemaVersion": 1,
-        "bundleId": client_bundle.get("bundleId").cloned().unwrap_or(Value::String("egoverse-client".to_string())),
-        "bundleVersion": channel.get("version").cloned().unwrap_or(Value::String("1.0.0".to_string())),
-        "minecraftVersion": minecraft_version,
-        "loader": "fabric",
-        "mainClass": fabric_profile.get("mainClass").cloned().unwrap_or(Value::String("net.fabricmc.loader.impl.launch.knot.KnotClient".to_string())),
-        "classpath": classpath,
-        "jvmArgs": jvm_args,
-        "gameArgs": game_args,
-        "gameDirectory": ".",
-        "assetsDirectory": "assets",
-        "nativesDirectory": "natives",
-        "loggingConfigFile": "",
-        "auth": {
-            "required": true
-        },
-        "java": {
-            "requiredMajorVersion": server_manifest.pointer("/java/requiredMajorVersion").cloned().unwrap_or(Value::from(25))
-        },
-        "metadata": {
-            "source": "fabricRemote",
-            "fabricLoaderVersion": loader_version,
-            "fabricProfileUrl": descriptor_string(fabric_profile_descriptor, "url")?
-        }
-    });
+        classpath,
+    )?;
+    verify_native_files(&staged_path, artifact_lock)?;
     let launch_profile_path = staged_path.join("launch-profile.json");
     write_normalized_launch_profile(&launch_profile_path, launch_profile)?;
 
@@ -1219,7 +1188,7 @@ fn ensure_fabric_remote_client_installed(
     replace_directory_atomic(&profile_root_path(), &staged_path)?;
     remove_path_if_exists(&profile_staged_root_path(data_directory))?;
     cleanup_empty_launcher_cache_dirs(data_directory);
-    verify_profile_installation(channel, verification)
+    verify_profile_installation(data_directory, channel, verification)
 }
 
 pub(crate) fn locked_profile_artifact_path(artifact: &Value) -> Result<PathBuf, String> {
@@ -1237,10 +1206,10 @@ pub(crate) fn verify_locked_profile_artifacts(
     launch_profile: &Value,
     channel: &Value,
     verification: &FileVerification,
-) -> Result<(), String> {
-    let Some(lock) = channel.pointer("/clientBundle/lock") else {
-        return Ok(());
-    };
+) -> Result<Vec<String>, String> {
+    let lock = channel
+        .pointer("/clientBundle/lock")
+        .ok_or("서명된 Minecraft artifact lock이 없습니다.")?;
     let artifacts = lock
         .get("artifacts")
         .and_then(Value::as_array)
@@ -1252,60 +1221,181 @@ pub(crate) fn verify_locked_profile_artifacts(
         verification.check(profile_root, &profile_root.join(relative_path), artifact)?;
         Ok(matches!(kind, "library" | "client").then_some(relative_text))
     })?;
-    let expected_classpath: HashSet<_> = verified_classpath.into_iter().flatten().collect();
-
-    let actual_classpath = value_string_vec(launch_profile.get("classpath"))
-        .into_iter()
-        .collect::<HashSet<_>>();
-    if actual_classpath != expected_classpath {
+    let mut expected: Vec<_> = verified_classpath.into_iter().flatten().collect();
+    expected.sort();
+    expected.dedup();
+    let mut cached = value_string_vec(launch_profile.get("classpath"));
+    cached.sort();
+    cached.dedup();
+    if expected.is_empty() || cached != expected {
         return Err(
             "launch-profile.json classpath가 signed artifact lock과 일치하지 않습니다.".to_string(),
         );
     }
+    Ok(expected)
+}
+
+fn fabric_launch_profile(
+    channel: &Value,
+    version: &Value,
+    fabric: &Value,
+    asset_index: &str,
+    classpath: Vec<String>,
+) -> Result<Value, String> {
+    let bundle = &channel["clientBundle"];
+    let lock = &bundle["lock"];
+    let minecraft = descriptor_string(lock, "minecraftVersion")?;
+    if version["id"] != minecraft || !safe_path_component(asset_index) {
+        return Err("Minecraft 실행 메타데이터가 올바르지 않습니다.".into());
+    }
+    let version_id = fabric["id"].as_str().unwrap_or(minecraft);
+    let arguments = |key: &str| {
+        let mut args = flatten_argument_list(version["arguments"].get(key));
+        args.extend(flatten_argument_list(fabric["arguments"].get(key)));
+        normalize_launch_args(args, version_id, asset_index)
+    };
+    Ok(json!({
+        "schemaVersion": 1,
+        "bundleId": bundle["bundleId"].as_str().unwrap_or("egoverse-client"),
+        "bundleVersion": channel["version"],
+        "minecraftVersion": minecraft,
+        "loader": "fabric",
+        "mainClass": descriptor_string(fabric, "mainClass")?,
+        "classpath": classpath,
+        "jvmArgs": arguments("jvm"),
+        "gameArgs": arguments("game"),
+        "gameDirectory": ".",
+        "assetsDirectory": "assets",
+        "nativesDirectory": "natives",
+        "loggingConfigFile": "",
+        "auth": { "required": true },
+        "java": { "requiredMajorVersion": version.pointer("/javaVersion/majorVersion").and_then(Value::as_u64).unwrap_or(25) },
+        "metadata": {
+            "source": "fabricRemote",
+            "fabricLoaderVersion": lock["loaderVersion"],
+            "fabricProfileUrl": lock["fabricProfile"]["url"]
+        }
+    }))
+}
+
+fn read_locked_json(path: &Path, descriptor: &Value) -> Result<Value, String> {
+    ensure_local_path(path)?;
+    let size = descriptor_size(descriptor, "size")?;
+    if size > 16 * 1024 * 1024 {
+        return Err("실행 메타데이터가 너무 큽니다.".into());
+    }
+    let mut bytes = Vec::new();
+    open_local_file(path, OpenOptions::new().read(true))
+        .and_then(|file| file.take(size + 1).read_to_end(&mut bytes))
+        .map_err(|e| io_error("실행 메타데이터를 읽지 못했습니다", path, e))?;
+    // Parse the exact bytes we hashed, without reopening a replaceable path.
+    matching_locked_json(descriptor, &bytes)?
+        .ok_or_else(|| "실행 메타데이터가 서명된 해시와 일치하지 않습니다.".into())
+}
+
+fn check_file_inventory(directory: &Path, allowed: &HashSet<PathBuf>) -> Result<(), String> {
+    ensure_local_path(directory)?;
+    if !directory.exists() {
+        return Ok(());
+    }
+    let mut pending = vec![directory.to_owned()];
+    while let Some(dir) = pending.pop() {
+        for entry in fs::read_dir(&dir).map_err(|e| e.to_string())? {
+            let path = entry.map_err(|e| e.to_string())?.path();
+            let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+            if is_profile_link(&meta) || (!meta.is_dir() && !allowed.contains(&path)) {
+                return Err(format!(
+                    "등록되지 않은 실행 파일 또는 연결 경로입니다: {}",
+                    display_path(&path)
+                ));
+            }
+            if meta.is_dir() {
+                pending.push(path);
+            }
+        }
+    }
     Ok(())
 }
 
+fn verify_native_files(root: &Path, lock: &Value) -> Result<(), String> {
+    let dir = root.join("natives");
+    let mut allowed = HashSet::new();
+    for artifact in lock["artifacts"]
+        .as_array()
+        .ok_or("라이브러리 목록이 없습니다.")?
+        .iter()
+        .filter(|item| item["kind"] == "native-archive")
+    {
+        let source = root.join(locked_profile_artifact_path(artifact)?);
+        ensure_safe_profile_path(root, &source)?;
+        validate_zip_archive_limits(&source, NATIVE_ZIP_EXTRACTION_LIMITS)?;
+        let file = File::open(&source).map_err(|e| e.to_string())?;
+        let mut archive = zip::ZipArchive::new(file).map_err(|e| e.to_string())?;
+        for i in 0..archive.len() {
+            let entry = archive.by_index(i).map_err(|e| e.to_string())?;
+            if entry.is_dir() {
+                continue;
+            }
+            let path = dir.join(entry.enclosed_name().ok_or("잘못된 native 경로입니다.")?);
+            ensure_safe_profile_path(root, &path)?;
+            let mut digest = Sha256::new();
+            let size = entry.size();
+            let read =
+                io::copy(&mut entry.take(size + 1), &mut digest).map_err(|e| e.to_string())?;
+            if read != size || sha256_file(&path)? != format!("{:x}", digest.finalize()) {
+                return Err("압축 해제된 native 파일이 일치하지 않습니다.".into());
+            }
+            allowed.insert(path);
+        }
+    }
+    check_file_inventory(&dir, &allowed)
+}
+
+fn verified_launch_profile(
+    data_directory: &Path,
+    channel: &Value,
+    classpath: Vec<String>,
+) -> Result<Value, String> {
+    let lock = channel
+        .pointer("/clientBundle/lock")
+        .ok_or("클라이언트 실행 정보에 서명된 잠금 파일이 필요합니다.")?;
+    let metadata = data_directory
+        .join("downloads/minecraft-metadata")
+        .join(descriptor_string(lock, "minecraftVersion")?);
+    let version = ensure_locked_json_artifact(
+        &lock["versionMetadata"],
+        &metadata.join("version.json"),
+        "Minecraft version metadata",
+    )?;
+    let fabric_path = metadata.join(format!(
+        "fabric-{}.json",
+        descriptor_string(lock, "loaderVersion")?
+    ));
+    let fabric = ensure_locked_fabric_profile(&lock["fabricProfile"], &fabric_path)?;
+    // Use only authenticated metadata and the verified lock for execution.
+    fabric_launch_profile(
+        channel,
+        &version,
+        &fabric,
+        descriptor_string(&version["assetIndex"], "id")?,
+        classpath,
+    )
+}
+
 pub(crate) fn verify_profile_installation(
+    data_directory: &Path,
     channel: &Value,
     verification: &FileVerification,
 ) -> Result<(PathBuf, Value), String> {
     let current_path = profile_root_path();
-    let launch_profile_path = current_path.join("launch-profile.json");
-
-    if !current_path.exists() {
-        return Err("클라이언트 설치 폴더가 없습니다.".to_string());
-    }
-
-    ensure_safe_profile_path(&current_path, &launch_profile_path)?;
-    if !launch_profile_path.exists() {
-        return Err("launch-profile.json 파일이 없습니다.".to_string());
-    }
-
-    let launch_profile = read_json_file(&launch_profile_path)?;
-    ensure_required_launch_profile_fields(&launch_profile)?;
-    verify_locked_profile_artifacts(&current_path, &launch_profile, channel, verification)?;
-
-    Ok((current_path, launch_profile))
-}
-
-pub(crate) fn write_launch_profile_from_channel(
-    staged_path: &Path,
-    channel: &Value,
-) -> Result<(), String> {
-    let launch_profile_path = staged_path.join("launch-profile.json");
-
-    if launch_profile_path.exists() {
-        return Ok(());
-    }
-
-    let Some(launch_profile) = channel
-        .get("launchProfile")
-        .filter(|value| value.is_object())
-    else {
-        return Ok(());
-    };
-
-    write_normalized_launch_profile(&launch_profile_path, launch_profile.clone())
+    let path = current_path.join("launch-profile.json");
+    ensure_local_path(&path)?;
+    let cached = read_json_file(&path)?;
+    let classpath = verify_locked_profile_artifacts(&current_path, &cached, channel, verification)?;
+    let profile = verified_launch_profile(data_directory, channel, classpath)?;
+    ensure_required_launch_profile_fields(&profile)?;
+    verify_native_files(&current_path, &channel["clientBundle"]["lock"])?;
+    Ok((current_path, profile))
 }
 
 pub(crate) fn ensure_required_launch_profile_fields(launch_profile: &Value) -> Result<(), String> {
@@ -1415,15 +1505,9 @@ pub(crate) fn write_normalized_launch_profile(
     mut launch_profile: Value,
 ) -> Result<(), String> {
     normalize_profile_launch_profile(&mut launch_profile);
-    ensure_parent_dir(path)?;
-    fs::write(
-        path,
-        format!(
-            "{}\n",
-            serde_json::to_string_pretty(&launch_profile).map_err(|error| error.to_string())?
-        ),
-    )
-    .map_err(|error| io_error("launch-profile.json 파일을 쓰지 못했습니다", path, error))
+    let content =
+        serde_json::to_string_pretty(&launch_profile).map_err(|error| error.to_string())?;
+    write_config_file_atomically(path, &format!("{content}\n"))
 }
 
 pub(crate) fn migrate_legacy_client_profile_if_needed(
@@ -1514,7 +1598,7 @@ pub(crate) fn ensure_client_bundle_installed(
     migrate_legacy_client_profile_if_needed(data_directory, server_manifest)?;
 
     if !force_install {
-        if let Ok(profile) = verify_profile_installation(channel, verification) {
+        if let Ok(profile) = verify_profile_installation(data_directory, channel, verification) {
             for stage in MINECRAFT_INSTALL_STAGES {
                 mark_install_checkpoint(install_checkpoint, stage)?;
             }
@@ -1529,54 +1613,18 @@ pub(crate) fn ensure_client_bundle_installed(
         .get("clientBundle")
         .ok_or_else(|| "배포 manifest에 clientBundle 정보가 없습니다.".to_string())?;
 
-    if client_bundle.get("sourceType").and_then(Value::as_str) == Some("fabricRemote") {
-        return ensure_fabric_remote_client_installed(
-            app,
-            data_directory,
-            server_manifest,
-            channel,
-            client_bundle,
-            install_checkpoint,
-            verification,
-        );
+    if client_bundle.get("sourceType").and_then(Value::as_str) != Some("fabricRemote") {
+        return Err("서명된 Fabric artifact lock이 있는 클라이언트만 지원합니다.".into());
     }
-
-    let download_path = client_download_path(data_directory, channel);
-
-    emit_launch_state(app, "게임 파일 다운로드", 0.60);
-    ensure_cached_artifact(
-        descriptor_string(client_bundle, "url")?,
-        &download_path,
-        Some(descriptor_string(client_bundle, "sha256")?),
-        Some(descriptor_size(client_bundle, "size")?),
-        "Client bundle",
-    )?;
-
-    emit_launch_state(app, "게임 파일 압축 해제", 0.80);
-    let staged_path = profile_staged_path(data_directory, channel);
-    extract_zip_archive(&download_path, &staged_path, CLIENT_ZIP_EXTRACTION_LIMITS)?;
-    write_launch_profile_from_channel(&staged_path, channel)?;
-
-    let launch_profile_path = staged_path.join("launch-profile.json");
-
-    if !launch_profile_path.exists() {
-        remove_path_if_exists(&staged_path)?;
-        return Err("클라이언트 번들 안에 launch-profile.json이 없습니다.".to_string());
-    }
-
-    if let Err(error) = read_json_file(&launch_profile_path)
-        .and_then(|profile| ensure_required_launch_profile_fields(&profile))
-    {
-        remove_path_if_exists(&staged_path)?;
-        return Err(error);
-    }
-
-    emit_launch_state(app, "게임 파일 적용", 0.88);
-    preserve_profile_content(&profile_root_path(), &staged_path)?;
-    replace_directory_atomic(&profile_root_path(), &staged_path)?;
-    remove_path_if_exists(&profile_staged_root_path(data_directory))?;
-    cleanup_empty_launcher_cache_dirs(data_directory);
-    verify_profile_installation(channel, verification)
+    ensure_fabric_remote_client_installed(
+        app,
+        data_directory,
+        server_manifest,
+        channel,
+        client_bundle,
+        install_checkpoint,
+        verification,
+    )
 }
 
 #[cfg(test)]
@@ -1694,13 +1742,9 @@ mod launch_profile_path_tests {
         );
         let mut bytes = include_bytes!("../../config/fabric-profile.snapshot.json").to_vec();
         bytes[0] ^= 1;
-        assert!(matching_fabric_snapshot(descriptor, &bytes)
-            .unwrap()
-            .is_none());
+        assert!(matching_locked_json(descriptor, &bytes).unwrap().is_none());
         bytes.push(b' ');
-        assert!(matching_fabric_snapshot(descriptor, &bytes)
-            .unwrap()
-            .is_none());
+        assert!(matching_locked_json(descriptor, &bytes).unwrap().is_none());
     }
 
     #[test]
@@ -1763,6 +1807,68 @@ mod launch_profile_path_tests {
     }
 
     #[test]
+    fn only_locked_metadata_and_files_control_launch() {
+        let root = tempfile::tempdir().unwrap();
+        let (mut channel, mut cached) = locked_test_channel(root.path());
+        let metadata = root.path().join("downloads/minecraft-metadata/1.0");
+        fs::create_dir_all(&metadata).unwrap();
+        let lock = &mut channel["clientBundle"]["lock"];
+        lock["minecraftVersion"] = json!("1.0");
+        lock["loaderVersion"] = json!("test");
+        for (key, name, value) in [
+            (
+                "versionMetadata",
+                "version.json",
+                json!({"id": "1.0", "assetIndex": {"id":"1"}}),
+            ),
+            (
+                "fabricProfile",
+                "fabric-test.json",
+                json!({"mainClass":"trusted.Main", "arguments":{"jvm":["-Dtrusted=true"]}}),
+            ),
+        ] {
+            let bytes = serde_json::to_vec(&value).unwrap();
+            fs::write(metadata.join(name), &bytes).unwrap();
+            lock[key] = json!({
+                "url": format!("https://libraries.minecraft.net/{name}"),
+                "sha256": format!("{:x}", Sha256::digest(&bytes)),
+                "size": bytes.len()
+            });
+        }
+        cached["mainClass"] = json!("other.Main");
+        cached["jvmArgs"] = json!(["-jar", "other.jar"]);
+        cached["gameDirectory"] = json!("../other");
+        fs::write(
+            root.path()
+                .join("libraries/example/library-natives-windows.jar"),
+            b"extra",
+        )
+        .unwrap();
+        let paths = verify_locked_profile_artifacts(
+            root.path(),
+            &cached,
+            &channel,
+            &FileVerification::default(),
+        )
+        .unwrap();
+        let profile = verified_launch_profile(root.path(), &channel, paths).unwrap();
+        assert_eq!(profile["mainClass"], "trusted.Main");
+        assert_eq!(profile["gameDirectory"], ".");
+        assert_eq!(profile["classpath"], cached["classpath"]);
+        assert_eq!(profile["jvmArgs"], json!(["-Dtrusted=true"]));
+        let lock = &channel["clientBundle"]["lock"];
+        fs::write(metadata.join("version.json"), b"{}").unwrap();
+        assert!(
+            read_locked_json(&metadata.join("version.json"), &lock["versionMetadata"]).is_err()
+        );
+        let natives = root.path().join("natives");
+        fs::create_dir(&natives).unwrap();
+        verify_native_files(root.path(), lock).unwrap();
+        fs::write(natives.join("unknown.dll"), b"extra").unwrap();
+        assert!(verify_native_files(root.path(), lock).is_err());
+    }
+
+    #[test]
     fn runtime_inventory_rejects_a_tampered_dll() {
         let root = std::env::temp_dir().join(format!(
             "egoverse-runtime-inventory-{}-{}",
@@ -1788,6 +1894,12 @@ mod launch_profile_path_tests {
         assert!(
             verify_runtime_managed_files(&root, &runtime, &FileVerification::default()).is_ok()
         );
+        let extra = root.join("bin/version.dll");
+        fs::write(&extra, b"unknown").unwrap();
+        assert!(
+            verify_runtime_managed_files(&root, &runtime, &FileVerification::default()).is_err()
+        );
+        fs::remove_file(extra).unwrap();
         fs::write(&target, b"altered").unwrap();
         assert!(
             verify_runtime_managed_files(&root, &runtime, &FileVerification::default()).is_err()

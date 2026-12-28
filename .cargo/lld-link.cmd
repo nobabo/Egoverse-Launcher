@@ -9,11 +9,10 @@ if not exist "%RUST_LLD%" (
   exit /b 1
 )
 
-if /i "%~1"=="-flavor" if /i "%~2"=="link" (
-  shift
-  shift
+if /i "%~1"=="-flavor" (
+  "%RUST_LLD%" %*
+) else (
+  "%RUST_LLD%" -flavor link %*
 )
-
-"%RUST_LLD%" %*
 exit /b %ERRORLEVEL%
 

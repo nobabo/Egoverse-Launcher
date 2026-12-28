@@ -17,13 +17,45 @@ class VerifyModpack {
         return JsonParser.parseReader(reader).getAsJsonObject();
     }
 
-    static void inspect(byte[] bytes, String path) throws Exception {
+    static final int MIB = 1024 * 1024;
+    static class Budget {
+        int entries = 100_000;
+        int jars = 128;
+        long bytes = 512L * MIB;
+        long nestedBytes = 128L * MIB;
+    }
+
+    static void inspectFile(Path path) throws Exception {
+        try (var input = Files.newInputStream(path)) {
+            byte[] bytes = input.readNBytes(128 * MIB + 1);
+            if (bytes.length > 128 * MIB) throw new IOException("Oversized JAR: " + path);
+            inspect(bytes, path.toString(), 0, new Budget());
+        }
+    }
+
+    static void inspect(byte[] bytes, String path, int depth, Budget budget) throws Exception {
+        if (depth > 4) throw new IOException("Too many nested JAR levels: " + path);
         var entries = new HashMap<String, byte[]>();
         try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+            byte[] buffer = new byte[16384];
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                if (entry.getName().equals("fabric.mod.json") || entry.getName().endsWith(".jar")) {
-                    entries.put(entry.getName(), zip.readAllBytes());
+                if (--budget.entries < 0) throw new IOException("Too many ZIP entries: " + path);
+                boolean jar = entry.getName().endsWith(".jar");
+                if (jar && --budget.jars < 0) throw new IOException("Too many nested JARs: " + path);
+                var retained = jar || entry.getName().equals("fabric.mod.json") ? new ByteArrayOutputStream() : null;
+                int n;
+                while ((n = zip.read(buffer)) != -1) {
+                    budget.bytes -= n;
+                    if (jar) budget.nestedBytes -= n;
+                    if (budget.bytes < 0 || budget.nestedBytes < 0 ||
+                            (retained != null && retained.size() + n > (jar ? 32 * MIB : MIB))) {
+                        throw new IOException("ZIP expansion limit exceeded: " + path);
+                    }
+                    if (retained != null) retained.write(buffer, 0, n);
+                }
+                if (retained != null && entries.putIfAbsent(entry.getName(), retained.toByteArray()) != null) {
+                    throw new IOException("Duplicate metadata or nested JAR: " + path);
                 }
             }
         }
@@ -37,9 +69,9 @@ class VerifyModpack {
         if (metadata.has("provides")) for (var provided : metadata.getAsJsonArray("provides")) mods.putIfAbsent(provided.getAsString(), mod);
         if (metadata.has("jars")) for (var nested : metadata.getAsJsonArray("jars")) {
             String name = nested.getAsJsonObject().get("file").getAsString();
-            var nestedBytes = entries.get(name);
+            var nestedBytes = entries.remove(name);
             if (nestedBytes == null) throw new IllegalStateException("Missing nested JAR: " + path + "!/" + name);
-            inspect(nestedBytes, path + "!/" + name);
+            inspect(nestedBytes, path + "!/" + name, depth + 1, budget);
         }
     }
 
@@ -53,13 +85,13 @@ class VerifyModpack {
 
     public static void main(String[] args) throws Exception {
         var spec = json(Files.readString(Path.of("config/distribution.sources.json")));
-        inspect(Files.readAllBytes(Path.of(args[0])), "fabric-loader.jar");
+        inspectFile(Path.of(args[0]));
         int roots = 0;
         for (var file : spec.getAsJsonArray("files")) {
             var source = file.getAsJsonObject();
             if (!source.get("kind").getAsString().equals("mod")) continue;
             String filename = Path.of(source.get("targetPath").getAsString()).getFileName().toString();
-            inspect(Files.readAllBytes(Path.of(".files/mods", filename)), filename);
+            inspectFile(Path.of(".files/mods", filename));
             roots++;
         }
         mods.put("minecraft", new Mod("minecraft", spec.get("minecraftVersion").getAsString(), new JsonObject(), "builtin"));

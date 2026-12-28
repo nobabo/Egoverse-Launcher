@@ -12,22 +12,7 @@ function overlayParagraph(text) {
     return el('p', { text: text ?? '' })
 }
 
-function overlayListItem(title, message) {
-    return el('li', {}, el('strong', { text: title }), el('br'), document.createTextNode(String(message ?? '')))
-}
-
-function overlayList(...items) {
-    return el('ul', { className: 'overlay-list' }, items.filter(Boolean))
-}
-
-function buildUnsafeSettingsOverlayBody(warnings) {
-    return fragment(
-        overlayParagraph('해당 항목은 보안 취약점 또는 세션 변조 위험으로 인해 권고되지 않습니다. 저장하시겠습니까?'),
-        overlayList(...warnings.map((warning) => overlayListItem('보안 경고', warning)))
-    )
-}
-
-export function createSettingController({ state, refreshBootstrap, dismissOverlay, showOverlay, onAfterSave }) {
+export function createSettingController({ state, refreshBootstrap, showOverlay, onAfterSave }) {
     async function persistSettingsPatch(patch, options = {}) {
         if (state.settingsSavePending) {
             return false
@@ -35,7 +20,7 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
         state.settingsSavePending = true
         const buttons = [
             ...document.querySelectorAll(
-                '[form="settings-form"], #settings-reset-button, [data-confirm-save-settings], [data-confirm-reset-settings]'
+                '[form="settings-form"], #settings-reset-button, [data-confirm-reset-settings]'
             )
         ]
         const disabledStates = buttons.map((button) => button.disabled)
@@ -43,18 +28,13 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
             button.disabled = true
         })
         try {
-            const { successTitle = '저장 완료', successMessage = '설정을 저장했습니다.', ...saveOptions } = options
-            const result = await window.egoverseLauncher.saveSettings(patch, saveOptions)
-            if (result.requiresConfirmation) {
-                promptUnsafeSettingsSave(patch, result.warnings ?? [])
-                return false
-            }
+            const { successTitle = '저장 완료', successMessage = '설정을 저장했습니다.' } = options
+            const result = await window.egoverseLauncher.saveSettings(patch)
             if (result.ok !== true || result.bootstrap == null) {
                 throw new Error(result.message ?? '설정을 저장하지 못했습니다.')
             }
             state.settingsDraft = null
             await refreshBootstrap(result.bootstrap)
-            state.pendingSettingsPatch = null
             onAfterSave?.()
             showOverlay({ title: successTitle, body: overlayParagraph(successMessage) })
             return true
@@ -70,28 +50,6 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
                 button.disabled = disabledStates[index]
             })
         }
-    }
-
-    function promptUnsafeSettingsSave(patch, warnings) {
-        state.pendingSettingsPatch = { ...patch }
-        showOverlay({
-            title: '비권장 설정',
-            body: buildUnsafeSettingsOverlayBody(warnings),
-            actions: fragment(
-                el('button', {
-                    className: 'secondary-button overlay-cancel-button',
-                    text: '취소',
-                    dataset: { cancelSaveSettings: 'true' },
-                    attrs: { type: 'button' }
-                }),
-                el('button', {
-                    className: 'secondary-button overlay-confirm-button',
-                    text: '저장',
-                    dataset: { confirmSaveSettings: 'true' },
-                    attrs: { type: 'button' }
-                })
-            )
-        })
     }
 
     async function handleSaveSettings(event) {
@@ -264,16 +222,7 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
         }
     }
 
-    async function confirmPendingSettingsSave() {
-        const patch = state.pendingSettingsPatch
-
-        if (patch != null) {
-            await persistSettingsPatch(patch, { unsafeAcknowledged: true })
-        }
-    }
-
     return {
-        confirmPendingSettingsSave,
         handleManagedDirectoryClick,
         handleResetSettings,
         handleSaveSettings,
@@ -281,7 +230,6 @@ export function createSettingController({ state, refreshBootstrap, dismissOverla
         handleSelectDataDirectory,
         promptResetSettings,
         promptUnsavedSettings,
-        stepMemory,
-        cancelPendingSettingsSave: dismissOverlay
+        stepMemory
     }
 }

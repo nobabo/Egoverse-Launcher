@@ -15,6 +15,8 @@ use tempfile::NamedTempFile;
 use url::Url;
 
 const WINDOW_LABEL: &str = "modrinth-browser";
+const MAX_DOWNLOAD_BYTES: u64 = 128 * 1024 * 1024;
+static ACTIVE_DOWNLOADS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 const WINDOW_TITLE: &str = "모드린스";
 const DOWNLOAD_HELP: &str = "개별 모드, 셰이더 또는 리소스팩 파일을 다운로드해 주세요.";
 
@@ -70,9 +72,11 @@ fn download_file_name(url: &Url) -> Option<String> {
         || numbered_device
         || name.starts_with('.')
         || name.encode_utf16().count() > 255
-        || name
-            .chars()
-            .any(|c| c.is_control() || "/\\:<>\"|?*".contains(c))
+        || name.chars().any(|c| {
+            c.is_control()
+                || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+                || "/\\:<>\"|?*".contains(c)
+        })
     {
         return None;
     }
@@ -84,6 +88,9 @@ fn download_file_name(url: &Url) -> Option<String> {
 fn classify_download(file: &File, file_name: &str) -> Result<&'static str, String> {
     let mut archive = zip::ZipArchive::new(file)
         .map_err(|_| "다운로드한 파일을 압축 파일로 열 수 없습니다.".to_string())?;
+    if archive.len() > 65_536 || archive.file_names().any(|name| name.is_err()) {
+        return Err("압축 파일의 항목 수 또는 이름이 올바르지 않습니다.".to_string());
+    }
     if file_name.ends_with(".jar") {
         return read_fabric_metadata(&mut archive)
             .filter(|metadata| {
@@ -97,6 +104,7 @@ fn classify_download(file: &File, file_name: &str) -> Result<&'static str, Strin
     }
     if archive
         .file_names()
+        .flatten()
         .any(|name| name.starts_with("shaders/") && !name.ends_with('/'))
     {
         return Ok("shaderpack");
@@ -112,6 +120,7 @@ fn classify_download(file: &File, file_name: &str) -> Result<&'static str, Strin
         let overlays = pack.pointer("/overlays/entries").and_then(Value::as_array);
         let assets = archive
             .file_names()
+            .flatten()
             .filter(|name| !name.ends_with('/'))
             .any(|name| {
                 name.starts_with("assets/")
@@ -128,7 +137,7 @@ fn classify_download(file: &File, file_name: &str) -> Result<&'static str, Strin
         if assets {
             return Ok("resourcepack");
         }
-    } else if archive.file_names().any(|name| {
+    } else if archive.file_names().flatten().any(|name| {
         name.rsplit_once('/').is_some_and(|(directories, file)| {
             !file.is_empty()
                 && directories
@@ -179,6 +188,27 @@ fn report_download(app: &AppHandle, status: &str, message: &str, folder: Option<
     );
 }
 
+fn copy_download(
+    body: impl Read,
+    output: &mut impl io::Write,
+    declared: Option<u64>,
+    limit: u64,
+) -> Result<(), String> {
+    let too_large = "파일 크기가 다운로드 한도(128MB)를 초과합니다.";
+    if declared.is_some_and(|n| n > limit) {
+        return Err(too_large.into());
+    }
+    let size = io::copy(&mut body.take(limit + 1), output)
+        .map_err(|_| "모드린스에서 파일을 내려받지 못했습니다.".to_string())?;
+    if size > limit {
+        return Err(too_large.into());
+    }
+    if size == 0 || declared.is_some_and(|n| n != size) {
+        return Err("다운로드한 파일의 크기가 올바르지 않습니다.".into());
+    }
+    Ok(())
+}
+
 fn download_to_profile(app: &AppHandle, url: Url, file_name: &str) -> Result<(), String> {
     let storage = storage_root_path();
     let staging = storage.join("modrinth-downloads");
@@ -188,7 +218,7 @@ fn download_to_profile(app: &AppHandle, url: Url, file_name: &str) -> Result<(),
     let mut pending = NamedTempFile::new_in(&staging)
         .map_err(|error| io_error("임시 다운로드 파일을 만들지 못했습니다", &staging, error))?;
     let network_error = |_| "모드린스에서 파일을 내려받지 못했습니다.".to_string();
-    let mut response = reqwest::blocking::Client::builder()
+    let response = reqwest::blocking::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(300))
         .redirect(reqwest::redirect::Policy::none())
@@ -203,9 +233,13 @@ fn download_to_profile(app: &AppHandle, url: Url, file_name: &str) -> Result<(),
             response.status()
         ));
     }
-    response
-        .copy_to(pending.as_file_mut())
-        .map_err(network_error)?;
+    let declared = response.content_length();
+    copy_download(
+        response,
+        pending.as_file_mut(),
+        declared,
+        MAX_DOWNLOAD_BYTES,
+    )?;
     let kind = classify_download(pending.as_file(), file_name)?;
 
     let lock_path = storage.join("profile.lock");
@@ -248,12 +282,42 @@ fn download_to_profile(app: &AppHandle, url: Url, file_name: &str) -> Result<(),
 }
 
 fn handle_download(app: &AppHandle, url: Url) {
+    let Some(file_name) = download_file_name(&url) else {
+        report_download(app, "error", DOWNLOAD_HELP, None);
+        return;
+    };
+    let Some(permit) = crate::WorkPermit::acquire(&ACTIVE_DOWNLOADS, 2) else {
+        report_download(
+            app,
+            "error",
+            "두 파일을 처리하고 있습니다. 완료 후 다시 시도해 주세요.",
+            None,
+        );
+        return;
+    };
     let app = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(file_name) = download_file_name(&url) else {
-            report_download(&app, "error", DOWNLOAD_HELP, None);
+        let _permit = permit;
+        // All WebView download routes, including popups, go through this prompt.
+        let Some(browser) = app.get_webview_window(WINDOW_LABEL) else {
             return;
         };
+        let warning = if file_name.ends_with(".jar") {
+            "모드는 게임 실행 시 내 계정 권한으로 코드를 실행합니다. 출처를 신뢰할 때만 설치하세요."
+        } else {
+            "이 파일을 게임 폴더에 추가하시겠습니까?"
+        };
+        let approved = rfd::MessageDialog::new()
+            .set_parent(&browser)
+            .set_title("모드린스 파일 설치 확인")
+            .set_description(format!("{file_name}\n출처: cdn.modrinth.com\n\n{warning}"))
+            .set_level(rfd::MessageLevel::Warning)
+            .set_buttons(rfd::MessageButtons::YesNo)
+            .show();
+        if approved != rfd::MessageDialogResult::Yes {
+            report_download(&app, "cancelled", "설치를 취소했습니다.", None);
+            return;
+        }
         report_download(
             &app,
             "downloading",
@@ -333,6 +397,17 @@ pub(crate) async fn open_modrinth(window: WebviewWindow, url: String) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn download_limit_is_checked_even_without_a_length_header() {
+        let mut output = Vec::new();
+        assert!(copy_download(&b"12345"[..], &mut output, Some(5), 4).is_err());
+        assert!(output.is_empty());
+        assert!(copy_download(&b"123456"[..], &mut output, None, 4).is_err());
+        assert_eq!(output.len(), 5);
+        assert!(copy_download(&b"123"[..], &mut Vec::new(), Some(4), 4).is_err());
+        assert!(copy_download(&b"1234"[..], &mut Vec::new(), None, 4).is_ok());
+    }
     use std::io::Write;
     use zip::write::SimpleFileOptions;
 

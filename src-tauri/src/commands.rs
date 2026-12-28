@@ -238,16 +238,17 @@ fn select_account_blocking(profile_id: String) -> Result<Value, CommandError> {
 pub(crate) fn select_data_directory(current_path: Option<String>) -> SelectDirectoryResult {
     let mut dialog = rfd::FileDialog::new().set_title("게임 저장 폴더 선택");
 
-    if let Some(path) = current_path.filter(|path| !path.trim().is_empty()) {
+    if let Some(path) = current_path.filter(|path| validate_data_directory(Path::new(path)).is_ok())
+    {
         dialog = dialog.set_directory(path);
     }
 
     match dialog.pick_folder() {
-        Some(path) => SelectDirectoryResult {
+        Some(path) if validate_data_directory(&path).is_ok() => SelectDirectoryResult {
             canceled: false,
             path: Some(path.to_string_lossy().into_owned()),
         },
-        None => SelectDirectoryResult {
+        _ => SelectDirectoryResult {
             canceled: true,
             path: None,
         },
@@ -271,7 +272,19 @@ pub(crate) fn managed_directory_path(kind: &str) -> Result<PathBuf, String> {
 pub(crate) fn open_directory(path: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
-        Command::new("explorer.exe")
+        use std::os::windows::ffi::OsStringExt;
+        let mut directory = [0u16; 32768];
+        let len = unsafe {
+            windows_sys::Win32::System::SystemInformation::GetWindowsDirectoryW(
+                directory.as_mut_ptr(),
+                directory.len() as u32,
+            )
+        } as usize;
+        if len == 0 || len >= directory.len() {
+            return Err("Windows 설치 경로를 확인하지 못했습니다.".into());
+        }
+        let windows = PathBuf::from(std::ffi::OsString::from_wide(&directory[..len]));
+        Command::new(windows.join("explorer.exe"))
             .arg(path)
             .spawn()
             .map_err(|error| io_error("폴더를 열지 못했습니다", path, error))?;
@@ -300,9 +313,7 @@ pub(crate) fn open_directory(path: &Path) -> Result<(), String> {
 #[tauri::command]
 pub(crate) fn open_managed_directory(kind: String) -> Result<Value, CommandError> {
     let path = managed_directory_path(kind.trim()).map_err(command_error)?;
-    if kind.trim() == "mods" {
-        ensure_safe_profile_path(&profile_root_path(), &path).map_err(command_error)?;
-    }
+    ensure_safe_profile_path(&storage_root_path(), &path).map_err(command_error)?;
     fs::create_dir_all(&path)
         .map_err(|error| command_error(io_error("폴더를 만들지 못했습니다", &path, error)))?;
     open_directory(&path).map_err(command_error)?;
@@ -348,83 +359,91 @@ pub(crate) async fn set_mod_enabled(
     .map_err(command_error)
 }
 
-pub(crate) const RISKY_JVM_ARG_PREFIXES: &[&str] = &[
-    "-javaagent",
-    "-agentlib",
-    "-agentpath",
-    "-Xbootclasspath",
-    "-Djava.library.path",
-    "-Dorg.lwjgl.librarypath",
-    "-Djna.library.path",
-    "-Dsun.boot.library.path",
-    "-Dlog4j.configurationFile",
-    "-Dlog4j2.configurationFile",
-    "-Dcom.sun.management.jmxremote",
-    "--patch-module",
-    "--add-opens",
-    "--add-exports",
-];
-
-pub(crate) const RISKY_GAME_ARG_NAMES: &[&str] = &[
-    "--accessToken",
-    "--uuid",
-    "--username",
-    "--userProperties",
-    "--xuid",
-    "--clientId",
-    "--quickPlayPath",
-    "--quickPlayMultiplayer",
-    "--server",
-    "--port",
-];
-
-pub(crate) fn setting_args(value: Option<&Value>) -> impl Iterator<Item = &str> {
-    value
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .map(str::trim)
-        .filter(|argument| !argument.is_empty())
-}
-
-pub(crate) fn matches_named_arg(arg: &str, name: &str) -> bool {
-    arg == name
-        || arg
-            .strip_prefix(name)
-            .is_some_and(|suffix| suffix.starts_with('='))
-}
-
-pub(crate) fn unsafe_settings_warnings(patch: &Map<String, Value>) -> Vec<String> {
-    let mut warnings = Vec::new();
-
-    if patch.contains_key("extraJvmArgs") {
-        for arg in setting_args(patch.get("extraJvmArgs")) {
-            if RISKY_JVM_ARG_PREFIXES
-                .iter()
-                .any(|prefix| arg.starts_with(prefix))
-            {
-                warnings.push(format!(
-                    "JVM 인자 '{arg}'은 외부 코드, 네이티브 라이브러리, 런타임 보안 완화 설정으로 악용될 수 있어 권고되지 않습니다."
-                ));
-            }
+fn allowed_jvm_arg(arg: &str) -> bool {
+    if matches!(
+        arg,
+        "-XX:+UseG1GC"
+            | "-XX:+ParallelRefProcEnabled"
+            | "-XX:-ParallelRefProcEnabled"
+            | "-XX:+UseStringDeduplication"
+            | "-XX:-UseStringDeduplication"
+            | "-XX:+AlwaysPreTouch"
+            | "-XX:-AlwaysPreTouch"
+            | "-XX:+DisableExplicitGC"
+            | "-XX:-DisableExplicitGC"
+            | "-XX:+UseCompactObjectHeaders"
+            | "-XX:-UseCompactObjectHeaders"
+    ) {
+        return true;
+    }
+    let number = |s: &str| {
+        !s.is_empty()
+            && s.bytes().all(|b| b.is_ascii_digit())
+            && s.parse::<u32>().is_ok_and(|n| n > 0)
+    };
+    for prefix in [
+        "-Xms",
+        "-Xss",
+        "-XX:MetaspaceSize=",
+        "-XX:MaxMetaspaceSize=",
+        "-XX:MaxDirectMemorySize=",
+        "-XX:G1HeapRegionSize=",
+    ] {
+        if let Some(value) = arg.strip_prefix(prefix) {
+            return number(
+                value
+                    .strip_suffix(['k', 'K', 'm', 'M', 'g', 'G'])
+                    .unwrap_or(value),
+            );
         }
     }
+    [
+        "-XX:MaxGCPauseMillis=",
+        "-XX:ParallelGCThreads=",
+        "-XX:ConcGCThreads=",
+        "-XX:InitiatingHeapOccupancyPercent=",
+        "-XX:G1ReservePercent=",
+    ]
+    .iter()
+    .any(|prefix| arg.strip_prefix(prefix).is_some_and(number))
+}
 
-    if patch.contains_key("extraGameArgs") {
-        for arg in setting_args(patch.get("extraGameArgs")) {
-            if RISKY_GAME_ARG_NAMES
-                .iter()
-                .any(|name| matches_named_arg(arg, name))
-            {
-                warnings.push(format!(
-                    "게임 인자 '{arg}'은 계정 세션, 플레이어 식별자, 접속 대상 같은 런처가 관리해야 할 값을 덮어쓸 수 있어 권고되지 않습니다."
-                ));
-            }
-        }
+pub(crate) fn validated_user_args(key: &str, value: Option<&Value>) -> Result<Vec<String>, String> {
+    let Some(value) = value else {
+        return Ok(Vec::new());
+    };
+    let args = value
+        .as_array()
+        .ok_or_else(|| format!("{key} 설정은 문자열 배열이어야 합니다."))?;
+    if args.len() > 128 {
+        return Err(format!("{key} 인자 수가 너무 많습니다."));
     }
-
-    warnings
+    let mut validated = Vec::new();
+    for value in args {
+        let arg = value
+            .as_str()
+            .ok_or_else(|| format!("{key} 인자는 문자열이어야 합니다."))?
+            .trim();
+        if arg.is_empty() {
+            continue;
+        }
+        let allowed = arg.len() <= 128
+            && match key {
+                "extraJvmArgs" => allowed_jvm_arg(arg),
+                "extraGameArgs" => matches!(
+                    arg,
+                    "--fullscreen" | "--disableMultiplayer" | "--disableChat"
+                ),
+                _ => false,
+            };
+        if !allowed {
+            return Err(format!(
+                "{key}에 허용되지 않는 실행 인자가 있습니다. 설정에서 해당 인자를 제거해 주세요."
+            ));
+        }
+        validated.push(arg.to_owned());
+    }
+    Ok(validated)
 }
 
 pub(crate) fn validate_setting_string(
@@ -449,32 +468,6 @@ pub(crate) fn validate_setting_bool(key: &str, value: Value) -> Result<Value, St
     }
 
     Ok(value)
-}
-
-pub(crate) fn validate_setting_args(key: &str, value: Value) -> Result<Value, String> {
-    pub(crate) const MAX_ARGUMENT_COUNT: usize = 128;
-    pub(crate) const MAX_ARGUMENT_LEN: usize = 4096;
-    let Some(arguments) = value.as_array() else {
-        return Err(format!("{key} 설정은 문자열 배열이어야 합니다."));
-    };
-    if arguments.len() > MAX_ARGUMENT_COUNT {
-        return Err(format!("{key} 설정의 인자 수가 너무 많습니다."));
-    }
-    let mut sanitized = Vec::with_capacity(arguments.len());
-    for argument in arguments {
-        let Some(argument) = argument.as_str() else {
-            return Err(format!("{key} 설정의 각 인자는 문자열이어야 합니다."));
-        };
-        let argument = argument.trim();
-        if argument.is_empty() {
-            continue;
-        }
-        if argument.len() > MAX_ARGUMENT_LEN {
-            return Err(format!("{key} 설정에 너무 긴 인자가 있습니다."));
-        }
-        sanitized.push(Value::String(argument.to_string()));
-    }
-    Ok(Value::Array(sanitized))
 }
 
 pub(crate) fn validate_max_ram_mb(value: Value, minimum_ram_mb: u64) -> Result<Value, String> {
@@ -506,7 +499,7 @@ pub(crate) fn validate_game_resolution(value: Value) -> Result<Value, String> {
 
 pub(crate) fn validate_settings_patch(
     patch: Map<String, Value>,
-) -> Result<(Map<String, Value>, Vec<String>), String> {
+) -> Result<Map<String, Value>, String> {
     let minimum_ram_mb = load_server_manifest()?
         .pointer("/java/minimumRamMb")
         .and_then(Value::as_u64)
@@ -516,8 +509,12 @@ pub(crate) fn validate_settings_patch(
 
     for (key, value) in patch {
         let sanitized_value = match key.as_str() {
-            "dataDirectory" => validate_setting_string(&key, value, 4096)?,
-            "extraJvmArgs" | "extraGameArgs" => validate_setting_args(&key, value)?,
+            "dataDirectory" => {
+                let value = validate_setting_string(&key, value, 4096)?;
+                validate_data_directory(Path::new(value.as_str().unwrap_or_default()))?;
+                value
+            }
+            "extraJvmArgs" | "extraGameArgs" => json!(validated_user_args(&key, Some(&value))?),
             "allowPrerelease" => validate_setting_bool(&key, value)?,
             "maxRamMb" => validate_max_ram_mb(value, minimum_ram_mb)?,
             "gameResolution" => validate_game_resolution(value)?,
@@ -527,30 +524,16 @@ pub(crate) fn validate_settings_patch(
         sanitized.insert(key, sanitized_value);
     }
 
-    let warnings = unsafe_settings_warnings(&sanitized);
-    Ok((sanitized, warnings))
+    Ok(sanitized)
 }
 
 #[tauri::command]
-pub(crate) async fn save_settings(
-    patch: Map<String, Value>,
-    unsafe_acknowledged: Option<bool>,
-) -> Result<Value, CommandError> {
-    run_blocking(move || save_settings_blocking(patch, unsafe_acknowledged)).await
+pub(crate) async fn save_settings(patch: Map<String, Value>) -> Result<Value, CommandError> {
+    run_blocking(move || save_settings_blocking(patch)).await
 }
 
-fn save_settings_blocking(
-    patch: Map<String, Value>,
-    unsafe_acknowledged: Option<bool>,
-) -> Result<Value, CommandError> {
-    let (patch, warnings) = validate_settings_patch(patch).map_err(command_error)?;
-    if !warnings.is_empty() && !unsafe_acknowledged.unwrap_or(false) {
-        return Ok(json!({
-            "ok": false,
-            "requiresConfirmation": true,
-            "warnings": warnings
-        }));
-    }
+fn save_settings_blocking(patch: Map<String, Value>) -> Result<Value, CommandError> {
+    let patch = validate_settings_patch(patch).map_err(command_error)?;
     let _mutation_guard = lock_user_config_mutation().map_err(command_error)?;
     let mut user_config = load_or_create_user_config().map_err(command_error)?;
     let previous = user_config.clone();
@@ -616,16 +599,21 @@ pub(crate) async fn terminate_minecraft() -> Result<Value, CommandError> {
 
 #[tauri::command]
 pub(crate) fn open_external(url: String) -> Result<Value, CommandError> {
-    validate_external_url(&url).map_err(command_error)?;
-    tauri_plugin_opener::open_url(url, None::<&str>).map_err(command_error)?;
+    let url = validate_external_url(&url).map_err(command_error)?;
+    tauri_plugin_opener::open_url(url.as_str(), None::<&str>).map_err(command_error)?;
     Ok(json!({ "ok": true }))
 }
 
-pub(crate) fn validate_external_url(value: &str) -> Result<(), String> {
+pub(crate) fn validate_external_url(value: &str) -> Result<Url, String> {
     let parsed_url = Url::parse(value).map_err(|_| "허용되지 않은 외부 URL입니다.".to_string())?;
 
-    if parsed_url.scheme() != "https" {
-        return Err("외부 링크는 HTTPS만 열 수 있습니다.".to_string());
+    if parsed_url.scheme() != "https"
+        || !parsed_url.username().is_empty()
+        || parsed_url.password().is_some()
+        || parsed_url.port().is_some()
+        || !matches!(parsed_url.host(), Some(url::Host::Domain(_)))
+    {
+        return Err("허용되지 않은 외부 URL입니다.".to_string());
     }
 
     let app_config = load_app_config()?;
@@ -635,7 +623,7 @@ pub(crate) fn validate_external_url(value: &str) -> Result<(), String> {
         || is_configured_server_host(&parsed_url, &server_manifest)
         || is_trusted_browser_host(&parsed_url)
     {
-        return Ok(());
+        return Ok(parsed_url);
     }
 
     Err("허용되지 않은 외부 도메인입니다.".to_string())
@@ -668,14 +656,11 @@ pub(crate) fn is_configured_support_url(parsed_url: &Url, app_config: &Value) ->
 }
 
 pub(crate) fn is_configured_server_host(parsed_url: &Url, server_manifest: &Value) -> bool {
-    // A local Minecraft endpoint must not grant browser access to local services.
-    match parsed_url.host() {
-        Some(url::Host::Domain(host)) if host_matches(host.trim_end_matches('.'), "localhost") => {
-            return false;
-        }
-        Some(url::Host::Ipv4(ip)) if ip.is_loopback() => return false,
-        Some(url::Host::Ipv6(ip)) if ip.is_loopback() => return false,
-        _ => {}
+    let Some(url::Host::Domain(host)) = parsed_url.host() else {
+        return false;
+    };
+    if host_matches(host.trim_end_matches('.'), "localhost") {
+        return false;
     }
     let Some(server_host) = server_manifest
         .get("address")
@@ -766,6 +751,22 @@ mod settings_validation_tests {
     use super::*;
 
     #[test]
+    fn external_urls_reject_credentials_nonstandard_ports_and_ip_literals() {
+        for url in [
+            "https://example@github.com/",
+            "https://github.com:8443/",
+            "https://192.168.1.1/",
+            "https://[::1]/",
+            "http://github.com/",
+        ] {
+            assert!(validate_external_url(url).is_err(), "{url}");
+        }
+        assert!(!is_trusted_browser_host(
+            &Url::parse("https://other.github.com/").unwrap()
+        ));
+    }
+
+    #[test]
     fn local_game_servers_do_not_expand_the_browser_allowlist() {
         for host in ["localhost", "127.0.0.1", "[::1]"] {
             let manifest = json!({"address": format!("{host}:25569")});
@@ -779,19 +780,37 @@ mod settings_validation_tests {
     }
 
     #[test]
-    fn argument_settings_require_arrays_and_preserve_spaces() {
-        let value = json!(["-Dconfig=C:\\Program Files\\Egoverse\\config.json"]);
-        let sanitized = validate_setting_args("extraJvmArgs", value.clone()).unwrap();
-        assert_eq!(sanitized, value);
-        assert!(validate_setting_args("extraJvmArgs", json!("legacy string")).is_err());
-    }
-
-    #[test]
-    fn risky_arguments_are_classified_only_by_the_backend() {
-        let patch = Map::from_iter([(
-            "extraJvmArgs".to_string(),
-            json!(["-javaagent=C:\\agent.jar"]),
-        )]);
-        assert_eq!(unsafe_settings_warnings(&patch).len(), 1);
+    fn only_supported_arguments_can_be_saved() {
+        for arg in [
+            "-jar",
+            "Main",
+            "@file",
+            "-cp",
+            "-javaagent:agent.jar",
+            "-XX:OnError=cmd",
+            "-XX:+UseBASE64Intrinsics",
+            "-Dfabric.addMods=x",
+            "-Xms1G -jar",
+            "-XX:MaxGCPauseMillis=1x",
+        ] {
+            let patch = Map::from_iter([("extraJvmArgs".into(), json!([arg]))]);
+            assert!(validate_settings_patch(patch).is_err(), "{arg}");
+        }
+        for arg in [
+            "--gameDir",
+            "--assetsDir=/",
+            "--quickPlayRealms",
+            "--accessToken=x",
+            "@file",
+        ] {
+            assert!(validated_user_args("extraGameArgs", Some(&json!([arg]))).is_err());
+        }
+        assert!(validated_user_args("extraJvmArgs", Some(&json!("-Xms1G"))).is_err());
+        assert!(validated_user_args(
+            "extraJvmArgs",
+            Some(&json!(["-Xms1G", "-XX:MaxGCPauseMillis=200"]))
+        )
+        .is_ok());
+        assert!(validated_user_args("extraGameArgs", Some(&json!(["--fullscreen"]))).is_ok());
     }
 }

@@ -1,78 +1,17 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import https from 'node:https'
-
+import { readArtifact, GITHUB_HOSTS as ALLOWED_HOSTS } from './artifact-download.mjs'
 import yauzl from 'yauzl'
 
 const DISTRIBUTION_PATH = 'config/distribution.json'
 const LOCK_PATH = 'config/runtime-artifacts.lock.json'
-const ALLOWED_HOSTS = new Set([
-    'github.com',
-    'objects.githubusercontent.com',
-    'release-assets.githubusercontent.com',
-    'github-releases.githubusercontent.com'
-])
-const MAX_REDIRECTS = 8
 
 function fail(message) {
     throw new Error(message)
 }
 
-function validateUrl(value) {
-    const url = new URL(value)
-    if (
-        url.protocol !== 'https:' ||
-        url.username !== '' ||
-        url.password !== '' ||
-        (url.port !== '' && url.port !== '443') ||
-        !ALLOWED_HOSTS.has(url.hostname.toLowerCase())
-    ) {
-        fail(`Runtime URL is outside the pinned HTTPS boundary: ${url.origin}`)
-    }
-    return url
-}
-
-function requestBytes(value, maximumSize, redirectsLeft = MAX_REDIRECTS) {
-    const url = validateUrl(value)
-    return new Promise((resolve, reject) => {
-        const request = https.get(url, { headers: { 'User-Agent': 'egoverse-runtime-lock-v1' } }, (response) => {
-            const status = response.statusCode ?? 0
-            if ([301, 302, 303, 307, 308].includes(status)) {
-                const location = response.headers.location
-                response.resume()
-                if (redirectsLeft === 0 || location == null) {
-                    reject(new Error('Invalid or excessive runtime redirect'))
-                    return
-                }
-                requestBytes(new URL(location, url).href, maximumSize, redirectsLeft - 1).then(resolve, reject)
-                return
-            }
-            if (status < 200 || status >= 300) {
-                response.resume()
-                reject(new Error(`Runtime download returned HTTP ${status}`))
-                return
-            }
-            const declared = Number(response.headers['content-length'] ?? 0)
-            if (declared > maximumSize) {
-                response.resume()
-                reject(new Error('Runtime archive exceeds its signed size'))
-                return
-            }
-            const chunks = []
-            let size = 0
-            response.on('data', (chunk) => {
-                size += chunk.length
-                if (size > maximumSize) {
-                    response.destroy(new Error('Runtime archive exceeds its signed size'))
-                    return
-                }
-                chunks.push(chunk)
-            })
-            response.on('end', () => resolve(Buffer.concat(chunks)))
-            response.on('error', reject)
-        })
-        request.on('error', reject)
-    })
+function requestBytes(url, maximumSize) {
+    return readArtifact(url, maximumSize, ALLOWED_HOSTS)
 }
 
 function assertArchivePath(value) {

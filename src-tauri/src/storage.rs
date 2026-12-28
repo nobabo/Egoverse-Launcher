@@ -165,17 +165,18 @@ pub(crate) fn seed_embedded_project_file_if_missing(relative_path: &str) -> Resu
         .ok_or_else(|| format!("Missing embedded project file: {relative_path}"))?;
     let path = storage_root_path().join(relative_path);
 
+    ensure_local_path(&path)?;
     if path.exists() {
         return Ok(());
     }
 
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|error| io_error("초기 설정 폴더를 만들지 못했습니다", parent, error))?;
+    let temp = synced_config_temp(&path, content)?;
+    ensure_local_path(&path)?;
+    match temp.persist_noclobber(&path) {
+        Ok(_) => Ok(()),
+        Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        Err(e) => Err(io_error("초기 설정 파일을 쓰지 못했습니다", &path, e.error)),
     }
-
-    fs::write(&path, content)
-        .map_err(|error| io_error("초기 설정 파일을 쓰지 못했습니다", &path, error))
 }
 
 pub(crate) fn seed_default_config_files_for_first_run() -> Result<(), String> {
@@ -201,7 +202,9 @@ pub(crate) fn read_embedded_json_file(relative_path: &str) -> Result<Value, Stri
 pub(crate) const TRUSTED_BROWSER_HOSTS: &[&str] = &[
     "login.microsoftonline.com",
     "microsoft.com",
+    "www.microsoft.com",
     "minecraft.net",
+    "www.minecraft.net",
     "mojang.com",
     "github.com",
     "modrinth.com",
@@ -234,7 +237,7 @@ pub(crate) fn url_host_matches_any(url: &Url, domains: &[&str]) -> bool {
         return false;
     };
 
-    domains.iter().any(|domain| host_matches(&host, domain))
+    domains.contains(&host.as_str())
 }
 
 pub(crate) fn is_trusted_browser_host(url: &Url) -> bool {
@@ -268,8 +271,15 @@ pub(crate) fn validate_download_url(value: &str) -> Result<Url, String> {
 }
 
 pub(crate) fn read_json_file(path: &Path) -> Result<Value, String> {
-    let content = fs::read_to_string(path)
+    ensure_local_path(path)?;
+    const LIMIT: u64 = 16 * 1024 * 1024;
+    let mut content = String::new();
+    open_local_file(path, OpenOptions::new().read(true))
+        .and_then(|file| file.take(LIMIT + 1).read_to_string(&mut content))
         .map_err(|error| io_error("JSON 파일을 읽지 못했습니다", path, error))?;
+    if content.len() as u64 > LIMIT {
+        return Err("JSON 파일이 허용 크기를 초과했습니다.".into());
+    }
     serde_json::from_str(&content).map_err(|error| {
         format!(
             "JSON 파일을 파싱하지 못했습니다: {} ({error})",
@@ -306,6 +316,10 @@ pub(crate) fn sync_parent_directory_best_effort(path: &Path) {
 pub(crate) fn recover_interrupted_user_config_write(path: &Path) -> Result<(), String> {
     let temp_path = path_with_extra_extension(path, "tmp");
     let backup_path = path_with_extra_extension(path, "bak");
+
+    for candidate in [path, &temp_path, &backup_path] {
+        ensure_local_path(candidate)?;
+    }
 
     if path.exists() {
         remove_file_if_exists(&temp_path)?;
@@ -426,7 +440,17 @@ fn load_migrated_seeded_config(
         write_config_file_atomically(&path, &format!("{content}\n"))?;
     }
 
-    Ok(migrated)
+    // Local seeds may customize display names, never executable or network policy.
+    let mut effective = embedded;
+    let display_key = match relative_path {
+        "config/app.config.json" => "productName",
+        "config/server.manifest.json" => "name",
+        _ => return Ok(migrated),
+    };
+    if let Some(name) = migrated.get(display_key).and_then(Value::as_str) {
+        effective[display_key] = json!(name);
+    }
+    Ok(effective)
 }
 
 pub(crate) fn load_app_config() -> Result<Value, String> {
@@ -602,11 +626,22 @@ fn migrate_seeded_server_manifest(
 }
 
 pub(crate) fn load_server_manifest() -> Result<Value, String> {
-    load_migrated_seeded_config(
+    let manifest = load_migrated_seeded_config(
         &storage_root_path(),
         "config/server.manifest.json",
         migrate_seeded_server_manifest,
-    )
+    )?;
+    if !manifest_working_directory(&manifest)
+        .split('/')
+        .all(safe_path_component)
+        || !manifest
+            .get("minecraftVersion")
+            .and_then(Value::as_str)
+            .is_some_and(safe_path_component)
+    {
+        return Err("서버 설치 경로가 안전하지 않습니다.".into());
+    }
+    Ok(manifest)
 }
 
 pub(crate) fn default_user_config() -> Value {
@@ -729,7 +764,7 @@ pub(crate) fn load_or_create_user_config() -> Result<Value, String> {
         }
     };
     let mut merged = merge_defaults(&defaults, &current);
-    let mut needs_save = merged != current;
+    let mut needs_save = merged != current || has_plaintext_auth_tokens(&current);
 
     if unprotect_auth_session_from_storage(&mut merged).is_err()
         && clear_unrecoverable_auth_state(&mut merged)
@@ -792,75 +827,23 @@ pub(crate) fn clear_unrecoverable_auth_state(config: &mut Value) -> bool {
     true
 }
 
+fn synced_config_temp(path: &Path, content: &str) -> Result<tempfile::NamedTempFile, String> {
+    ensure_local_path(path)?;
+    ensure_parent_dir(path)?;
+    let parent = path.parent().ok_or("설정 파일의 상위 폴더가 없습니다.")?;
+    let mut temp = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|e| io_error("설정 임시 파일을 만들지 못했습니다", parent, e))?;
+    temp.write_all(content.as_bytes())
+        .and_then(|_| temp.as_file().sync_all())
+        .map_err(|e| io_error("설정 임시 파일을 저장하지 못했습니다", temp.path(), e))?;
+    Ok(temp)
+}
+
 pub(crate) fn write_config_file_atomically(path: &Path, content: &str) -> Result<(), String> {
-    let temp_path = path_with_extra_extension(path, "tmp");
-    let backup_path = path_with_extra_extension(path, "bak");
-
-    remove_file_if_exists(&temp_path)?;
-
-    let mut temp_file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temp_path)
-        .map_err(|error| io_error("설정 임시 파일을 만들지 못했습니다", &temp_path, error))?;
-    temp_file
-        .write_all(content.as_bytes())
-        .map_err(|error| io_error("설정 임시 파일을 쓰지 못했습니다", &temp_path, error))?;
-    temp_file
-        .sync_all()
-        .map_err(|error| io_error("설정 임시 파일을 동기화하지 못했습니다", &temp_path, error))?;
-    drop(temp_file);
-
-    #[cfg(windows)]
-    {
-        remove_file_if_exists(&backup_path)?;
-
-        if path.exists() {
-            fs::rename(path, &backup_path).map_err(|error| {
-                contextual_error(
-                    &format!(
-                        "기존 설정 파일을 백업하지 못했습니다 (from: {}, to: {})",
-                        display_path(path),
-                        display_path(&backup_path)
-                    ),
-                    error,
-                )
-            })?;
-        }
-
-        if let Err(error) = fs::rename(&temp_path, path) {
-            if backup_path.exists() {
-                let _ = fs::rename(&backup_path, path);
-            }
-
-            return Err(contextual_error(
-                &format!(
-                    "설정 임시 파일을 적용하지 못했습니다 (from: {}, to: {})",
-                    display_path(&temp_path),
-                    display_path(path)
-                ),
-                error,
-            ));
-        }
-
-        remove_file_if_exists(&backup_path)?;
-    }
-
-    #[cfg(not(windows))]
-    {
-        fs::rename(&temp_path, path).map_err(|error| {
-            contextual_error(
-                &format!(
-                    "설정 임시 파일을 적용하지 못했습니다 (from: {}, to: {})",
-                    display_path(&temp_path),
-                    display_path(path)
-                ),
-                error,
-            )
-        })?;
-        remove_file_if_exists(&backup_path)?;
-    }
-
+    let temp = synced_config_temp(path, content)?;
+    ensure_local_path(path)?;
+    temp.persist(path)
+        .map_err(|e| io_error("설정 파일을 교체하지 못했습니다", path, e.error))?;
     sync_parent_directory_best_effort(path);
     Ok(())
 }
@@ -1040,14 +1023,17 @@ mod user_config_migration_tests {
 
             let loaded = load_migrated_seeded_config(&root, relative_path, migrate).unwrap();
             seeded[key] = json!("gomsv.kr");
-            assert_eq!(loaded, seeded);
+            assert_eq!(loaded, read_embedded_json_file(relative_path).unwrap());
             assert_eq!(read_json_file(&path).unwrap(), seeded);
 
             seeded[key] = json!("custom.example.com:25570");
+            seeded["launch"] = json!({"jvmArgs": ["-jar"], "workingDirectory": "../outside"});
+            seeded["microsoftClientId"] = json!("untrusted");
+            seeded["discordNotices"] = json!({"endpointUrl": "https://example.invalid/notices"});
             let bytes = serde_json::to_vec(&seeded).unwrap();
             fs::write(&path, &bytes).unwrap();
             let loaded = load_migrated_seeded_config(&root, relative_path, migrate).unwrap();
-            assert_eq!(loaded, seeded);
+            assert_eq!(loaded, read_embedded_json_file(relative_path).unwrap());
             assert_eq!(fs::read(&path).unwrap(), bytes);
         }
         fs::remove_dir_all(root).unwrap();

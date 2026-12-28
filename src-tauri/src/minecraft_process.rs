@@ -15,7 +15,8 @@ const WINDOW_POLL_INTERVAL: Duration = Duration::from_millis(50);
 const WINDOW_WAIT_LIMIT: Duration = Duration::from_secs(90);
 const FOREGROUND_WAIT_LIMIT: Duration = Duration::from_millis(350);
 const AOT_STARTUP_FAILURE_LIMIT: Duration = Duration::from_secs(15);
-static GAME_PROCESS_CONTROL: Mutex<()> = Mutex::new(());
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+static GAME_PROCESS_CONTROL: Mutex<Option<OwnedHandle>> = Mutex::new(None);
 static ACTIVE_LAUNCH_LOG: Mutex<Option<ActiveLaunchLog>> = Mutex::new(None);
 static GAME_LAUNCH_STATE: Mutex<GameLaunchState> = Mutex::new(GameLaunchState {
     sequence: 0,
@@ -75,7 +76,7 @@ pub(crate) fn begin_launch_log(started_at: Instant) -> Result<PathBuf, String> {
 }
 
 fn begin_launch_log_at(log_path: PathBuf, started_at: Instant) -> Result<PathBuf, String> {
-    let log_file = File::create(&log_path).map_err(|error| {
+    let log_file = File::create_new(&log_path).map_err(|error| {
         io_error(
             "Minecraft 프로세스 로그 파일을 만들지 못했습니다",
             &log_path,
@@ -123,7 +124,7 @@ pub(crate) fn log_launch_event(message: &str) {
     let Ok(mut output) = writer.lock() else {
         return;
     };
-    output.write_line(&line);
+    output.write_line(&redact_log_secrets(Cow::Borrowed(&line), &[]));
     let _ = output.writer.flush();
 }
 
@@ -568,6 +569,47 @@ fn redact_log_secrets<'a>(mut text: Cow<'a, str>, secrets: &[String]) -> Cow<'a,
             text = Cow::Owned(text.replace(secret, "[REDACTED]"));
         }
     }
+    let sensitive = |line: &str| {
+        let lower = line.to_ascii_lowercase();
+        [
+            "authorization:",
+            "bearer ",
+            "access_token",
+            "refresh_token",
+            "accesstoken",
+            "refreshtoken",
+            "client_secret",
+            "code_verifier",
+            "password=",
+            "xbl3.0 ",
+            "?code=",
+            "&code=",
+            "?sig=",
+            "&sig=",
+            "x-amz-signature=",
+        ]
+        .iter()
+        .any(|marker| lower.contains(marker))
+            || lower
+                .split_once("token=")
+                .is_some_and(|(_, value)| value.trim_end() != "[redacted]")
+    };
+    if text.lines().any(sensitive) {
+        return Cow::Owned(
+            text.split_inclusive('\n')
+                .map(|line| {
+                    if !sensitive(line) {
+                        return line;
+                    }
+                    if line.ends_with('\n') {
+                        "[REDACTED]\n"
+                    } else {
+                        "[REDACTED]"
+                    }
+                })
+                .collect(),
+        );
+    }
     text
 }
 
@@ -740,7 +782,9 @@ pub(crate) struct MinecraftProcessContext {
 const MAX_CRASH_REPORT_BYTES: u64 = 64 * 1024;
 
 fn recent_minecraft_crash_report(context: &MinecraftProcessContext) -> Option<(PathBuf, String)> {
-    let path = fs::read_dir(context.game_directory.join("crash-reports"))
+    let directory = context.game_directory.join("crash-reports");
+    ensure_local_path(&directory).ok()?;
+    let path = fs::read_dir(directory)
         .ok()?
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
@@ -793,9 +837,18 @@ fn append_minecraft_diagnostics(
     exit_log: &Value,
     crash_report: Option<&str>,
 ) {
-    let Ok(mut file) = OpenOptions::new().append(true).open(&context.log_path) else {
+    if ensure_local_path(&context.log_path).is_err() {
+        return;
+    }
+    let Ok(mut file) = open_local_file(
+        &context.log_path,
+        OpenOptions::new().read(true).append(true),
+    ) else {
         return;
     };
+    if ensure_single_link(&file).is_err() {
+        return;
+    }
     let Ok(metadata) = file.metadata() else {
         return;
     };
@@ -894,12 +947,13 @@ impl MinecraftCommand {
         &self,
         app: &tauri::AppHandle,
         cache: Option<&AotCache>,
+        job: &mut Option<OwnedHandle>,
     ) -> Result<RunningMinecraft, String> {
         let (log_path, log_writer) = if let Some(active) = active_launch_log_target() {
             active
         } else {
             let log_path = minecraft_process_log_path()?;
-            let log_file = File::create(&log_path).map_err(|error| {
+            let log_file = File::create_new(&log_path).map_err(|error| {
                 io_error(
                     "Minecraft 프로세스 로그 파일을 만들지 못했습니다",
                     &log_path,
@@ -915,6 +969,7 @@ impl MinecraftCommand {
             )
         };
         let mut command = Command::new(&self.java_executable);
+        clear_java_environment(&mut command);
         if let Some(cache) = cache {
             cache.configure(&mut command);
         }
@@ -947,6 +1002,10 @@ impl MinecraftCommand {
                 error,
             )
         })?;
+        *job = Some(create_game_job(&child).inspect_err(|_| {
+            let _ = child.kill();
+            let _ = child.wait();
+        })?);
         let spawn_time = Instant::now();
         let process_id = child.id();
         log_launch_event(&format!("Spawned Java process (pid={process_id})"));
@@ -987,18 +1046,18 @@ pub(crate) fn start_minecraft_process(
     profile_lock: File,
     launch_started_at: Instant,
 ) -> Result<Value, String> {
-    let control = GAME_PROCESS_CONTROL
+    let mut control = GAME_PROCESS_CONTROL
         .lock()
         .unwrap_or_else(|error| error.into_inner());
     GAME_TERMINATION_REQUESTED.store(false, Ordering::SeqCst);
-    let running = match command.spawn(app, cache.as_ref()) {
+    let running = match command.spawn(app, cache.as_ref(), &mut control) {
         Ok(running) => running,
         Err(error) => {
             let Some(failed) = cache.take() else {
                 return Err(error);
             };
             failed.disable();
-            command.spawn(app, None)?
+            command.spawn(app, None, &mut control)?
         }
     };
     let process_id = running.child.id();
@@ -1066,9 +1125,10 @@ fn monitor_game_process(
         let aot_error = running
             .aot_failure
             .is_some_and(|error| error.load(Ordering::Relaxed));
-        let _control = GAME_PROCESS_CONTROL
+        let mut control = GAME_PROCESS_CONTROL
             .lock()
             .unwrap_or_else(|error| error.into_inner());
+        control.take();
         let termination_requested = GAME_TERMINATION_REQUESTED.load(Ordering::SeqCst);
         let mut payload = record_minecraft_process_exit(
             &running.context,
@@ -1094,7 +1154,7 @@ fn monitor_game_process(
                 attempted_cache.promote_training_archive();
             }
             if retry {
-                match command.spawn(&app, None) {
+                match command.spawn(&app, None, &mut control) {
                     Ok(retried) => {
                         emit_game_window_state(
                             &app,
@@ -1121,55 +1181,38 @@ fn monitor_game_process(
     });
 }
 
-#[cfg(windows)]
-pub(crate) fn terminate_process_tree(process_id: u32) -> Result<(), String> {
-    let pid = process_id.to_string();
-    let output = Command::new("taskkill.exe")
-        .args(["/PID", &pid, "/T", "/F"])
-        .output()
-        .map_err(|error| {
-            contextual_error("Minecraft 프로세스 종료 명령을 실행하지 못했습니다", error)
-        })?;
-
-    if output.status.success() {
-        return Ok(());
+// Keep the kernel object for this launch. A PID can already belong to a different
+// process by the time the monitor has drained the log pipes.
+fn create_game_job(child: &Child) -> Result<OwnedHandle, String> {
+    use windows_sys::Win32::System::JobObjects::{AssignProcessToJobObject, CreateJobObjectW};
+    // CreateJobObjectW returns a new owned handle or NULL. The child is still borrowed here.
+    let handle = unsafe { CreateJobObjectW(std::ptr::null(), std::ptr::null()) };
+    if handle.is_null() {
+        return Err(io::Error::last_os_error().to_string());
     }
-
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let detail = if !stderr.is_empty() { stderr } else { stdout };
-
-    Err(if detail.is_empty() {
-        format!("Minecraft 프로세스를 종료하지 못했습니다. PID: {process_id}")
-    } else {
-        format!("Minecraft 프로세스를 종료하지 못했습니다. PID: {process_id}\n{detail}")
-    })
+    let job = unsafe { OwnedHandle::from_raw_handle(handle) };
+    if unsafe { AssignProcessToJobObject(job.as_raw_handle(), child.as_raw_handle()) } == 0 {
+        return Err(format!(
+            "Minecraft 프로세스 관리에 실패했습니다. {}",
+            io::Error::last_os_error()
+        ));
+    }
+    Ok(job)
 }
 
-#[cfg(not(windows))]
-pub(crate) fn terminate_process_tree(process_id: u32) -> Result<(), String> {
-    let pid = process_id.to_string();
-    let output = Command::new("kill")
-        .args(["-TERM", &pid])
-        .output()
-        .map_err(|error| {
-            contextual_error("Minecraft 프로세스 종료 명령을 실행하지 못했습니다", error)
-        })?;
-
-    if output.status.success() {
-        Ok(())
-    } else {
-        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-        Err(if stderr.is_empty() {
-            format!("Minecraft 프로세스를 종료하지 못했습니다. PID: {process_id}")
-        } else {
-            format!("Minecraft 프로세스를 종료하지 못했습니다. PID: {process_id}\n{stderr}")
-        })
+fn terminate_game_job(job: &OwnedHandle) -> Result<(), String> {
+    use windows_sys::Win32::System::JobObjects::TerminateJobObject;
+    if unsafe { TerminateJobObject(job.as_raw_handle(), 1) } == 0 {
+        return Err(format!(
+            "Minecraft 프로세스를 종료하지 못했습니다. {}",
+            io::Error::last_os_error()
+        ));
     }
+    Ok(())
 }
 
 pub(crate) fn terminate_launched_minecraft() -> Result<Value, String> {
-    let _control = GAME_PROCESS_CONTROL
+    let control = GAME_PROCESS_CONTROL
         .lock()
         .unwrap_or_else(|error| error.into_inner());
     let process_id = GAME_PROCESS_ID.load(Ordering::SeqCst);
@@ -1182,8 +1225,11 @@ pub(crate) fn terminate_launched_minecraft() -> Result<Value, String> {
         }));
     }
 
+    let job = control
+        .as_ref()
+        .ok_or("실행 중인 Minecraft 작업을 찾지 못했습니다.")?;
     GAME_TERMINATION_REQUESTED.store(true, Ordering::SeqCst);
-    if let Err(error) = terminate_process_tree(process_id) {
+    if let Err(error) = terminate_game_job(job) {
         GAME_TERMINATION_REQUESTED.store(false, Ordering::SeqCst);
         return Err(error);
     }
@@ -1199,6 +1245,41 @@ pub(crate) fn terminate_launched_minecraft() -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn diagnostic_lines_hide_unknown_credentials_without_losing_context() {
+        let input =
+            "before\nAuthorization: Bearer unknown\nurl?token=other\nrefresh_token: private\nafter";
+        assert_eq!(
+            redact_log_secrets(Cow::Borrowed(input), &[]),
+            "before\n[REDACTED]\n[REDACTED]\n[REDACTED]\nafter"
+        );
+    }
+
+    #[test]
+    fn game_job_terminates_the_assigned_child() {
+        const CHILD: &str = "EGOVERSE_TEST_JOB_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            std::thread::sleep(Duration::from_secs(10));
+            return;
+        }
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "minecraft_process::tests::game_job_terminates_the_assigned_child",
+            ])
+            .env(CHILD, "1")
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let result = create_game_job(&child).and_then(|job| terminate_game_job(&job));
+        if result.is_err() {
+            let _ = child.kill();
+        }
+        let status = child.wait().unwrap();
+        result.unwrap();
+        assert_eq!(status.code(), Some(1));
+    }
 
     #[test]
     fn window_search_accepts_borderless_windows_and_ignores_helpers_for_the_pid() {

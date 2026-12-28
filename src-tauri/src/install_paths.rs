@@ -96,19 +96,6 @@ pub(crate) fn legacy_client_staged_root_path(
     working_directory_root(data_directory, server_manifest).join("staged")
 }
 
-pub(crate) fn client_download_path(data_directory: &Path, channel: &Value) -> PathBuf {
-    data_directory
-        .join("downloads")
-        .join("client")
-        .join(format!(
-            "{}.zip",
-            channel
-                .get("version")
-                .and_then(Value::as_str)
-                .unwrap_or("client")
-        ))
-}
-
 pub(crate) fn launcher_install_state_path() -> PathBuf {
     storage_root_path().join("install-state.json")
 }

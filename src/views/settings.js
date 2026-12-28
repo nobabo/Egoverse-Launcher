@@ -252,7 +252,7 @@ export function renderSettingsView(state) {
                         'extraJvmArgs',
                         '추가 JVM 인자',
                         values.extraJvmArgs,
-                        '-Djava.net.preferIPv4Stack=true'
+                        '-XX:MaxGCPauseMillis=200'
                     ),
                     argumentsField(
                         'extra-game-args-input',
@@ -261,7 +261,7 @@ export function renderSettingsView(state) {
                         values.extraGameArgs,
                         '--fullscreen'
                     ),
-                    el('p', { className: 'settings-help', text: '한 줄에 인자 하나씩 입력하세요.' })
+                    el('p', { className: 'settings-help', text: '한 줄에 하나씩 입력하세요. JVM은 메모리·GC 설정만, 게임은 --fullscreen, --disableMultiplayer, --disableChat만 허용됩니다.' })
                 )
             )
         ),

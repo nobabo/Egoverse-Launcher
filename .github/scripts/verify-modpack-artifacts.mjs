@@ -3,6 +3,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { readModArtifact } from './modpack-artifacts.mjs'
+import { readArtifact } from './artifact-download.mjs'
 
 const sources = JSON.parse(fs.readFileSync('config/distribution.sources.json', 'utf8'))
 const lock = JSON.parse(fs.readFileSync('config/minecraft-artifacts.lock.json', 'utf8'))
@@ -19,9 +20,7 @@ for (const artifact of artifacts) {
     let bytes
     if (fs.existsSync(file)) bytes = fs.readFileSync(file)
     else {
-        const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30_000) })
-        if (!response.ok) throw new Error(`Verifier library HTTP ${response.status}`)
-        bytes = Buffer.from(await response.arrayBuffer())
+        bytes = await readArtifact(url, artifact.size, new Set(['maven.fabricmc.net', 'libraries.minecraft.net']))
     }
     if (bytes.length !== artifact.size || crypto.createHash('sha256').update(bytes).digest('hex') !== artifact.sha256) {
         throw new Error('Verifier library integrity mismatch')
@@ -30,6 +29,10 @@ for (const artifact of artifacts) {
     classpath.push(file)
 }
 for (const file of sources.files) await readModArtifact(file, sources.minecraftVersion)
-const result = spawnSync('java', ['-cp', classpath.join(path.delimiter), '.github/scripts/VerifyModpack.java', classpath[0]], { stdio: 'inherit', windowsHide: true })
+const env = { ...process.env }
+for (const key of Object.keys(env)) {
+    if (['JDK_JAVA_OPTIONS', '_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_AOT_VM_OPTIONS', 'DISTRIBUTION_ED25519_PRIVATE_KEY_PKCS8_B64'].includes(key.toUpperCase())) delete env[key]
+}
+const result = spawnSync('java', ['-XX:-UseBASE64Intrinsics', '-cp', classpath.join(path.delimiter), '.github/scripts/VerifyModpack.java', classpath[0]], { env, stdio: 'inherit', windowsHide: true, timeout: 120_000 })
 if (result.error) throw result.error
 process.exitCode = result.status ?? 1

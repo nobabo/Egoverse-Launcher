@@ -1,63 +1,19 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
-import http from "node:http";
-import https from "node:https";
+import { artifactChunks, GITHUB_HOSTS } from "./artifact-download.mjs";
 
 const DISTRIBUTION_PATH = new URL("../../config/distribution.json", import.meta.url);
-const MAX_REDIRECTS = 8;
 
 function fail(message) {
   console.error(message);
   process.exitCode = 1;
 }
 
-function request(url, redirectsLeft = MAX_REDIRECTS) {
-  return new Promise((resolve, reject) => {
-    const parsedUrl = new URL(url);
-    const client = parsedUrl.protocol === "http:" ? http : https;
-
-    const req = client.get(parsedUrl, {
-      headers: {
-        "Cache-Control": "no-cache",
-        "Pragma": "no-cache",
-        "User-Agent": "egoverse-distribution-verifier",
-      },
-    }, response => {
-      const statusCode = response.statusCode ?? 0;
-      const location = response.headers.location;
-
-      if ([301, 302, 303, 307, 308].includes(statusCode) && location != null) {
-        response.resume();
-
-        if (redirectsLeft <= 0) {
-          reject(new Error(`Too many redirects for ${url}`));
-          return;
-        }
-
-        resolve(request(new URL(location, parsedUrl).href, redirectsLeft - 1));
-        return;
-      }
-
-      resolve(response);
-    });
-
-    req.on("error", reject);
-  });
-}
-
-async function digestUrl(url) {
-  const response = await request(url);
-  const statusCode = response.statusCode ?? 0;
-
-  if (statusCode < 200 || statusCode >= 300) {
-    response.resume();
-    throw new Error(`HTTP ${statusCode}`);
-  }
-
+async function digestUrl(url, maximumSize) {
   const hash = crypto.createHash("sha256");
   let size = 0;
 
-  for await (const chunk of response) {
+  for await (const chunk of artifactChunks(url, maximumSize, GITHUB_HOSTS)) {
     size += chunk.length;
     hash.update(chunk);
   }
@@ -106,7 +62,7 @@ for (const { archive, archiveName, channelName } of archives) {
   }
 
   try {
-    const actual = await digestUrl(archive.url);
+    const actual = await digestUrl(archive.url, archive.size);
     const sizeMatches = actual.size === archive.size;
     const hashMatches = actual.sha256.toLowerCase() === archive.sha256.toLowerCase();
 

@@ -88,10 +88,6 @@ pub(crate) fn build_replacement_map(
         .get("authSession")
         .and_then(Value::as_object)
         .ok_or_else(|| "저장된 Minecraft 세션을 찾지 못했습니다.".to_string())?;
-    let settings = user_config
-        .get("settings")
-        .and_then(Value::as_object)
-        .ok_or_else(|| "사용자 설정을 찾지 못했습니다.".to_string())?;
     let mut variables = Map::new();
     let game_directory = launch_plan
         .and_then(|plan| plan.get("gameDirectory"))
@@ -187,40 +183,26 @@ pub(crate) fn build_replacement_map(
         "classpath_separator".to_string(),
         Value::String(if cfg!(windows) { ";" } else { ":" }.to_string()),
     );
-    variables.insert(
-        "extra_jvm_args".to_string(),
-        settings.get("extraJvmArgs").cloned().unwrap_or(Value::Null),
-    );
-    variables.insert(
-        "extra_game_args".to_string(),
-        settings
-            .get("extraGameArgs")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-
     Ok(variables)
 }
 
 pub(crate) fn expand_argument(value: &str, variables: &Map<String, Value>) -> String {
-    let mut expanded = value.to_string();
-
-    for (key, replacement) in variables {
-        if !expanded.contains("${") {
+    let mut result = String::with_capacity(value.len());
+    let mut rest = value;
+    while let Some((before, token)) = rest.split_once("${") {
+        let Some((key, after)) = token.split_once('}') else {
             break;
+        };
+        result.push_str(before);
+        match variables.get(key) {
+            Some(Value::String(text)) => result.push_str(text),
+            Some(other) => result.push_str(&other.to_string()),
+            None => result.push_str(&format!("${{{key}}}")),
         }
-        let token = format!("${{{key}}}");
-        if !expanded.contains(&token) {
-            continue;
-        }
-        let replacement = replacement
-            .as_str()
-            .map(str::to_string)
-            .unwrap_or_else(|| replacement.to_string().trim_matches('"').to_string());
-        expanded = expanded.replace(&token, &replacement);
+        rest = after;
     }
-
-    expanded
+    result.push_str(rest);
+    result
 }
 
 pub(crate) fn expand_arguments(values: Vec<String>, variables: &Map<String, Value>) -> Vec<String> {
@@ -231,65 +213,17 @@ pub(crate) fn expand_arguments(values: Vec<String>, variables: &Map<String, Valu
         .collect()
 }
 
-pub(crate) fn classpath_from_plan(
-    plan: &Value,
-    bundle_root: &Path,
-    variables: &Map<String, Value>,
-) -> Option<String> {
-    let entries = value_string_vec(plan.get("classpath").or_else(|| plan.get("classPath")));
-
+fn classpath_from_plan(plan: &Value, bundle_root: &Path) -> Result<String, String> {
+    let entries = value_string_vec(plan.get("classpath"));
     if entries.is_empty() {
-        return None;
+        return Err("검증된 클래스 경로가 비어 있습니다.".into());
     }
-
-    let separator = if cfg!(windows) { ";" } else { ":" };
-    let mut classpath_entries = Vec::new();
-
+    let mut paths = Vec::with_capacity(entries.len());
     for entry in entries {
-        let expanded_entry = expand_argument(&entry, variables);
-        let path = PathBuf::from(&expanded_entry);
-        let resolved_path = if path.is_absolute() {
-            path
-        } else {
-            bundle_root.join(path)
-        };
-
-        classpath_entries.push(resolved_path.clone());
-        classpath_entries.extend(native_classpath_entries_for(&resolved_path));
+        let relative = validated_artifact_relative_path(&entry)?;
+        paths.push(bundle_root.join(relative).to_string_lossy().into_owned());
     }
-
-    classpath_entries.sort();
-    classpath_entries.dedup();
-
-    Some(
-        classpath_entries
-            .iter()
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect::<Vec<_>>()
-            .join(separator),
-    )
-}
-
-pub(crate) fn native_classpath_entries_for(library_path: &Path) -> Vec<PathBuf> {
-    if !cfg!(windows) {
-        return Vec::new();
-    }
-
-    let Some(parent) = library_path.parent() else {
-        return Vec::new();
-    };
-
-    let Some(file_stem) = library_path.file_stem().and_then(|value| value.to_str()) else {
-        return Vec::new();
-    };
-
-    let native_path = parent.join(format!("{file_stem}-natives-windows.jar"));
-
-    if native_path.exists() {
-        vec![native_path]
-    } else {
-        Vec::new()
-    }
+    Ok(paths.join(if cfg!(windows) { ";" } else { ":" }))
 }
 
 pub(crate) fn session_required_string(user_config: &Value, field: &str) -> Result<String, String> {
@@ -380,7 +314,7 @@ pub(crate) fn build_launch_arguments(
     server_manifest: &Value,
     user_config: &Value,
     app_config: &Value,
-    launch_plan: Option<&Value>,
+    plan: &Value,
 ) -> Result<LaunchArguments, String> {
     let settings = user_config
         .get("settings")
@@ -395,7 +329,7 @@ pub(crate) fn build_launch_arguments(
         server_manifest,
         app_config,
         user_config,
-        launch_plan,
+        Some(plan),
     )?;
     let max_ram_mb = settings
         .get("maxRamMb")
@@ -408,6 +342,9 @@ pub(crate) fn build_launch_arguments(
         });
     let mut args = Vec::new();
 
+    if bundle_root.to_string_lossy().contains(';') {
+        return Err("게임 경로에 클래스 경로 구분자를 사용할 수 없습니다.".into());
+    }
     args.push(format!("-Xmx{max_ram_mb}M"));
     args.extend(
         expand_arguments(value_string_vec(launch_config.get("jvmArgs")), &variables)
@@ -415,63 +352,27 @@ pub(crate) fn build_launch_arguments(
             .filter(|arg| !arg.starts_with("-Xmx")),
     );
 
-    if let Some(plan) = launch_plan {
-        args.extend(
-            expand_arguments(value_string_vec(plan.get("jvmArgs")), &variables)
-                .into_iter()
-                .filter(|arg| !arg.starts_with("-Xmx")),
-        );
-    }
-
-    args.extend(split_user_args(settings.get("extraJvmArgs")));
-
-    if let Some(plan) = launch_plan {
-        if let Some(classpath) = classpath_from_plan(plan, bundle_root, &variables) {
-            args.push("-cp".to_string());
-            args.push(classpath);
-        }
-
-        if let Some(main_class) = value_string(plan.get("mainClass")) {
-            args.push(main_class);
-        } else if let Some(jar_path) = value_string(plan.get("jar")) {
-            let expanded_jar_path = expand_argument(&jar_path, &variables);
-            let jar_path = PathBuf::from(&expanded_jar_path);
-
-            args.push("-jar".to_string());
-            args.push(
-                if jar_path.is_absolute() {
-                    jar_path
-                } else {
-                    bundle_root.join(jar_path)
-                }
-                .to_string_lossy()
-                .into_owned(),
-            );
-        } else {
-            return Err("launch plan에 mainClass 또는 jar 항목이 없습니다.".to_string());
-        }
-    } else {
-        let fallback_jar = bundle_root.join("client.jar");
-
-        if !fallback_jar.exists() {
-            return Err(format!(
-                "클라이언트 실행 계획을 찾지 못했습니다. {} 파일이나 {} 파일을 준비해 주세요.",
-                bundle_root.join("launch-profile.json").to_string_lossy(),
-                fallback_jar.to_string_lossy()
-            ));
-        }
-
-        args.push("-jar".to_string());
-        args.push(fallback_jar.to_string_lossy().into_owned());
-    }
+    args.extend(
+        expand_arguments(value_string_vec(plan.get("jvmArgs")), &variables)
+            .into_iter()
+            .filter(|arg| !arg.starts_with("-Xmx")),
+    );
+    args.extend(validated_user_args(
+        "extraJvmArgs",
+        settings.get("extraJvmArgs"),
+    )?);
+    args.push("-cp".to_string());
+    args.push(classpath_from_plan(plan, bundle_root)?);
+    let main_class = value_string(plan.get("mainClass"))
+        .filter(|name| !name.is_empty() && !name.starts_with(['-', '@']))
+        .ok_or("실행할 메인 클래스가 없습니다.")?;
+    args.push(main_class);
 
     let java_entry_end = args.len();
-    if let Some(plan) = launch_plan {
-        args.extend(sanitize_game_args(expand_arguments(
-            value_string_vec(plan.get("gameArgs")),
-            &variables,
-        )));
-    }
+    args.extend(sanitize_game_args(expand_arguments(
+        value_string_vec(plan.get("gameArgs")),
+        &variables,
+    )));
     args.extend(sanitize_game_args(expand_arguments(
         value_string_vec(launch_config.get("gameArgs")),
         &variables,
@@ -491,9 +392,10 @@ pub(crate) fn build_launch_arguments(
         ));
     }
 
-    args.extend(sanitize_game_args(split_user_args(
+    args.extend(validated_user_args(
+        "extraGameArgs",
         settings.get("extraGameArgs"),
-    )));
+    )?);
     append_game_resolution_args(&mut args, settings);
 
     Ok(LaunchArguments {
@@ -505,6 +407,15 @@ pub(crate) fn build_launch_arguments(
 #[cfg(test)]
 mod auto_connect_server_tests {
     use super::*;
+
+    #[test]
+    fn replacement_values_are_never_expanded_again() {
+        let vars = json!({"path":"${token}", "token":"private"});
+        assert_eq!(
+            expand_argument("${path}/${unknown}/${path}", vars.as_object().unwrap()),
+            "${token}/${unknown}/${token}"
+        );
+    }
 
     #[test]
     fn app_config_server_takes_precedence() {
@@ -551,6 +462,7 @@ mod auto_connect_server_tests {
         });
         let launch_plan = json!({
             "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+            "classpath": ["versions/client.jar"],
             "gameArgs": [
                 "--width", "${resolution_width}", "--height", "${resolution_height}",
                 "--accessToken", "old-token", "--accessToken=stale"
@@ -562,7 +474,7 @@ mod auto_connect_server_tests {
             &server_manifest,
             &user_config,
             &app_config,
-            Some(&launch_plan),
+            &launch_plan,
         )
         .unwrap();
 
@@ -575,6 +487,27 @@ mod auto_connect_server_tests {
             "gomsv.kr"
         );
         assert!(!args.java_entry().iter().any(|arg| arg == "test-token"));
+        let mut edited = user_config.clone();
+        edited["settings"]["extraJvmArgs"] = json!(["-jar", "other.jar"]);
+        assert!(build_launch_arguments(
+            Path::new("C:/game"),
+            &server_manifest,
+            &edited,
+            &app_config,
+            &launch_plan
+        )
+        .is_err());
+        let mut edited_plan = launch_plan.clone();
+        edited_plan["mainClass"] = Value::Null;
+        edited_plan["jar"] = json!("other.jar");
+        assert!(build_launch_arguments(
+            Path::new("C:/game"),
+            &server_manifest,
+            &user_config,
+            &app_config,
+            &edited_plan
+        )
+        .is_err());
         assert!(!args.values.iter().any(|arg| {
             matches!(
                 arg.as_str(),

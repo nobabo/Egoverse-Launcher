@@ -10,7 +10,8 @@ test('bundled Egoverse notices work without Discord credentials or bindings', as
         {}
     )
     assert.equal(response.status, 200)
-    assert.equal(response.headers.get('access-control-allow-origin'), '*')
+    assert.equal(response.headers.get('access-control-allow-origin'), null)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
     const payload = await response.json()
     const { address } = JSON.parse(readFileSync(new URL('../../../config/server.manifest.json', import.meta.url), 'utf8'))
     assert.equal(payload.source, 'egoverse')
@@ -71,6 +72,48 @@ function setup(t, response = () => Response.json([{ id: '1', content: 'hello' }]
         }
     }
 }
+
+test('shared cache entries cannot grant CORS permission to a different origin', async (t) => {
+    const harness = setup(t)
+    const fetchWithOrigin = origin => worker.fetch(new Request('https://example.test/notices', {
+        headers: { origin }
+    }), harness.env, {})
+    for (const origin of ['http://tauri.localhost', 'https://tauri.localhost']) {
+        const response = await fetchWithOrigin(origin)
+        assert.equal(response.headers.get('access-control-allow-origin'), origin)
+        assert.match(response.headers.get('vary'), /Origin/)
+        assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    }
+    const denied = await fetchWithOrigin('https://tauri.localhost.example.test')
+    assert.equal(denied.status, 403)
+    assert.equal(denied.headers.get('access-control-allow-origin'), null)
+    assert.equal((await harness.request()).headers.get('access-control-allow-origin'), null)
+    assert.equal(harness.count(), 1)
+})
+
+test('Discord retry delay rounds fractional seconds up', async (t) => {
+    const harness = setup(t, () => Response.json({}, { status: 429, headers: { 'retry-after': '0.25' } }))
+    const result = await harness.request()
+    assert.equal(result.headers.get('retry-after'), '1')
+    assert.equal(result.headers.get('cache-control'), 'public, max-age=1')
+})
+
+test('deep Discord components and SVGs are excluded while raster images remain usable', async (t) => {
+    let nested = { content: 'deep', media: { url: 'https://cdn.discordapp.com/deep.png' } }
+    for (let i = 0; i < 12; i++) nested = { components: [nested] }
+    const harness = setup(t, () => Response.json([{
+        id: 'limited',
+        components: [{ content: 'visible' }, nested],
+        attachments: [
+            { url: 'https://cdn.discordapp.com/image.png', content_type: 'image/svg+xml' },
+            { url: 'https://cdn.discordapp.com/fake.svg', content_type: 'image/png' },
+            { url: 'https://cdn.discordapp.com/ok.png', content_type: 'image/png' }
+        ]
+    }]))
+    const [notice] = (await (await harness.request()).json()).notices
+    assert.equal(notice.body, 'visible')
+    assert.deepEqual(notice.media.map(item => item.url), ['https://cdn.discordapp.com/ok.png'])
+})
 
 test('legacy refresh and arbitrary queries share a cache entry', async (t) => {
     const harness = setup(t)

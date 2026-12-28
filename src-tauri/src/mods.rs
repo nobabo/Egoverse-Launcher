@@ -759,6 +759,13 @@ pub(crate) fn reconcile_installed_mods(root: &Path, manifest: &Value) -> Result<
 
 // Keep locally installed content and mod preferences when replacing the profile.
 pub(crate) fn preserve_profile_content(current: &Path, staged: &Path) -> Result<(), String> {
+    fn copy_file(source: &Path, target: &Path, target_root: &Path) -> Result<(), String> {
+        let input =
+            open_local_file(source, OpenOptions::new().read(true)).map_err(|e| e.to_string())?;
+        let size = input.metadata().map_err(|e| e.to_string())?.len();
+        write_profile_entry(target_root, target, input, size, false)
+    }
+
     fn copy_directory(
         root: &Path,
         source: &Path,
@@ -781,7 +788,7 @@ pub(crate) fn preserve_profile_content(current: &Path, staged: &Path) -> Result<
             {
                 copy_directory(root, &source, &target, target_root)?;
             } else {
-                fs::copy(&source, &target).map_err(|error| error.to_string())?;
+                copy_file(&source, &target, target_root)?;
             }
         }
         Ok(())
@@ -794,12 +801,20 @@ pub(crate) fn preserve_profile_content(current: &Path, staged: &Path) -> Result<
             copy_directory(current, &source, &target, staged)?;
         }
     }
+    // Integrity repair can replace the whole client profile, even during a runtime update.
+    for name in ["saves", "screenshots", "backups"] {
+        let source = current.join(name);
+        ensure_safe_profile_path(current, &source)?;
+        if source.exists() {
+            copy_directory(current, &source, &staged.join(name), staged)?;
+        }
+    }
     let options = current.join("options.txt");
     ensure_safe_profile_path(current, &options)?;
     if options.is_file() {
         let target = staged.join("options.txt");
         ensure_safe_profile_path(staged, &target)?;
-        fs::copy(&options, &target).map_err(|error| error.to_string())?;
+        copy_file(&options, &target, staged)?;
     }
     let state_path = ensure_mod_state_paths(current)?;
     if state_path.exists()
@@ -939,8 +954,13 @@ mod tests {
         let bundled = read_bundled_distribution_manifest().unwrap();
         let mut old = bundled.as_ref().clone();
         old["sequence"] = json!(4);
-        let files = old["channels"]["stable"]["modpackManifest"]["files"].as_array_mut().unwrap();
-        let client = files.iter_mut().find(|f| bundled_artifact(f).is_some() && mod_is_required(f)).unwrap();
+        let files = old["channels"]["stable"]["modpackManifest"]["files"]
+            .as_array_mut()
+            .unwrap();
+        let client = files
+            .iter_mut()
+            .find(|f| bundled_artifact(f).is_some() && mod_is_required(f))
+            .unwrap();
         client["sha256"] = json!("0".repeat(64));
         client["size"] = json!(42);
         let effective = merge_mod_policy(&old, &bundled).unwrap();
@@ -952,7 +972,10 @@ mod tests {
         fs::write(&path, [0; 42]).unwrap();
         ensure_bundled_required_mods(&root.0, manifest, &FileVerification::default()).unwrap();
         assert_eq!(fs::read(path).unwrap(), bundled_artifact(required).unwrap());
-        assert_eq!(effective["channels"]["stable"]["releaseArchives"], old["channels"]["stable"]["releaseArchives"]);
+        assert_eq!(
+            effective["channels"]["stable"]["releaseArchives"],
+            old["channels"]["stable"]["releaseArchives"]
+        );
     }
 
     #[test]
@@ -1303,8 +1326,21 @@ mod tests {
             fs::create_dir(current.0.join(folder)).unwrap();
             fs::write(current.0.join(folder).join("custom.zip"), folder).unwrap();
         }
+        let personal = [
+            "saves/world/level.dat",
+            "screenshots/shot.png",
+            "backups/backup.zip",
+        ];
+        for path in personal {
+            let source = current.0.join(path);
+            ensure_parent_dir(&source).unwrap();
+            fs::write(source, b"personal").unwrap();
+        }
         preserve_profile_content(&current.0, &staged.0).unwrap();
         for root in [&current.0, &staged.0] {
+            for path in personal {
+                assert_eq!(fs::read(root.join(path)).unwrap(), b"personal");
+            }
             assert_eq!(
                 fs::read_to_string(root.join("options.txt")).unwrap(),
                 "renderDistance:18\n"

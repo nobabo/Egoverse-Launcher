@@ -1,9 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import http from 'node:http'
-import https from 'node:https'
+import { readArtifact, validateArtifactUrl } from './artifact-download.mjs'
 
-const MAX_REDIRECTS = 8
 const MAX_JSON_BYTES = 16 * 1024 * 1024
 const MAX_ARTIFACT_BYTES = 512 * 1024 * 1024
 const ALLOWED_HOSTS = new Set([
@@ -19,66 +17,8 @@ function fail(message) {
     throw new Error(message)
 }
 
-function validateUrl(value) {
-    const url = new URL(value)
-    if (
-        url.protocol !== 'https:' ||
-        url.username !== '' ||
-        url.password !== '' ||
-        (url.port !== '' && url.port !== '443') ||
-        !ALLOWED_HOSTS.has(url.hostname.toLowerCase())
-    ) {
-        fail(`Minecraft source URL is outside the approved HTTPS boundary: ${url.origin}`)
-    }
-    return url
-}
-
-function requestBytes(value, maximumSize, redirectsLeft = MAX_REDIRECTS) {
-    const url = validateUrl(value)
-    return new Promise((resolve, reject) => {
-        const client = url.protocol === 'https:' ? https : http
-        const request = client.get(
-            url,
-            { headers: { 'User-Agent': 'egoverse-minecraft-lock-resolver' } },
-            (response) => {
-                const status = response.statusCode ?? 0
-                const location = response.headers.location
-                if ([301, 302, 303, 307, 308].includes(status)) {
-                    response.resume()
-                    if (redirectsLeft === 0 || location == null) {
-                        reject(new Error(`Invalid or excessive redirect from ${url.origin}`))
-                        return
-                    }
-                    requestBytes(new URL(location, url).href, maximumSize, redirectsLeft - 1).then(resolve, reject)
-                    return
-                }
-                if (status < 200 || status >= 300) {
-                    response.resume()
-                    reject(new Error(`HTTP ${status} from ${url.origin}`))
-                    return
-                }
-                const declaredSize = Number(response.headers['content-length'] ?? 0)
-                if (declaredSize > maximumSize) {
-                    response.resume()
-                    reject(new Error(`Response exceeds size limit from ${url.origin}`))
-                    return
-                }
-                const chunks = []
-                let size = 0
-                response.on('data', (chunk) => {
-                    size += chunk.length
-                    if (size > maximumSize) {
-                        response.destroy(new Error(`Response exceeds size limit from ${url.origin}`))
-                        return
-                    }
-                    chunks.push(chunk)
-                })
-                response.on('end', () => resolve(Buffer.concat(chunks)))
-                response.on('error', reject)
-            }
-        )
-        request.on('error', reject)
-    })
+function requestBytes(url, maximumSize) {
+    return readArtifact(url, maximumSize, ALLOWED_HOSTS)
 }
 
 async function jsonDescriptor(url) {
@@ -143,7 +83,7 @@ const fabricProfile = await jsonDescriptor(fabricProfileUrl)
 const requested = []
 function addArtifact(url, artifactPath, kind) {
     assertPath(artifactPath)
-    validateUrl(url)
+    validateArtifactUrl(url, ALLOWED_HOSTS)
     requested.push({ url, path: artifactPath, kind })
 }
 

@@ -35,7 +35,6 @@ const launcherController = createLauncherController({
 const settingController = createSettingController({
     state,
     refreshBootstrap,
-    dismissOverlay,
     showOverlay,
     onAfterSave: navigateToLanding
 })
@@ -442,7 +441,6 @@ function overlayParagraph(text){
 }
 
 function dismissOverlay(){
-    state.pendingSettingsPatch = null
     hideOverlay()
 }
 
@@ -874,20 +872,6 @@ async function initialize(){
 
 document.getElementById('overlay-close').addEventListener('click', dismissOverlay)
 document.getElementById('overlay').addEventListener('click', async event => {
-    const saveConfirmButton = event.target.closest?.('[data-confirm-save-settings]')
-
-    if(saveConfirmButton != null){
-        await settingController.confirmPendingSettingsSave()
-        return
-    }
-
-    const saveCancelButton = event.target.closest?.('[data-cancel-save-settings]')
-
-    if(saveCancelButton != null){
-        dismissOverlay()
-        return
-    }
-
     if(event.target.closest?.('[data-discard-settings]') != null){
         dismissOverlay()
         navigateToLanding()

@@ -6,7 +6,40 @@ const JAVA_OPTION_ENV: &[&str] = &[
     "JAVA_TOOL_OPTIONS",
     "_JAVA_OPTIONS",
     "JDK_AOT_VM_OPTIONS",
+    "CLASSPATH",
 ];
+pub(crate) fn clear_java_environment(command: &mut Command) {
+    for name in JAVA_OPTION_ENV {
+        command.env_remove(name);
+    }
+    for name in [
+        "DISTRIBUTION_ED25519_PRIVATE_KEY_PKCS8_B64",
+        "DISCORD_BOT_TOKEN",
+    ] {
+        command.env_remove(name);
+    }
+}
+
+#[test]
+fn java_child_environment_drops_inherited_options_and_release_secrets() {
+    let mut command = Command::new("java");
+    let names = [
+        "JAVA_TOOL_OPTIONS",
+        "JDK_JAVA_OPTIONS",
+        "_JAVA_OPTIONS",
+        "DISTRIBUTION_ED25519_PRIVATE_KEY_PKCS8_B64",
+    ];
+    for name in names {
+        command.env(name, "test");
+    }
+    clear_java_environment(&mut command);
+    for name in names {
+        assert!(command
+            .get_envs()
+            .any(|(key, value)| key == name && value.is_none()));
+    }
+}
+
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const VERIFY_SHARED_SPACES: &str = "-XX:+VerifySharedSpaces";
 static FAILED_CACHE_PATHS: std::sync::LazyLock<Mutex<HashSet<PathBuf>>> =
@@ -28,9 +61,7 @@ pub(crate) fn runtime_supports_aot(java_executable: &Path, runtime_sha256: &str)
     command
         .args(["-XX:+PrintFlagsFinal", "-version"])
         .creation_flags(CREATE_NO_WINDOW);
-    for name in JAVA_OPTION_ENV {
-        command.env_remove(name);
-    }
+    clear_java_environment(&mut command);
     let supported = command.output().is_ok_and(|output| {
         output.status.success() && aot_flags_available(&output.stdout, &output.stderr)
     });

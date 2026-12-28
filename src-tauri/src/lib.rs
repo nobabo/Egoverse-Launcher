@@ -57,12 +57,31 @@ use minecraft::*;
 mod commands;
 use commands::*;
 mod notice_media;
-mod window_power;
 mod startup_context;
+mod window_power;
 use startup_context::*;
+
+fn command_allowed(label: &str, command: &str) -> bool {
+    match command {
+        "prepare_notice_video" => label.starts_with("notice-video-"),
+        _ => label == "main",
+    }
+}
+
+#[test]
+fn only_main_can_run_launcher_commands() {
+    for command in ["save_settings", "launch_minecraft", "future_command"] {
+        assert!(command_allowed("main", command));
+        assert!(!command_allowed("notice-video-1", command));
+        assert!(!command_allowed("modrinth", command));
+    }
+    assert!(command_allowed("notice-video-1", "prepare_notice_video"));
+    assert!(!command_allowed("modrinth", "prepare_notice_video"));
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let commands = launcher_commands();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             focus_launcher_window(app);
@@ -93,6 +112,13 @@ pub fn run() {
 
             let main_window = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
                 .data_directory(data_directory)
+                .on_navigation(|url| {
+                    matches!(
+                        (url.scheme(), url.host_str()),
+                        ("http" | "https", Some("tauri.localhost")) | ("tauri", Some("localhost"))
+                    ) && url.port().is_none()
+                        && url.path() == "/landing.html"
+                })
                 .initialization_script(startup_context_script())
                 .build()?;
             main_window.show()?;
@@ -112,29 +138,41 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            commands::get_bootstrap,
-            commands::sign_in,
-            commands::cancel_sign_in,
-            commands::sign_out,
-            commands::select_account,
-            commands::select_data_directory,
-            commands::open_managed_directory,
-            commands::get_mods,
-            commands::set_mod_enabled,
-            modrinth::open_modrinth,
-            commands::save_settings,
-            commands::launch,
-            minecraft_process::get_minecraft_launch_state,
-            commands::terminate_minecraft,
-            commands::open_external,
-            notice_media::open_notice_media,
-            notice_media::prepare_notice_video,
-            commands::get_window_state,
-            commands::minimize_window,
-            commands::toggle_maximize_window,
-            commands::close_window
-        ])
+        .invoke_handler(move |invoke| {
+            if !command_allowed(invoke.message.webview().label(), invoke.message.command()) {
+                invoke
+                    .resolver
+                    .reject("이 창에서는 실행할 수 없는 명령입니다.");
+                return true;
+            }
+            commands(invoke)
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+fn launcher_commands() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+    tauri::generate_handler![
+        commands::get_bootstrap,
+        commands::sign_in,
+        commands::cancel_sign_in,
+        commands::sign_out,
+        commands::select_account,
+        commands::select_data_directory,
+        commands::open_managed_directory,
+        commands::get_mods,
+        commands::set_mod_enabled,
+        modrinth::open_modrinth,
+        commands::save_settings,
+        commands::launch,
+        minecraft_process::get_minecraft_launch_state,
+        commands::terminate_minecraft,
+        commands::open_external,
+        notice_media::open_notice_media,
+        notice_media::prepare_notice_video,
+        commands::get_window_state,
+        commands::minimize_window,
+        commands::toggle_maximize_window,
+        commands::close_window
+    ]
 }

@@ -49,6 +49,85 @@ pub(crate) fn ensure_safe_profile_path(root: &Path, path: &Path) -> Result<(), S
     Ok(())
 }
 
+pub(crate) fn ensure_local_path(path: &Path) -> Result<(), String> {
+    #[cfg(windows)]
+    if !matches!(path.components().next(), Some(std::path::Component::Prefix(prefix))
+        if matches!(prefix.kind(), std::path::Prefix::Disk(_)))
+    {
+        return Err("네트워크 경로나 장치 경로는 사용할 수 없습니다.".into());
+    }
+    if !path.is_absolute()
+        || path.components().any(|part| match part {
+            std::path::Component::ParentDir => true,
+            std::path::Component::Normal(name) => name.to_string_lossy().contains([':', '\0']),
+            _ => false,
+        })
+    {
+        return Err("로컬 절대 경로를 사용해 주세요.".into());
+    }
+    let root = path.ancestors().last().ok_or("경로의 루트가 없습니다.")?;
+    ensure_safe_profile_path(root, path)
+}
+
+pub(crate) fn validate_data_directory(path: &Path) -> Result<(), String> {
+    if path.parent().is_none() || path.to_string_lossy().contains(';') {
+        return Err("게임 저장 폴더는 드라이브 아래의 별도 폴더를 지정해 주세요.".into());
+    }
+    ensure_local_path(path)?;
+    for name in [
+        "runtime",
+        "staged",
+        "downloads",
+        "instances",
+        "profile",
+        "state",
+    ] {
+        ensure_safe_profile_path(path, &path.join(name))?;
+    }
+    Ok(())
+}
+
+pub(crate) fn safe_path_component(name: &str) -> bool {
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_ascii_uppercase();
+    !name.is_empty()
+        && !name.ends_with(['.', ' '])
+        && !name
+            .chars()
+            .any(|c| c.is_control() || "/\\:<>\"|?*;".contains(c))
+        && !matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        && !stem
+            .strip_prefix("COM")
+            .or_else(|| stem.strip_prefix("LPT"))
+            .is_some_and(|n| {
+                matches!(
+                    n,
+                    "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+                )
+            })
+}
+
+fn zip_path_key(path: &Path) -> Result<String, String> {
+    let mut parts = Vec::new();
+    for part in path.components() {
+        if let std::path::Component::Normal(name) = part {
+            if let Some(name) = name.to_str().filter(|name| safe_path_component(name)) {
+                parts.push(name.to_lowercase());
+                continue;
+            }
+        }
+        return Err("압축 파일 항목의 경로가 안전하지 않습니다.".into());
+    }
+    if parts.is_empty() {
+        return Err("빈 압축 파일 경로입니다.".into());
+    }
+    Ok(parts.join("/"))
+}
+
 pub(crate) const GAME_RESOLUTION_OPTIONS: &[&str] = &[
     "default",
     "1280x720",
@@ -69,20 +148,6 @@ pub(crate) fn value_string_vec(value: Option<&Value>) -> Vec<String> {
             items
                 .iter()
                 .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-pub(crate) fn split_user_args(value: Option<&Value>) -> Vec<String> {
-    value
-        .and_then(Value::as_array)
-        .map(|args| {
-            args.iter()
-                .filter_map(Value::as_str)
-                .map(str::trim)
-                .filter(|argument| !argument.is_empty())
                 .map(str::to_string)
                 .collect()
         })
@@ -125,7 +190,7 @@ fn hash_file<D: Digest>(path: &Path, algorithm: &str) -> Result<String, String>
 where
     sha2::digest::Output<D>: std::fmt::LowerHex,
 {
-    let file = File::open(path).map_err(|error| {
+    let file = open_local_file(path, OpenOptions::new().read(true)).map_err(|error| {
         io_error(
             &format!("{algorithm} 계산을 위해 파일을 열지 못했습니다"),
             path,
@@ -208,6 +273,7 @@ pub(crate) const RUNTIME_ZIP_EXTRACTION_LIMITS: ZipExtractionLimits = ZipExtract
     max_path_depth: 32,
     max_uncompressed_size: 1024 * 1024 * 1024,
 };
+#[cfg(test)]
 pub(crate) const CLIENT_ZIP_EXTRACTION_LIMITS: ZipExtractionLimits = ZipExtractionLimits {
     max_file_count: 50_000,
     max_entry_count: 60_000,
@@ -299,12 +365,9 @@ pub(crate) fn validate_zip_archive_limits(
             )
         })?;
         let enclosed_path = file.enclosed_name().ok_or_else(|| {
-            format!(
-                "압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {}",
-                file.name()
-            )
+            format!("압축 파일에 허용되지 않은 경로가 포함되어 있습니다 (항목 {index})")
         })?;
-        if !seen_paths.insert(enclosed_path.to_path_buf()) {
+        if !seen_paths.insert(zip_path_key(&enclosed_path)?) {
             return Err(format!(
                 "압축 파일에 중복 경로가 포함되어 있습니다: {}",
                 enclosed_path.display()
@@ -313,7 +376,7 @@ pub(crate) fn validate_zip_archive_limits(
 
         account_zip_entry(
             &enclosed_path,
-            file.name(),
+            &file.name().map_err(|error| error.to_string())?,
             file.is_dir(),
             file.size(),
             limits,
@@ -323,6 +386,41 @@ pub(crate) fn validate_zip_archive_limits(
     }
 
     Ok(file_count)
+}
+
+// Replace the directory entry without writing through an existing hard link.
+// Publish only complete files, including when an overlay updates a live profile.
+pub(crate) fn write_profile_entry(
+    root: &Path,
+    path: &Path,
+    source: impl Read,
+    expected_size: u64,
+    preserve_existing: bool,
+) -> Result<(), String> {
+    ensure_safe_profile_path(root, path)?;
+    let parent = path.parent().ok_or("파일의 상위 폴더가 없습니다.")?;
+    let mut temp = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|e| io_error("프로필 임시 파일을 만들지 못했습니다", path, e))?;
+    let size = io::copy(&mut source.take(expected_size.saturating_add(1)), &mut temp)
+        .map_err(|e| io_error("프로필 파일을 쓰지 못했습니다", path, e))?;
+    if size != expected_size {
+        return Err(format!(
+            "프로필 파일 크기가 일치하지 않습니다. {}",
+            display_path(path)
+        ));
+    }
+    ensure_safe_profile_path(root, path)?;
+    if preserve_existing {
+        match temp.persist_noclobber(path) {
+            Ok(_) => Ok(()),
+            Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+            Err(e) => Err(io_error("프로필 파일을 추가하지 못했습니다", path, e.error)),
+        }
+    } else {
+        temp.persist(path)
+            .map(|_| ())
+            .map_err(|e| io_error("프로필 파일을 교체하지 못했습니다", path, e.error))
+    }
 }
 
 pub(crate) fn extract_zip_file_with_limits_and_progress<F>(
@@ -336,7 +434,7 @@ pub(crate) fn extract_zip_file_with_limits_and_progress<F>(
 where
     F: FnMut(usize, usize, &Path),
 {
-    ensure_safe_profile_path(destination, destination)?;
+    ensure_local_path(destination)?;
     let preflight_file_count = preserve_existing_files
         .then(|| validate_zip_archive_limits(zip_path, limits))
         .transpose()?;
@@ -378,12 +476,9 @@ where
             )
         })?;
         let enclosed_path = file.enclosed_name().ok_or_else(|| {
-            format!(
-                "압축 파일에 허용되지 않은 경로가 포함되어 있습니다: {}",
-                file.name()
-            )
+            format!("압축 파일에 허용되지 않은 경로가 포함되어 있습니다 (항목 {index})")
         })?;
-        if !seen_paths.insert(enclosed_path.to_path_buf()) {
+        if !seen_paths.insert(zip_path_key(&enclosed_path)?) {
             return Err(format!(
                 "압축 파일에 중복 경로가 포함되어 있습니다: {}",
                 enclosed_path.display()
@@ -392,7 +487,7 @@ where
 
         account_zip_entry(
             &enclosed_path,
-            file.name(),
+            &file.name().map_err(|error| error.to_string())?,
             file.is_dir(),
             file.size(),
             limits,
@@ -405,7 +500,7 @@ where
             continue;
         };
 
-        if !seen_output_paths.insert(relative_output_path.clone()) {
+        if !seen_output_paths.insert(zip_path_key(&relative_output_path)?) {
             return Err(format!(
                 "압축 파일에 중복 출력 경로가 포함되어 있습니다: {}",
                 relative_output_path.display()
@@ -442,18 +537,13 @@ where
         }
 
         let expected_size = file.size();
-        let mut output_file = File::create(&output_path)
-            .map_err(|error| io_error("압축 해제 파일을 만들지 못했습니다", &output_path, error))?;
-        let mut limited_reader = (&mut file).take(expected_size + 1);
-        let written_size = io::copy(&mut limited_reader, &mut output_file)
-            .map_err(|error| io_error("압축 해제 파일을 쓰지 못했습니다", &output_path, error))?;
-
-        if written_size != expected_size {
-            return Err(format!(
-                "압축 파일 엔트리의 실제 해제 크기가 비정상입니다: {} (expected: {expected_size}, actual: {written_size})",
-                output_path.display()
-            ));
-        }
+        write_profile_entry(
+            destination,
+            &output_path,
+            &mut file,
+            expected_size,
+            preserve_existing_files,
+        )?;
     }
 
     Ok(())
@@ -494,6 +584,7 @@ pub(crate) fn zip_entry_output_path(
 }
 
 pub(crate) fn remove_path_if_exists(path: &Path) -> Result<(), String> {
+    ensure_local_path(path)?;
     if !path.exists() {
         return Ok(());
     }
@@ -600,12 +691,12 @@ pub(crate) fn file_progress_reporter<'a>(
 #[cfg(windows)]
 #[allow(clippy::permissions_set_readonly_false)]
 pub(crate) fn clear_readonly_recursively(path: &Path) -> Result<(), String> {
-    if !path.exists() {
-        return Ok(());
-    }
-
-    let metadata = fs::metadata(path)
-        .map_err(|error| io_error("권한 보정 대상 정보를 읽지 못했습니다", path, error))?;
+    let metadata = match fs::symlink_metadata(path) {
+        Ok(m) if is_profile_link(&m) => return Err("연결 경로의 권한을 변경할 수 없습니다.".into()),
+        Ok(m) => m,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(io_error("권한 보정 대상 정보를 읽지 못했습니다", path, e)),
+    };
 
     if metadata.is_dir() {
         for entry in fs::read_dir(path)
@@ -633,86 +724,10 @@ pub(crate) fn clear_readonly_recursively(_path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(windows)]
-pub(crate) fn current_windows_accounts() -> Vec<String> {
-    let username = std::env::var("USERNAME")
-        .ok()
-        .filter(|value| !value.trim().is_empty());
-    let domain = std::env::var("USERDOMAIN")
-        .ok()
-        .filter(|value| !value.trim().is_empty());
-
-    let mut accounts = Vec::new();
-
-    if let (Some(domain), Some(username)) = (&domain, &username) {
-        accounts.push(format!("{domain}\\{username}"));
-    }
-
-    if let Some(username) = username {
-        if !accounts.iter().any(|account| account == &username) {
-            accounts.push(username);
-        }
-    }
-
-    accounts
-}
-
-#[cfg(windows)]
-pub(crate) fn grant_current_user_full_control(path: &Path, recursive: bool) -> Result<(), String> {
-    if !path.exists() {
-        return Ok(());
-    }
-
-    let accounts = current_windows_accounts();
-    if accounts.is_empty() {
-        return Ok(());
-    }
-
-    let mut errors = Vec::new();
-
-    for account in accounts {
-        let output = Command::new("icacls")
-            .arg(path)
-            .arg("/grant")
-            .arg(format!("{account}:(OI)(CI)F"))
-            .arg("/C")
-            .arg("/Q")
-            .args(if recursive { &["/T"][..] } else { &[][..] })
-            .output()
-            .map_err(|error| {
-                contextual_error("icacls 권한 보정 명령을 실행하지 못했습니다", error)
-            })?;
-
-        if output.status.success() {
-            return Ok(());
-        }
-
-        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-        let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        errors.push(format!(
-            "{account}: status={} stdout=\"{}\" stderr=\"{}\"",
-            output.status, stdout, stderr
-        ));
-    }
-
-    Err(format!(
-        "현재 사용자에게 폴더 권한을 부여하지 못했습니다: {} ({})",
-        display_path(path),
-        errors.join("; ")
-    ))
-}
-
-#[cfg(not(windows))]
-pub(crate) fn grant_current_user_full_control(
-    _path: &Path,
-    _recursive: bool,
-) -> Result<(), String> {
-    Ok(())
-}
-
+// Never grant recursive ACLs on a user-controlled tree.
 pub(crate) fn repair_path_permissions_deep(path: &Path) -> Result<(), String> {
-    clear_readonly_recursively(path)?;
-    grant_current_user_full_control(path, true)
+    ensure_local_path(path)?;
+    clear_readonly_recursively(path)
 }
 
 pub(crate) fn rename_with_permission_repair(
@@ -720,15 +735,14 @@ pub(crate) fn rename_with_permission_repair(
     to: &Path,
     action: &str,
 ) -> Result<(), String> {
+    ensure_local_path(from)?;
+    ensure_local_path(to)?;
     match fs::rename(from, to) {
         Ok(()) => Ok(()),
         Err(first_error) => {
             let first_error_message = first_error.to_string();
             let first_error_kind = first_error.kind();
 
-            if let Some(parent) = to.parent() {
-                repair_path_permissions_deep(parent)?;
-            }
             repair_path_permissions_deep(from)?;
             if to.exists() {
                 repair_path_permissions_deep(to)?;
@@ -944,7 +958,7 @@ fn download_file_once(
         .map(|metadata| metadata.len())
         .unwrap_or(0);
     if existing_size > maximum_size {
-        remove_path_if_exists(partial_file_path)?;
+        remove_file_if_exists(partial_file_path)?;
         existing_size = 0;
     }
 
@@ -960,7 +974,7 @@ fn download_file_once(
 
     let mut response = send_request((existing_size > 0).then_some(existing_size))?;
     if existing_size > 0 && response.status() == reqwest::StatusCode::RANGE_NOT_SATISFIABLE {
-        remove_path_if_exists(partial_file_path)?;
+        remove_file_if_exists(partial_file_path)?;
         existing_size = 0;
         response = send_request(None)?;
     }
@@ -989,7 +1003,7 @@ fn download_file_once(
             .and_then(|value| value.to_str().ok())
             .is_some_and(|value| value.starts_with(&expected_prefix));
         if !content_range_matches {
-            remove_path_if_exists(partial_file_path)?;
+            remove_file_if_exists(partial_file_path)?;
             return Err(format!(
                 "다운로드 이어받기 응답 범위가 올바르지 않습니다 ({resource_url})"
             ));
@@ -1027,13 +1041,49 @@ fn download_file_once(
         )
     })?;
     if total_size > maximum_size {
-        remove_path_if_exists(partial_file_path)?;
+        remove_file_if_exists(partial_file_path)?;
         return Err(format!(
             "다운로드 데이터가 크기 제한을 초과했습니다 ({resource_url}): {total_size}/{maximum_size} bytes"
         ));
     }
 
     Ok((total_size, checksum))
+}
+
+// Check the handle itself as well as the path so the last component cannot
+// turn into a followed reparse point between verification and opening.
+pub(crate) fn open_local_file(path: &Path, options: &mut OpenOptions) -> io::Result<File> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options.open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || is_profile_link(&metadata) {
+        return Err(io::Error::other(
+            "연결 경로 또는 일반 파일이 아닌 경로입니다.",
+        ));
+    }
+    Ok(file)
+}
+
+#[cfg(windows)]
+pub(crate) fn ensure_single_link(file: &File) -> io::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{
+        GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
+    };
+    let mut info = std::mem::MaybeUninit::<BY_HANDLE_FILE_INFORMATION>::uninit();
+    // SAFETY: file owns the handle and the API initializes info on success.
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), info.as_mut_ptr()) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if unsafe { info.assume_init() }.nNumberOfLinks != 1 {
+        return Err(io::Error::other("하드 링크된 파일은 이어받을 수 없습니다."));
+    }
+    Ok(())
 }
 
 fn write_download_body(
@@ -1046,7 +1096,12 @@ fn write_download_body(
     let mut options = OpenOptions::new();
     options.read(existing_size > 0).write(true);
     if existing_size == 0 {
-        options.create(true).truncate(true);
+        match fs::remove_file(partial_path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+        options.create_new(true);
     }
     #[cfg(windows)]
     {
@@ -1054,9 +1109,11 @@ fn write_download_body(
         use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
         options.share_mode(FILE_SHARE_READ);
     }
-    let mut file = options.open(partial_path)?;
+    let mut file = open_local_file(partial_path, &mut options)?;
     let mut digest = algorithm.map(DownloadDigest::new);
     if existing_size > 0 {
+        #[cfg(windows)]
+        ensure_single_link(&file)?;
         if file.metadata()?.len() != existing_size {
             return Err(io::Error::other("이어받기 파일 크기가 변경되었습니다."));
         }
@@ -1093,9 +1150,11 @@ fn copy_or_download_file(
     expected_size: Option<u64>,
     checksum: Option<(&str, ChecksumAlgorithm)>,
 ) -> Result<(), String> {
-    ensure_parent_dir(target_file_path)?;
     let partial_file_path = partial_download_path(target_file_path);
     validate_download_url(resource_url)?;
+    ensure_local_path(target_file_path)?;
+    ensure_local_path(&partial_file_path)?;
+    ensure_parent_dir(target_file_path)?;
 
     if let (Some(expected_size), Ok(metadata)) = (expected_size, fs::metadata(&partial_file_path)) {
         if metadata.is_file()
@@ -1108,7 +1167,7 @@ fn copy_or_download_file(
         }
 
         if metadata.len() >= expected_size {
-            remove_path_if_exists(&partial_file_path)?;
+            remove_file_if_exists(&partial_file_path)?;
         }
     }
 
@@ -1161,9 +1220,8 @@ fn copy_or_download_file(
 }
 
 fn promote_download(partial_file_path: &Path, target_file_path: &Path) -> Result<(), String> {
-    if target_file_path.exists() {
-        remove_path_if_exists(target_file_path)?;
-    }
+    ensure_local_path(partial_file_path)?;
+    ensure_local_path(target_file_path)?;
 
     fs::rename(partial_file_path, target_file_path).map_err(|error| {
         contextual_error(
@@ -1217,7 +1275,9 @@ pub(crate) fn ensure_cached_artifact_with_checksum(
             return Ok(target_path.to_path_buf());
         }
 
-        remove_path_if_exists(target_path)?;
+        if !metadata.is_file() {
+            return Err("캐시 파일 위치에 폴더가 있습니다.".into());
+        }
     }
 
     let checksum = checksum
@@ -1235,6 +1295,60 @@ pub(crate) fn ensure_cached_artifact_with_checksum(
 #[cfg(test)]
 mod launch_download_resume_tests {
     use super::*;
+
+    #[test]
+    fn zip_preflight_rejects_windows_aliases() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("duplicate.zip");
+        let mut writer = zip::ZipWriter::new(File::create(&path).unwrap());
+        for name in ["lib/A.jar", "LIB/a.jar"] {
+            writer
+                .start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(b"sample").unwrap();
+        }
+        writer.finish().unwrap();
+        assert!(validate_zip_archive_limits(&path, NATIVE_ZIP_EXTRACTION_LIMITS).is_err());
+        for name in [
+            "file.jar:stream",
+            "con.txt",
+            "NUL",
+            "com1",
+            "lib.",
+            "lib ",
+            "..",
+            "a;b",
+        ] {
+            assert!(validated_artifact_relative_path(name).is_err(), "{name}");
+        }
+    }
+
+    #[test]
+    fn data_directories_reject_unc_device_and_drive_root_before_access() {
+        for path in [
+            r"\\example.invalid\share",
+            r"\\?\C:\test",
+            r"\\.\C:\test",
+            r"C:\",
+            r"C:\abc\..\temp",
+            r"C:\abc;temp",
+        ] {
+            assert!(validate_data_directory(Path::new(path)).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn interrupted_download_must_not_modify_a_hard_link_target() {
+        let root = tempfile::tempdir().unwrap();
+        let target = root.path().join("original");
+        let partial = root.path().join("file.partial");
+        fs::write(&target, b"safe").unwrap();
+        fs::hard_link(&target, &partial).unwrap();
+        assert!(write_download_body(&b"more"[..], &partial, 4, 8, None).is_err());
+        write_download_body(&b"new"[..], &partial, 0, 8, None).unwrap();
+        assert_eq!(fs::read(target).unwrap(), b"safe");
+        assert_eq!(fs::read(partial).unwrap(), b"new");
+    }
 
     #[test]
     fn file_hashes_cover_the_full_and_partial_buffer_reads() {
@@ -1391,8 +1505,9 @@ mod launch_download_resume_tests {
         let destination = directory.join("shaderpacks");
         let archive_path = directory.join("shaderpacks.zip");
         fs::create_dir_all(&destination).expect("test directory should be created");
-        fs::write(destination.join("managed.zip"), b"managed-old")
-            .expect("managed fixture should be written");
+        let original = directory.join("original.zip");
+        fs::write(&original, b"managed-old").unwrap();
+        fs::hard_link(&original, destination.join("managed.zip")).unwrap();
         fs::write(destination.join("user-added.zip"), b"user-data")
             .expect("user fixture should be written");
 
@@ -1424,6 +1539,7 @@ mod launch_download_resume_tests {
         )
         .expect("overlay extraction should succeed");
 
+        assert_eq!(fs::read(&original).unwrap(), b"managed-old");
         assert_eq!(
             fs::read(destination.join("managed.zip")).expect("managed file should exist"),
             b"managed-new"

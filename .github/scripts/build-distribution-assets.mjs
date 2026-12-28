@@ -9,6 +9,11 @@ const sources = JSON.parse(fs.readFileSync('config/distribution.sources.json', '
 const distributionPath = 'config/distribution.json'
 const distribution = JSON.parse(fs.readFileSync(distributionPath, 'utf8'))
 const server = JSON.parse(fs.readFileSync('config/server.manifest.json', 'utf8'))
+// A runtime-only release can reuse a previous immutable set of archives.
+const archiveTag = sources.archiveTag ?? distribution.releaseTag
+if (!/^\d+\.\d+\.\d+$/.test(archiveTag) || archiveTag !== distribution.channels.stable.version) {
+    throw new Error('Archive tag must match the pinned content version')
+}
 if (sources.schemaVersion !== 2 || sources.releaseTag !== distribution.releaseTag || sources.sequence !== distribution.sequence
     || sources.minecraftVersion !== server.minecraftVersion || sources.loader !== 'fabric'
     || sources.loaderVersion !== distribution.channels.stable.clientBundle.loaderVersion || !Array.isArray(sources.files)) {
@@ -50,7 +55,7 @@ async function writeArchive(name, files) {
     return {
         version: distribution.channels.stable.version,
         fileName: name,
-        url: `https://github.com/nobabo/Egoverse-Launcher/releases/download/${distribution.releaseTag}/${name}`,
+        url: `https://github.com/nobabo/Egoverse-Launcher/releases/download/${archiveTag}/${name}`,
         size: bytes.length,
         sha256: crypto.createHash('sha256').update(bytes).digest('hex')
     }
@@ -70,6 +75,9 @@ const modpackManifest = {
     files: sources.files.map(modManifestEntry)
 }
 if (process.argv.includes('--write')) {
+    if (archiveTag !== distribution.releaseTag && JSON.stringify(releaseArchives) !== JSON.stringify(distribution.channels.stable.releaseArchives)) {
+        throw new Error('Changed archives require a new content version and release tag')
+    }
     Object.assign(distribution.channels.stable, { releaseArchives, modpackManifest })
     fs.writeFileSync(distributionPath, `${JSON.stringify(distribution, null, 2)}\n`)
 } else if (JSON.stringify(releaseArchives) !== JSON.stringify(distribution.channels.stable.releaseArchives)

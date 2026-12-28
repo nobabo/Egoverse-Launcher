@@ -1,5 +1,25 @@
 use crate::*;
 
+// Acquire before scheduling blocking work so the queue itself stays bounded.
+pub(crate) struct WorkPermit(&'static AtomicU32);
+
+impl WorkPermit {
+    pub(crate) fn acquire(active: &'static AtomicU32, limit: u32) -> Option<Self> {
+        active
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                (n < limit).then(|| n + 1)
+            })
+            .ok()
+            .map(|_| Self(active))
+    }
+}
+
+impl Drop for WorkPermit {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Release);
+    }
+}
+
 pub(crate) struct LaunchPermit<'a>(&'a AtomicBool);
 
 impl<'a> LaunchPermit<'a> {
@@ -18,6 +38,7 @@ impl Drop for LaunchPermit<'_> {
 }
 
 pub(crate) fn open_game_profile_lock(path: &Path) -> Result<File, String> {
+    ensure_local_path(path)?;
     ensure_parent_dir(path)?;
     OpenOptions::new()
         .create(true)
@@ -40,6 +61,16 @@ pub(crate) fn lock_game_profile(path: &Path) -> Result<File, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn work_limit_is_released_on_drop() {
+        static ACTIVE: AtomicU32 = AtomicU32::new(0);
+        let first = WorkPermit::acquire(&ACTIVE, 2).unwrap();
+        let _second = WorkPermit::acquire(&ACTIVE, 2).unwrap();
+        assert!(WorkPermit::acquire(&ACTIVE, 2).is_none());
+        drop(first);
+        assert!(WorkPermit::acquire(&ACTIVE, 2).is_some());
+    }
 
     #[test]
     fn launch_permit_rejects_overlap_and_recovers_after_unwind() {

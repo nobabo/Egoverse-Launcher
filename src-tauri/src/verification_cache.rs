@@ -161,13 +161,17 @@ impl FileVerification {
         path: &Path,
         descriptor: &Value,
     ) -> bool {
-        self.files.lock().ok().is_some_and(|files| {
-            files.get(path).is_some_and(|entry| {
-                entry.root == root
-                    && Some(entry.stamp.size) == descriptor.get("size").and_then(Value::as_u64)
-                    && Some(entry.sha256.as_str())
-                        == descriptor.get("sha256").and_then(Value::as_str)
-            })
+        let entry = self
+            .files
+            .lock()
+            .ok()
+            .and_then(|files| files.get(path).cloned());
+        entry.is_some_and(|entry| {
+            entry.root == root
+                && Some(entry.stamp.size) == descriptor.get("size").and_then(Value::as_u64)
+                && Some(entry.sha256.as_str()) == descriptor.get("sha256").and_then(Value::as_str)
+                && ensure_safe_profile_path(root, path).is_ok()
+                && file_stamp(path).as_ref() == Some(&entry.stamp)
         })
     }
 }
@@ -175,7 +179,7 @@ impl FileVerification {
 fn all_files_unchanged(files: &VerifiedFiles) -> bool {
     enum Check<'a> {
         Directory(&'a Path),
-        File(&'a Path, &'a FileStamp),
+        File(&'a Path, &'a VerifiedFile),
     }
     let mut directories = HashSet::new();
     let mut checks = Vec::with_capacity(files.len());
@@ -189,17 +193,23 @@ fn all_files_unchanged(files: &VerifiedFiles) -> bool {
                 break;
             }
         }
-        checks.push(Check::File(path, &entry.stamp));
+        checks.push(Check::File(path, entry));
     }
     verify_files_in_parallel(&checks, |check| {
         let unchanged = match check {
             Check::Directory(path) => fs::symlink_metadata(path)
                 .is_ok_and(|metadata| metadata.is_dir() && !is_profile_link(&metadata)),
-            Check::File(path, stamp) => {
+            Check::File(path, entry) => {
                 // An active copy takes precedence over a previously verified disabled mod.
                 let active_copy_appeared = path.extension().is_some_and(|extension| extension == "disabled")
                     && !matches!(fs::symlink_metadata(path.with_extension("")), Err(error) if error.kind() == io::ErrorKind::NotFound);
-                !active_copy_appeared && file_stamp(path).as_ref() == Some(stamp)
+                // Windows can report the same change time for two writes in one clock tick.
+                // Never carry a cached integrity decision into a new launch based on timestamps.
+                !active_copy_appeared
+                    && ensure_safe_profile_path(&entry.root, path).is_ok()
+                    && file_stamp(path).as_ref() == Some(&entry.stamp)
+                    && checksum_matches(path, &entry.sha256, ChecksumAlgorithm::Sha256)
+                    && file_stamp(path).as_ref() == Some(&entry.stamp)
             }
         };
         unchanged.then_some(()).ok_or_else(String::new)
@@ -209,6 +219,22 @@ fn all_files_unchanged(files: &VerifiedFiles) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn matching_file_stamps_do_not_replace_a_hash_check() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.jar");
+        fs::write(&path, b"valid").unwrap();
+        let sha256 = sha256_file(&path).unwrap();
+        fs::write(&path, b"wrong").unwrap();
+        let stamp = file_stamp(&path).unwrap();
+        let entry = VerifiedFile {
+            root: dir.path().to_owned(),
+            sha256,
+            stamp,
+        };
+        assert!(!all_files_unchanged(&HashMap::from([(path, entry)])));
+    }
 
     #[test]
     fn one_changed_file_invalidates_the_whole_snapshot_even_if_size_and_mtime_match() {

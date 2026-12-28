@@ -3,8 +3,9 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.12",
-  "sequence": 18,
+  "releaseTag": "1.0.13",
+  "archiveTag": "1.0.12",
+  "sequence": 19,
   "files": [
     {
       "projectId": "kzwxhsjp",

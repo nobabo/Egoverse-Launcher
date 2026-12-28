@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tauri-apps/cli": "2.11.2",
+    "@tauri-apps/cli": "2.13.1",
     "eslint": "^10.4.1",
     "globals": "^17.6.0",
     "jsdom": "^30.0.1",
@@ -47,6 +47,6 @@
     "yazl": "^3.3.1"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.11.0"
+    "@tauri-apps/api": "2.13.0"
   }
 }

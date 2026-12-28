@@ -1,19 +1,19 @@
 {
   "schemaVersion": 2,
-  "sequence": 18,
-  "releaseTag": "1.0.12",
-  "launcherVersion": "1.0.12",
+  "sequence": 19,
+  "releaseTag": "1.0.13",
+  "launcherVersion": "1.0.13",
   "channels": {
     "stable": {
       "runtime": {
         "id": "java-25",
-        "version": "25.0.5+8.0.LTS",
-        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jre_x64_windows_hotspot_25.0.5_8.zip",
+        "version": "25.0.5.1+2.0.LTS",
+        "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
         "executablePath": "bin/javaw.exe",
-        "executableSize": 50304,
-        "executableSha256": "65bf91b714222c5c7280b80863438d6fece2e675e8cfc9d9b98647d782802178",
-        "size": 58589419,
-        "sha256": "da78d54a2fcdbba1e92d5e3f07dd30236f96297891c4a21a781c3f38f5c0beae",
+        "executableSize": 50296,
+        "executableSha256": "46ecfc0323959da245a11807dc18ce27c5488172340e457ce0208561805c557d",
+        "size": 58599439,
+        "sha256": "3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25",
         "managedFiles": [
           {
             "path": "bin/api-ms-win-core-console-l1-1-0.dll",
@@ -243,182 +243,182 @@
           {
             "path": "bin/awt.dll",
             "size": 1420408,
-            "sha256": "813f06e1fef4fef3e4680e5a3c3f00ccef10553e8723ba457c7416b1044c1d54"
+            "sha256": "0f2158f53b204efac86a5a51164fda9cca79f48f7b93a11917aac87c1034cc0e"
           },
           {
             "path": "bin/dt_socket.dll",
             "size": 36984,
-            "sha256": "4e6bee1534bc5e4cd497a89816e99fa7cbc6e60239d715b61d9df5c084e5a840"
+            "sha256": "3695cbce271ada06d0aca40ec7b174928237392873b9163da438e9c5bc188ba9"
           },
           {
             "path": "bin/extnet.dll",
-            "size": 24704,
-            "sha256": "97e7721e017d50e0915d3220f2d042893764c64ad5295eb886d9c484b3064773"
+            "size": 24696,
+            "sha256": "0a45338b4b2901c5f2e57f167b4eed56ed1409d053a23f24eb6438e4eb7d0f9e"
           },
           {
             "path": "bin/fontmanager.dll",
             "size": 1018488,
-            "sha256": "85312a006977142003ccbe8e2a1a2be83c5dee83a6e389a603fe19494b924870"
+            "sha256": "0597becc0bb463fc3838b087c957c288e3d6bd5a5ad35d0e3a85a9a1195839ce"
           },
           {
             "path": "bin/freetype.dll",
-            "size": 560760,
-            "sha256": "2f4c2f8d2e67391c64b81bf06e8af33c4ca2347ad8687878fbb7f031aee9210b"
+            "size": 571000,
+            "sha256": "8e28efb32b072b1c072dcb5f6f1f844640f13ccfa197c1f602579d58a6adff0f"
           },
           {
             "path": "bin/instrument.dll",
-            "size": 52352,
-            "sha256": "1f3bfddb9b0cc94c4dbb79a2636fef57337336bac13f1ab84e343847150e109e"
+            "size": 52344,
+            "sha256": "f2addd6f13139fe9e375c12a5e8478ed5f6b81910913cc419ea76ac51fc42351"
           },
           {
             "path": "bin/j2gss.dll",
-            "size": 52352,
-            "sha256": "5b3c4981159161be73189d8fa21ae7f502deae33890c4143419dd2f182cf28af"
+            "size": 52344,
+            "sha256": "cc0a1a79530813f9408fa6708229a3e6aa11951d6f55d7772e2892122735e674"
           },
           {
             "path": "bin/j2pcsc.dll",
             "size": 26744,
-            "sha256": "eb15237eaedb7bf8e7e64b5ddad1b2094c7743b5ba0f7311bca116b8e26a0105"
+            "sha256": "9b249084cf0ab30107bbec77549379651951dd5b87fe06f2129d49f767dff4a7"
           },
           {
             "path": "bin/j2pkcs11.dll",
             "size": 82040,
-            "sha256": "63d0f8366f607ec14bc315257c75054fad0b200379b4c4d67d37438239b1b6e8"
+            "sha256": "38637be65f6f532fc24f78ed71888d8dfa3d99b90613341e50b7e2a1a54fe9f0"
           },
           {
             "path": "bin/jaas.dll",
-            "size": 28800,
-            "sha256": "a94aeb087f4faa9532f799f8c5e0fc98056854f16fde0b0bb994abffbc4c0a3e"
+            "size": 28792,
+            "sha256": "d530fec4318025e93bf3e401de8e8eb6bf049ff3056ed46ffe368e078f37e4fa"
           },
           {
             "path": "bin/jabswitch.exe",
             "size": 45176,
-            "sha256": "2de5deca0bec1aa2ac4e788e89cccdcca47c33f8fd03ad869b589a6523003c38"
+            "sha256": "8a057fcb9cbfaabdb00efcd7fd83e90bee9ee59dc4c93e83e6629d4452bc446e"
           },
           {
             "path": "bin/jaccessinspector.exe",
-            "size": 105600,
-            "sha256": "e3417972aae78107da51e0404dbadf1beadb68326465ff3a1ab2905613a1e533"
+            "size": 105592,
+            "sha256": "657303accf2de97c4ce1e8d59b63ff5bfb4ef3f5b0c2db48ca983f412a8f330e"
           },
           {
             "path": "bin/jaccesswalker.exe",
             "size": 71288,
-            "sha256": "9bf828bd7743f18c37c43bb167e96eefaa702113d84d30452f4fc8734950fcfa"
+            "sha256": "a13c6e492e24b7013fcde04aec3781f4b51bd22a91b36f61ab878701ac75b9a7"
           },
           {
             "path": "bin/java.dll",
             "size": 116856,
-            "sha256": "759146dec3f93dcfc34bc32532521f84773d93021ff02df60d862b390684cd2a"
+            "sha256": "7c38b0f049dbc474626943490c4ee26ed1a8177509fe5779aa2103e48fc56af8"
           },
           {
             "path": "bin/java.exe",
-            "size": 50304,
-            "sha256": "f961fb8db73c7c546821bc6d30fdaa8ce2458da460a5e75e2c39189cd107e6ba"
+            "size": 50296,
+            "sha256": "d412ea875f8d8441db42c15dfacb52d95e76ceaee72d58f4ef81c7a9e5836707"
           },
           {
             "path": "bin/javaaccessbridge.dll",
             "size": 309880,
-            "sha256": "78631123ccedd614acf5f4340f3af5e0374ee25ce51507951cae3d2fa8e1a715"
+            "sha256": "d74ef62468f4853e2beadd500f76c18501c683db756a0c72a83a0922db0130f0"
           },
           {
             "path": "bin/javajpeg.dll",
             "size": 180856,
-            "sha256": "30a47f6a106460701d86dbaa44b3b2aa90d175c74fc9b2bfb9ac34e8f75cd4c3"
+            "sha256": "29206c2000a63714245dbed9bfbbdf25cab0aaba2342223905be73382b823d7c"
           },
           {
             "path": "bin/javaw.exe",
-            "size": 50304,
-            "sha256": "65bf91b714222c5c7280b80863438d6fece2e675e8cfc9d9b98647d782802178"
+            "size": 50296,
+            "sha256": "46ecfc0323959da245a11807dc18ce27c5488172340e457ce0208561805c557d"
           },
           {
             "path": "bin/jawt.dll",
-            "size": 21632,
-            "sha256": "af83a5dc269c616741e41ddccf293c8b70d8b8d933e48c44907e996353a0ec28"
+            "size": 21624,
+            "sha256": "70e8bec48f932986499bdcd5847ecf144b507f392b0eb109ddca39123a16914a"
           },
           {
             "path": "bin/jdwp.dll",
-            "size": 240256,
-            "sha256": "9f1d9f92fd2b5f9e1bff17314d4ae441b55206fb2175f45e21a556bd77280d7d"
+            "size": 240248,
+            "sha256": "2502b74490f9b5e46fb88b61ebb1f104a347444d8914ea06b38ee538634b903a"
           },
           {
             "path": "bin/jfr.exe",
             "size": 24184,
-            "sha256": "03b1f007be6826d1bc9ad6b453fc1f67e74e9a9145012724a5a186ad6cbccabe"
+            "sha256": "63d79c3700c73c0bf3f4b9f728e2360c5293eaa54484d2bf0fbb22db10685e59"
           },
           {
             "path": "bin/jimage.dll",
             "size": 34424,
-            "sha256": "82a1d576f2331ba92fb929fbea6dabb2d940caedf7e8921dffbf3c414ffe64cd"
+            "sha256": "968edd89497d3a3ea9aec5cc9da3e363dcdfce999615e82b166293253dcf6af2"
           },
           {
             "path": "bin/jli.dll",
             "size": 84088,
-            "sha256": "f71990b3282f8634b223ae546dee8c4fcc4b75736f1639b99908a84aaf8750b5"
+            "sha256": "d7618e317c4159a22198c4ec306a13d04757fa004f1e1d0a6c3835ad7ac7e0be"
           },
           {
             "path": "bin/jrunscript.exe",
-            "size": 24704,
-            "sha256": "ddc3c5fa51c0dc14d2ee1dabd61f439e4fe130c419679a025a07b82a41c9ebc3"
+            "size": 24696,
+            "sha256": "5623cfda468412217fa47fe94ef1a39a765577e1117b7509ad49f0e1d22f1aa3"
           },
           {
             "path": "bin/jsound.dll",
             "size": 61048,
-            "sha256": "153733cf500f0ea98814bc5b9ff6abecc65ddd84a747f6fe8349d55087dc1552"
+            "sha256": "c32101fc0d359f5d2249fc1fdb65cbcaabc581af2e03075f83fec26fde4759f2"
           },
           {
             "path": "bin/jsvml.dll",
             "size": 869496,
-            "sha256": "5d7be76a898246526740c7fe1c57c443941bcec37f3a4f55d7cf0df902728bd9"
+            "sha256": "f4f33870de8746c8f3ab6148624b2cf8aae57f9b2c49fe01ba3f7247625516bc"
           },
           {
             "path": "bin/jwebserver.exe",
             "size": 24696,
-            "sha256": "921ed6c1513aa8cb568500cd952646e64c2b2b002906d18bd1b0dbac661f6885"
+            "sha256": "63cc5bdb3280b185752dead4cd0436b84ac4b61f05a864512076ac4118acd1f6"
           },
           {
             "path": "bin/keytool.exe",
-            "size": 24704,
-            "sha256": "91c101e3a41d9194584beb170edc08605add43a9d5436edd304db9ed67aec7bf"
+            "size": 24696,
+            "sha256": "a6e6563e7a7ee0bba0ad0a287be2a3bc54f7badf7f0ef73336291b10d1780d74"
           },
           {
             "path": "bin/kinit.exe",
-            "size": 24704,
-            "sha256": "cb4a56a0dfbea6b0fd8ad6e45c3772e17ed579a88cae515a720174a3e0fbc838"
+            "size": 24696,
+            "sha256": "2e1a5e7ee8949427f7389329c7fa11d788882a4d077024ef5d71750ce70e278b"
           },
           {
             "path": "bin/klist.exe",
-            "size": 24704,
-            "sha256": "ac5f67b4f18c7614830898b233225410351fbfdc1cc490c24fc92afb8b26a061"
+            "size": 24696,
+            "sha256": "9540ab519dfd92acbdc6c500180d67d2106f590f866b3ff3a9c88446d9389d88"
           },
           {
             "path": "bin/ktab.exe",
-            "size": 24192,
-            "sha256": "a528c565b24000547e52bece7026398bab5f7e1a323cc3eb1a73df9b33259965"
+            "size": 24184,
+            "sha256": "e431d5ffdcca73ba61b546499a60ab1501692344d36291e167feccbc62752b2a"
           },
           {
             "path": "bin/lcms.dll",
             "size": 260216,
-            "sha256": "6b58247a1b9613a1e52d842364fb2bdeec6e1014994ebf24af647db4a02c1570"
+            "sha256": "015cb779d8d5fd8c2f4626a956961f921ebfbb135e52433cff830da20032261b"
           },
           {
             "path": "bin/management_agent.dll",
             "size": 25208,
-            "sha256": "60c12dc74cc2fd88e23f441eaccd3ccc52990a291df687647ca216c0651392b2"
+            "sha256": "9a30668cc2722219272e26a9cf234cc8f7542364aef4dc298226e055af08a4b7"
           },
           {
             "path": "bin/management_ext.dll",
-            "size": 36480,
-            "sha256": "d7403261a4c54560e2129242639a22df4ef6de19537b84fe5efbb0678a1bba81"
+            "size": 36472,
+            "sha256": "414cf2528b675a453c983abed23c4c98333631db93dda06289c2665a3dd25fcb"
           },
           {
             "path": "bin/management.dll",
             "size": 29816,
-            "sha256": "17ce00e07c9bd8efd43b2b40a83651ac2ce82d51b0bbbd06c77bee77959b4e5f"
+            "sha256": "3f21025b19a4196c50d9d9cdb1f831c0b117403fc8ca4538238f3a2487a1e410"
           },
           {
             "path": "bin/mlib_image.dll",
             "size": 521336,
-            "sha256": "676ce036dd0090abf32a3752ef2ef88cad72925003265238cc00cda68e0e2aed"
+            "sha256": "f6175e4517ede9ed545235cb8390ce050e03d805b8d7d8d85d3169551c4ca8c8"
           },
           {
             "path": "bin/msvcp140.dll",
@@ -427,73 +427,73 @@
           },
           {
             "path": "bin/net.dll",
-            "size": 61056,
-            "sha256": "c7bc13c1c90503976220c925e0ab8516491a043c5252858baf511214abad6642"
+            "size": 61048,
+            "sha256": "78a440a750c182ab2b6796499ab5b4a5da6ff4f91eba5f2294763c2e898e5091"
           },
           {
             "path": "bin/nio.dll",
             "size": 81528,
-            "sha256": "a5fb686e47f82114b690d8c6eea375907ce3921b513ad7e16fecdffa9b757cea"
+            "sha256": "8f307310bf1b63c2e9aace29b164ccb9734119fcb2abdf8325400850741f2e4e"
           },
           {
             "path": "bin/prefs.dll",
             "size": 25720,
-            "sha256": "6bd7d8bea21c0119842959b4c6ecc308b6f4f5ea8caa0636309d7fcff8d13d49"
+            "sha256": "f07a783ffb93eaa6eb74a62456075689a95217ec8b4f14ff027433faffbd75e4"
           },
           {
             "path": "bin/rmi.dll",
             "size": 21112,
-            "sha256": "92060034e9938db6442d92639c34317a960a3739496a895cef2c6665632a6191"
+            "sha256": "a0eb9e40863055fcfeca8e0e3304a5e0b81cf166447b87a89adfa73355b172c6"
           },
           {
             "path": "bin/rmiregistry.exe",
-            "size": 24704,
-            "sha256": "0bf45f2e0c9ae8dc5fc914081b596a073685cea47bacea2b6ab2c63bb3dc73e9"
+            "size": 24696,
+            "sha256": "e88f4b0aca28ee028ddf991c8bbe68b5953c2c22e8ab88b8def2befae6bd4530"
           },
           {
             "path": "bin/server/classes_coh.jsa",
             "size": 15466496,
-            "sha256": "2c41512ab91c8cc83b71c7e9dbfced344b12226abed0d0891c6d656e9b3935eb"
+            "sha256": "a125492e68f27fb54640540461b258c56cd8af662086aaf5cc9f2e2818ea611d"
           },
           {
             "path": "bin/server/classes_nocoops_coh.jsa",
             "size": 15794176,
-            "sha256": "797ba0d8debdeccfdebcc03080ac62d02fb9d3e3508358e13bdd7f296233a923"
+            "sha256": "d3489fb1f96ebbfe5b59d572caf4208682926903643a262ac9326be50f427e2f"
           },
           {
             "path": "bin/server/classes_nocoops.jsa",
             "size": 15073280,
-            "sha256": "89e4019b2aa5215f484ed7ef4fac64fc2ca73e9b90d192ffef57128f4439186a"
+            "sha256": "2bea4e09571aa55c4d8bd22004f9f6889eae7d2baab2d64204c7fc59cacbce9f"
           },
           {
             "path": "bin/server/classes.jsa",
             "size": 14745600,
-            "sha256": "607bc7451da2260cfa22a1fad800696e5720e95aded5e0af41a9f716b1b8e148"
+            "sha256": "26b78ba378abae752fc2838945c50cd81cc0be4f269856e814184a3f6b4d98e8"
           },
           {
             "path": "bin/server/jvm.dll",
             "size": 15489656,
-            "sha256": "3db3f5cf8ea1a5798783731fb9ad36d8b425b9d69d676ef07d0b40d709cbde1c"
+            "sha256": "426be937dcb20ae9f6d4803a20a2579a87a17d4efb4f6599fe27fc982011b0dd"
           },
           {
             "path": "bin/splashscreen.dll",
-            "size": 211584,
-            "sha256": "22d67014e1580523efef7aa7cf17f0e8194bd2371d73f6adef54de3e11fee395"
+            "size": 211576,
+            "sha256": "048656054fa27678ea90e524fcdb09932c5242f167a3be46f4fc3cc000cd2dbc"
           },
           {
             "path": "bin/sspi_bridge.dll",
             "size": 45176,
-            "sha256": "a50443f9e95bbf61f33dc94584c4d4b6ccdac8e178713364264af0fe8d1753a5"
+            "sha256": "3a02f9b4f9a6e4519a5a74f1f6fbe4c1aa11035ead92e929ab3470b994c569a7"
           },
           {
             "path": "bin/sunmscapi.dll",
             "size": 49272,
-            "sha256": "1bd50ba7c11a9569fa4a453eaf02eab59e891fb1de96c54c9781700bdd83422e"
+            "sha256": "4f8a723ce84282df4e03fec347484f20f998196b1cba2105a859b9b3bd8b8471"
           },
           {
             "path": "bin/syslookup.dll",
-            "size": 28800,
-            "sha256": "96fd02663239e0311c34634ba97c61bc02197d494975549195dcd4978d7ea018"
+            "size": 28792,
+            "sha256": "39bccab9b0b49f4f83f7a8981e766b377be34b274a012b673149e3bf5b77de7d"
           },
           {
             "path": "bin/ucrtbase.dll",
@@ -513,22 +513,22 @@
           {
             "path": "bin/verify.dll",
             "size": 54904,
-            "sha256": "403db0e56677a099b73bf04dace5a65cda6f33c306c8a12aebe9121362a49d88"
+            "sha256": "bd3f70c440bcb74e70246a7ebd845e08db4fbd06d8da05cbfd019b0c251b5cc7"
           },
           {
             "path": "bin/w2k_lsa_auth.dll",
-            "size": 32384,
-            "sha256": "48f5e02fbe56f861d857d9944e9ca5cc33565a9c9e02acba92c2ac0950ed2d67"
+            "size": 32376,
+            "sha256": "e0867d14b8848ce681f2feb3076b1df452b7c8ee643baf18c1e6b7c0c3330f35"
           },
           {
             "path": "bin/windowsaccessbridge-64.dll",
-            "size": 72320,
-            "sha256": "f3e2886f662d78312b5cc7f66505674cf8fb4478d55454634001c2136593559a"
+            "size": 72312,
+            "sha256": "1acb3b55fae86f14643318a6f7dcb431df05923fb237099fe2fe50a0a42511ff"
           },
           {
             "path": "bin/zip.dll",
             "size": 82040,
-            "sha256": "6f97fd9d7ba4f69d9dad1affe3cb4dad08a7cd7bad698835e694c293173bc139"
+            "sha256": "b7347badf41e1c8aae58f7bf0e191323be089e0bd26c24b0fd8e5c9fdcaaa743"
           },
           {
             "path": "conf/jaxp-strict.properties.template",
@@ -567,8 +567,8 @@
           },
           {
             "path": "conf/security/java.security",
-            "size": 75524,
-            "sha256": "273895ae9263b062803fa03ef635f47d311bb455eb2aadacbc57ab85469dfb6c"
+            "size": 77211,
+            "sha256": "7d2f4c0898bf62a477d3bbfce46418ecb92a348051aa8b7583af1c2c12e3f7c2"
           },
           {
             "path": "conf/security/policy/limited/default_local.policy",
@@ -713,7 +713,7 @@
           {
             "path": "legal/java.desktop/freetype.md",
             "size": 30570,
-            "sha256": "e1f43089a3d7f846ac72709ba3f5e3dfe4a07955cbb1f5b580c3c41cf93792dd"
+            "sha256": "dbc15f562ddddb21fcec046af7cec89c8e09e81cd41b078ec6c0bbac1e61b5c7"
           },
           {
             "path": "legal/java.desktop/giflib.md",
@@ -737,8 +737,8 @@
           },
           {
             "path": "legal/java.desktop/libpng.md",
-            "size": 7519,
-            "sha256": "f73afb394792f3aeecd959e89487603677a430e56b44eba596d8b572accfd540"
+            "size": 7556,
+            "sha256": "7cfe7b6d6e6f73deec9c2e5f3a935b29b459c65f3c291359a71cce2313f3d132"
           },
           {
             "path": "legal/java.desktop/LICENSE",
@@ -1552,8 +1552,8 @@
           },
           {
             "path": "lib/jrt-fs.jar",
-            "size": 109853,
-            "sha256": "9db95684ba3dcd3ef5409df32a3f32388b0f59f502a437591f3cf5a7ba0fcf58"
+            "size": 109855,
+            "sha256": "bb9e387af34a44532fca6c2a37c6918e1ab2033b43f0f2a07dd76cb3a6f79348"
           },
           {
             "path": "lib/jvm.cfg",
@@ -1567,8 +1567,8 @@
           },
           {
             "path": "lib/modules",
-            "size": 98580961,
-            "sha256": "648726f521fbf1ad768aabdaed48c5580f9fa1a868fb57c925b82540e1225ddd"
+            "size": 98587532,
+            "sha256": "f5c53abb91fa76ffc3d18e0dd7ffbb3ec056f9b82668b95261e7fa5d43cb832c"
           },
           {
             "path": "lib/psfont.properties.ja",
@@ -1582,13 +1582,13 @@
           },
           {
             "path": "lib/security/blocked.certs",
-            "size": 2527,
-            "sha256": "583500b76965eb54b03493372989ab4d3426f85462d1db232c5ae6706a4d6c58"
+            "size": 5695,
+            "sha256": "101200f8ff64a4375a03601cf0200d0f9fec449d1a173aaf1459a5765ae7e5ae"
           },
           {
             "path": "lib/security/cacerts",
-            "size": 154503,
-            "sha256": "628b436e6698c364c5498a32c5bff91806bea7a9b501f75e2289ddc60b4ca7ef"
+            "size": 152820,
+            "sha256": "868c92b50f99bcb97b1b84b87850a69623264972b3e18e868646a894535980a5"
           },
           {
             "path": "lib/security/public_suffix_list.dat",
@@ -1597,8 +1597,8 @@
           },
           {
             "path": "lib/tzdb.dat",
-            "size": 103876,
-            "sha256": "a02e3a23d67255782b11ab81070902235ab564080f0f65ffe2a989cdaa86fe89"
+            "size": 103988,
+            "sha256": "d520bcca7a8fc01b48cb040b5b0d605e0236750baad303459c94a8345ad987de"
           },
           {
             "path": "lib/tzmappings",
@@ -1612,8 +1612,8 @@
           },
           {
             "path": "release",
-            "size": 1639,
-            "sha256": "6bb4f918ec559eaba6d8c73cc450abd4b28738718ed61a4b1f6e841279536b30"
+            "size": 1651,
+            "sha256": "186da8ee02a90f29a79b3c8c48d63fd59e6471e8af6bab062ca734d44f638f1b"
           }
         ]
       },

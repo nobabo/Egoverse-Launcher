@@ -227,13 +227,16 @@ fn descriptor_sha256_and_size(descriptor: &Value, label: &str) -> Result<(), Str
 }
 
 fn validate_relative_manifest_path(path: &str) -> bool {
-    !path.is_empty()
-        && !path.starts_with('/')
-        && !path.starts_with('\\')
-        && !path.contains('\\')
-        && !path.split('/').any(|segment| {
-            segment.is_empty() || segment == "." || segment == ".." || segment.contains(':')
-        })
+    path.split('/').all(safe_path_component)
+}
+
+fn path_token<'a>(parent: &'a Value, field: &str) -> Result<&'a str, String> {
+    let value = descriptor_string(parent, field)?;
+    if safe_path_component(value) {
+        Ok(value)
+    } else {
+        Err(format!("{field} 경로 값이 안전하지 않습니다."))
+    }
 }
 
 pub(crate) fn validate_distribution_manifest(
@@ -263,14 +266,29 @@ pub(crate) fn validate_distribution_manifest(
         );
     }
 
-    let stable_channel = manifest
-        .pointer("/channels/stable")
+    let channels = manifest
+        .get("channels")
         .and_then(Value::as_object)
-        .ok_or_else(|| "배포 manifest에 stable 채널이 없습니다.".to_string())?;
+        .ok_or("배포 채널 정보가 없습니다.")?;
+    if !channels.get("stable").is_some_and(Value::is_object) {
+        return Err("배포 manifest에 stable 채널이 없습니다.".into());
+    }
+    for (name, channel) in channels {
+        if !channel.is_null() {
+            validate_channel(channel).map_err(|error| format!("{name} 채널: {error}"))?;
+        }
+    }
+    Ok(())
+}
 
-    let runtime = stable_channel
+fn validate_channel(channel: &Value) -> Result<(), String> {
+    path_token(channel, "version")?;
+    let runtime = channel
         .get("runtime")
-        .ok_or_else(|| "배포 manifest stable 채널에 runtime이 없습니다.".to_string())?;
+        .ok_or("배포 채널에 runtime이 없습니다.")?;
+    path_token(runtime, "id")?;
+    path_token(runtime, "version")?;
+    validate_download_url(descriptor_string(runtime, "url")?)?;
     descriptor_sha256_and_size(runtime, "runtime")?;
     let executable_sha256 = runtime
         .get("executableSha256")
@@ -318,11 +336,13 @@ pub(crate) fn validate_distribution_manifest(
         return Err("runtime 기본 실행 파일이 managedFiles와 일치하지 않습니다.".to_string());
     }
 
-    let client_bundle = stable_channel
+    let client_bundle = channel
         .get("clientBundle")
         .and_then(Value::as_object)
-        .ok_or_else(|| "배포 manifest stable 채널에 clientBundle이 없습니다.".to_string())?;
+        .ok_or_else(|| "배포 manifest 채널에 clientBundle이 없습니다.".to_string())?;
     if client_bundle.get("sourceType").and_then(Value::as_str) == Some("fabricRemote") {
+        path_token(&channel["clientBundle"], "loaderVersion")?;
+        path_token(&channel["clientBundle"]["lock"], "minecraftVersion")?;
         let lock = client_bundle
             .get("lock")
             .and_then(Value::as_object)
@@ -385,21 +405,27 @@ pub(crate) fn validate_distribution_manifest(
             }
         }
     } else {
-        descriptor_sha256_and_size(&Value::Object(client_bundle.clone()), "clientBundle")?;
+        return Err("서명된 Fabric artifact lock이 있는 클라이언트만 지원합니다.".into());
     }
 
-    let archives = stable_channel
+    let archives = channel
         .get("releaseArchives")
         .and_then(Value::as_object)
-        .ok_or_else(|| "배포 manifest stable 채널에 releaseArchives가 없습니다.".to_string())?;
+        .ok_or_else(|| "배포 manifest 채널에 releaseArchives가 없습니다.".to_string())?;
     if archives.is_empty() {
         return Err("배포 manifest의 releaseArchives가 비어 있습니다.".to_string());
     }
     for (name, descriptor) in archives {
         descriptor_sha256_and_size(descriptor, &format!("releaseArchives.{name}"))?;
+        validate_download_url(descriptor_string(descriptor, "url")?)?;
+        for field in ["fileName", "version"] {
+            if descriptor.get(field).is_some() {
+                path_token(descriptor, field)?;
+            }
+        }
     }
 
-    let files = stable_channel
+    let files = channel
         .get("modpackManifest")
         .and_then(|value| value.get("files"))
         .and_then(Value::as_array)
@@ -807,6 +833,7 @@ fn write_new_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 fn cache_verified_manifest(root: &Path, verified: &VerifiedManifest) -> Result<(), String> {
     let generations = root.join("generations");
+    ensure_local_path(&generations)?;
     fs::create_dir_all(&generations)
         .map_err(|error| io_error("배포 캐시 폴더를 만들지 못했습니다", &generations, error))?;
     let generation = generations.join(&verified.manifest_sha256);
@@ -1024,17 +1051,22 @@ fn fetch_highest_verified_manifest(
 }
 
 pub(crate) fn read_cached_distribution_manifest() -> Result<Arc<Value>, String> {
-    let cached = cached_verified_manifest(&distribution_cache_root(), &pinned_public_keys()?)?;
-    if cfg!(debug_assertions) {
-        if let Some(selected) = local_debug_manifest(Some(&cached), cached.sequence) {
-            return Ok(selected);
-        }
-    }
-    Ok(cached.manifest)
+    cached_position(
+        &distribution_cache_root(),
+        &pinned_public_keys()?,
+        bundled_verified_manifest()?,
+    )
+    .0
+    .map(|verified| verified.manifest)
+    .ok_or_else(|| "저장된 배포 버전보다 이전 버전으로 실행할 수 없습니다.".to_string())
 }
 
 pub(crate) fn read_bundled_distribution_manifest() -> Result<Arc<Value>, String> {
-    static BUNDLED: OnceLock<Result<Arc<Value>, String>> = OnceLock::new();
+    Ok(bundled_verified_manifest()?.manifest.clone())
+}
+
+fn bundled_verified_manifest() -> Result<&'static VerifiedManifest, String> {
+    static BUNDLED: OnceLock<Result<VerifiedManifest, String>> = OnceLock::new();
     BUNDLED
         .get_or_init(|| {
             #[derive(Deserialize)]
@@ -1051,42 +1083,31 @@ pub(crate) fn read_bundled_distribution_manifest() -> Result<Arc<Value>, String>
                 &header.release_tag,
                 &pinned_public_keys()?,
             )
-            .map(|verified| verified.manifest)
         })
-        .clone()
-}
-
-fn local_debug_manifest(
-    cached: Option<&VerifiedManifest>,
-    sequence_floor: u64,
-) -> Option<Arc<Value>> {
-    // A newer signed bundle supersedes the cache. Keep the verified digest on ties.
-    let minimum = cached.map_or(sequence_floor, |v| sequence_floor.max(v.sequence));
-    read_bundled_distribution_manifest()
-        .ok()
-        .filter(|manifest| manifest["sequence"].as_u64().is_some_and(|s| s > minimum))
-        .or_else(|| {
-            cached
-                .filter(|v| v.sequence >= sequence_floor)
-                .map(|v| v.manifest.clone())
-        })
+        .as_ref()
+        .map_err(Clone::clone)
 }
 
 fn cached_position(
     root: &Path,
     keys: &HashMap<String, VerifyingKey>,
+    bundled: &VerifiedManifest,
 ) -> (Option<VerifiedManifest>, u64) {
-    let cached = cached_verified_manifest(root, keys).ok();
-    let minimum_sequence = cached
-        .as_ref()
-        .map_or_else(|| read_sequence_floor(root), |verified| verified.sequence);
-    (cached, minimum_sequence)
+    let floor = read_sequence_floor(root).max(bundled.sequence);
+    if let Ok(cached) = cached_verified_manifest(root, keys) {
+        if cached.sequence >= floor && cached.sequence > bundled.sequence {
+            let sequence = cached.sequence;
+            return (Some(cached), sequence);
+        }
+    }
+    // The signed bundle is authoritative on ties and after clearing the cache.
+    ((bundled.sequence >= floor).then(|| bundled.clone()), floor)
 }
 
 fn check_releases() -> Result<(u64, Option<String>, ReleaseCheck), String> {
     let root = distribution_cache_root();
     let keys = pinned_public_keys()?;
-    let (cached, minimum_sequence) = cached_position(&root, &keys);
+    let (cached, minimum_sequence) = cached_position(&root, &keys, bundled_verified_manifest()?);
     let etag = lock_release_checks(&RELEASE_CHECKS)?
         .etag_for(cached.as_ref())
         .cloned();
@@ -1133,12 +1154,12 @@ pub(crate) fn read_distribution_manifest() -> Result<DistributionManifests, Stri
     let requested_at = Instant::now();
     let root = distribution_cache_root();
     let keys = pinned_public_keys()?;
+    let bundled = bundled_verified_manifest()?;
     if cfg!(debug_assertions) {
-        let (cached, minimum_sequence) = cached_position(&root, &keys);
-        if let Some(selected) = local_debug_manifest(cached.as_ref(), minimum_sequence) {
+        if let Some(cached) = cached_position(&root, &keys, bundled).0 {
             return Ok(DistributionManifests {
-                selected,
-                previous: cached.map(|verified| verified.manifest),
+                selected: cached.manifest.clone(),
+                previous: Some(cached.manifest),
             });
         }
     }
@@ -1146,6 +1167,7 @@ pub(crate) fn read_distribution_manifest() -> Result<DistributionManifests, Stri
         &RELEASE_CHECKS,
         &root,
         &keys,
+        bundled,
         requested_at,
         start_release_check,
     )
@@ -1157,13 +1179,14 @@ fn select_distribution_manifest(
     checks: &ReleaseChecks,
     root: &Path,
     keys: &HashMap<String, VerifyingKey>,
+    bundled: &VerifiedManifest,
     requested_at: Instant,
     start_check: impl Fn(&mut ReleaseCheckState),
 ) -> Result<DistributionManifests, String> {
     let mut state = lock_release_checks(checks)?;
     let (cached, completed) = loop {
         // Read again after every wait, because another caller may have applied a release.
-        let (cached, minimum_sequence) = cached_position(root, keys);
+        let (cached, minimum_sequence) = cached_position(root, keys, bundled);
         let cached_digest = cached
             .as_ref()
             .map(|verified| verified.manifest_sha256.as_str());
@@ -1198,7 +1221,7 @@ fn select_distribution_manifest(
     let selected = match completed.result {
         Ok(check) => {
             let verified = if let Some(newer) = check.newer {
-                if newer.sequence <= read_sequence_floor(root) {
+                if newer.sequence <= read_sequence_floor(root).max(bundled.sequence) {
                     return Err(
                         "새 배포 manifest가 현재 sequence floor를 넘지 않습니다.".to_string()
                     );
@@ -1250,35 +1273,25 @@ mod tests {
     use ed25519_dalek::{Signer, SigningKey};
 
     #[test]
-    fn local_debug_selects_newest_verified_manifest_and_respects_floor() {
-        let bundle = read_bundled_distribution_manifest().unwrap();
-        assert!(Arc::ptr_eq(
-            &bundle,
-            &read_bundled_distribution_manifest().unwrap()
-        ));
-        let bundle_sequence = bundle["sequence"].as_u64().unwrap();
-        assert!(Arc::ptr_eq(
-            &bundle,
-            &local_debug_manifest(None, bundle_sequence - 1).unwrap()
-        ));
-        assert!(local_debug_manifest(None, bundle_sequence).is_none());
-
+    fn fresh_and_stale_caches_cannot_downgrade_the_bundled_policy() {
         let root = tempfile::tempdir().unwrap();
-        let (manifest, signature, keys) = signed_fixture(2, "1.0.1");
-        let verified = verify_manifest_bytes(manifest, signature, "1.0.1", &keys).unwrap();
-        cache_verified_manifest(root.path(), &verified).unwrap();
-        let cached = cached_verified_manifest(root.path(), &keys).unwrap();
-        let selected =
-            local_debug_manifest(Some(&cached), read_sequence_floor(root.path())).unwrap();
-        assert!(Arc::ptr_eq(&bundle, &selected));
-        assert!(local_debug_manifest(Some(&cached), bundle_sequence + 1).is_none());
-        for sequence in [bundle_sequence, bundle_sequence + 1] {
-            let (bytes, sig, keys) = signed_fixture(sequence, "1.0.7");
-            let current = verify_manifest_bytes(bytes, sig, "1.0.7", &keys).unwrap();
-            let selected = local_debug_manifest(Some(&current), sequence).unwrap();
-            assert!(Arc::ptr_eq(&current.manifest, &selected));
-        }
-
+        let bundled = bundled_verified_manifest().unwrap();
+        let (cached, keys) = verified_fixture(2, "1.0.1");
+        let position = || cached_position(root.path(), &keys, bundled);
+        assert_eq!(position().1, bundled.sequence);
+        assert_eq!(
+            position().0.unwrap().manifest_sha256,
+            bundled.manifest_sha256
+        );
+        cache_verified_manifest(root.path(), &cached).unwrap();
+        assert_eq!(
+            position().0.unwrap().manifest_sha256,
+            bundled.manifest_sha256
+        );
+        let (newer, _) = verified_fixture(bundled.sequence + 1, "1.0.99");
+        cache_verified_manifest(root.path(), &newer).unwrap();
+        assert_eq!(position().0.unwrap().manifest_sha256, newer.manifest_sha256);
+        let cached = newer;
         let installed_manifest = root
             .path()
             .join("generations")
@@ -1286,6 +1299,20 @@ mod tests {
             .join(DISTRIBUTION_MANIFEST_ASSET);
         fs::write(installed_manifest, b"tampered").unwrap();
         assert!(cached_verified_manifest(root.path(), &keys).is_err());
+        assert!(position().0.is_none());
+    }
+
+    #[test]
+    fn all_channels_require_the_same_safe_descriptors() {
+        let mut value = (*read_bundled_distribution_manifest().unwrap()).clone();
+        let tag = value["releaseTag"].as_str().unwrap().to_owned();
+        value["channels"]["prerelease"] = value["channels"]["stable"].clone();
+        validate_distribution_manifest(&value, &tag).unwrap();
+        value["channels"]["prerelease"]["runtime"]["id"] = json!("../outside");
+        assert!(validate_distribution_manifest(&value, &tag).is_err());
+        value["channels"]["prerelease"] = json!(null);
+        value["channels"]["stable"]["clientBundle"]["lock"]["loaderVersion"] = json!("..");
+        assert!(validate_distribution_manifest(&value, &tag).is_err());
     }
 
     #[test]
@@ -1426,6 +1453,7 @@ mod tests {
                     &checks,
                     root.path(),
                     &keys,
+                    &current,
                     Instant::now(),
                     |_| started.set(started.get() + 1),
                 )
@@ -1446,11 +1474,17 @@ mod tests {
         let started = std::cell::Cell::new(false);
 
         let nearly_waited = Instant::now() - (CACHED_LAUNCH_WAIT - Duration::from_millis(100));
-        let first =
-            select_distribution_manifest(&checks, root.path(), &keys, nearly_waited, |_| {
+        let first = select_distribution_manifest(
+            &checks,
+            root.path(),
+            &keys,
+            &current,
+            nearly_waited,
+            |_| {
                 started.set(true);
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         assert!(started.get());
         assert!(nearly_waited.elapsed() >= CACHED_LAUNCH_WAIT);
         assert_eq!(first.selected["sequence"], 4);
@@ -1459,11 +1493,15 @@ mod tests {
         checks.state.lock().unwrap().completed =
             Some(completed_check(&current, found_at, Some(newer.clone())));
         for previous in [4, 5] {
-            let next =
-                select_distribution_manifest(&checks, root.path(), &keys, Instant::now(), |_| {
-                    panic!("a fresh answer needs no other check")
-                })
-                .unwrap();
+            let next = select_distribution_manifest(
+                &checks,
+                root.path(),
+                &keys,
+                &current,
+                Instant::now(),
+                |_| panic!("a fresh answer needs no other check"),
+            )
+            .unwrap();
             assert_eq!(next.selected["sequence"], 5);
             assert_eq!(next.previous.unwrap()["sequence"], previous);
         }
@@ -1484,6 +1522,7 @@ mod tests {
                 &checks,
                 root.path(),
                 &keys,
+                &current,
                 Instant::now(),
                 |state| {
                     assert!(!std::mem::replace(&mut state.running, true));
@@ -1500,7 +1539,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_check_needs_a_verified_cache_to_launch() {
+    fn a_failed_check_can_launch_the_verified_bundle_or_cache() {
         let root = tempfile::tempdir().unwrap();
         let (current, keys) = verified_fixture(4, "1.0.4");
         let select = || {
@@ -1510,12 +1549,13 @@ mod tests {
                 &checks_with(Some(failed)),
                 root.path(),
                 &keys,
+                &current,
                 requested_at,
                 |_| panic!("the failure belongs to this launch"),
             )
         };
 
-        assert!(select().err().unwrap().contains("offline"));
+        assert_eq!(select().unwrap().selected["sequence"], current.sequence);
         cache_verified_manifest(root.path(), &current).unwrap();
         assert_eq!(select().unwrap().selected["sequence"], 4);
     }
@@ -1583,8 +1623,11 @@ mod tests {
             "launcherVersion": release_tag,
             "channels": {
                 "stable": {
+                    "version": release_tag,
                     "runtime": {
-                        "url": "https://example.invalid/runtime.zip",
+                        "id": "java-25",
+                        "version": "25",
+                        "url": "https://github.com/example/runtime.zip",
                         "executablePath": "bin/javaw.exe",
                         "executableSize": 1,
                         "executableSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
@@ -1624,7 +1667,7 @@ mod tests {
                     },
                     "releaseArchives": {
                         "mods": {
-                            "url": "https://example.invalid/mods.zip",
+                            "url": "https://github.com/example/mods.zip",
                             "size": 1,
                             "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                         }
