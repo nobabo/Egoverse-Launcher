@@ -25,6 +25,17 @@ pub(crate) struct InstalledMod {
     authors: Vec<String>,
     icon: Option<String>,
     project_url: Option<String>,
+    dependents: Vec<String>,
+    #[serde(skip)]
+    links: Arc<ModLinks>,
+}
+
+/// Mod IDs a JAR provides and requires, including the JARs nested inside it.
+#[derive(Default)]
+struct ModLinks {
+    ids: Vec<String>,
+    depends: Vec<String>,
+    nested: Vec<ModLinks>,
 }
 
 fn mod_path_key(path: &Path, bundle_root: &Path) -> String {
@@ -146,6 +157,190 @@ pub(crate) fn read_fabric_metadata<R: Read + io::Seek>(
         return None;
     }
     parse_mod_metadata(&bytes)
+}
+
+// Share both limits across all descendants of a single mod, including siblings.
+struct JarBudget {
+    files: usize,
+    bytes: u64,
+}
+
+fn read_mod_links<R: Read + io::Seek>(
+    reader: R,
+    depth: usize,
+    budget: &mut JarBudget,
+) -> Option<ModLinks> {
+    const MAX_DEPTH: usize = 4;
+    const MAX_NESTED_BYTES: u64 = 32 * 1024 * 1024;
+    let mut archive = zip::ZipArchive::new(reader).ok()?;
+    if archive.len() > 65_536 {
+        return None;
+    }
+    let metadata = read_fabric_metadata(&mut archive)?;
+    let array = |key: &str| metadata[key].as_array().into_iter().flatten();
+    let mut links = ModLinks {
+        ids: metadata["id"]
+            .as_str()
+            .into_iter()
+            .chain(array("provides").filter_map(Value::as_str))
+            .map(str::to_string)
+            .collect(),
+        depends: metadata["depends"]
+            .as_object()
+            .into_iter()
+            .flat_map(|depends| depends.keys().cloned())
+            .collect(),
+        nested: Vec::new(),
+    };
+    if depth < MAX_DEPTH {
+        let mut seen = HashSet::new();
+        for file in array("jars").filter_map(|jar| jar["file"].as_str()) {
+            if budget.files == 0 || budget.bytes == 0 {
+                break;
+            }
+            if !seen.insert(file) {
+                continue;
+            }
+            budget.files -= 1;
+            let Ok(entry) = archive.by_name(file) else {
+                continue;
+            };
+            let size = entry.size();
+            if size == 0 || size > MAX_NESTED_BYTES || size > budget.bytes {
+                continue;
+            }
+            budget.bytes -= size;
+            let mut bytes = Vec::new();
+            if entry.take(size + 1).read_to_end(&mut bytes).is_err() || bytes.len() as u64 != size {
+                continue;
+            }
+            links
+                .nested
+                .extend(read_mod_links(io::Cursor::new(bytes), depth + 1, budget));
+        }
+    }
+    Some(links)
+}
+
+/// The list reloads whenever the window regains focus, so unchanged JARs are not read again.
+fn cached_mod_links(path: &Path, metadata: &fs::Metadata) -> Arc<ModLinks> {
+    type Cache = HashMap<PathBuf, (u64, Option<SystemTime>, Arc<ModLinks>)>;
+    static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
+    let (size, modified) = (metadata.len(), metadata.modified().ok());
+    let mut cache = CACHE.lock().unwrap_or_else(|error| error.into_inner());
+    let cache = cache.get_or_insert_with(HashMap::new);
+    if let Some((_, _, links)) = cache.get(path).filter(|(cached_size, cached_modified, _)| {
+        *cached_size == size && modified.is_some() && *cached_modified == modified
+    }) {
+        return links.clone();
+    }
+    let links = Arc::new(
+        File::open(path)
+            .ok()
+            .and_then(|file| {
+                read_mod_links(
+                    file,
+                    0,
+                    &mut JarBudget {
+                        files: 128,
+                        bytes: 128 * 1024 * 1024,
+                    },
+                )
+            })
+            .unwrap_or_default(),
+    );
+    cache.insert(path.to_path_buf(), (size, modified, links.clone()));
+    links
+}
+
+struct ModNode<'a> {
+    owner: usize,
+    parent: Option<usize>,
+    links: &'a ModLinks,
+}
+
+fn push_mod_nodes<'a>(
+    nodes: &mut Vec<ModNode<'a>>,
+    owner: usize,
+    parent: Option<usize>,
+    links: &'a ModLinks,
+) {
+    let index = nodes.len();
+    nodes.push(ModNode {
+        owner,
+        parent,
+        links,
+    });
+    for nested in &links.nested {
+        push_mod_nodes(nodes, owner, Some(index), nested);
+    }
+}
+
+/// Which nodes can still load without `excluded`. IDs that no installed mod provides, such as
+/// `minecraft`, are ignored because turning a mod off cannot affect them.
+fn loadable_mods(nodes: &[ModNode], known: &HashSet<&str>, excluded: Option<usize>) -> Vec<bool> {
+    let mut alive: Vec<_> = nodes
+        .iter()
+        .map(|node| Some(node.owner) != excluded)
+        .collect();
+    loop {
+        let provided: HashSet<_> = nodes
+            .iter()
+            .zip(&alive)
+            .filter(|(_, alive)| **alive)
+            .flat_map(|(node, _)| node.links.ids.iter().map(String::as_str))
+            .collect();
+        let next: Vec<_> =
+            nodes
+                .iter()
+                .zip(&alive)
+                .map(|(node, was_alive)| {
+                    *was_alive
+                        && node.parent.is_none_or(|parent| alive[parent])
+                        && node.links.depends.iter().all(|id| {
+                            !known.contains(id.as_str()) || provided.contains(id.as_str())
+                        })
+                })
+                .collect();
+        if next == alive {
+            return alive;
+        }
+        alive = next;
+    }
+}
+
+/// Fabric Loader ships this itself, so a copy nested in another mod is never the one that matters.
+const LOADER_PROVIDED_ID: &str = "mixinextras";
+
+/// Names the enabled mods that stop working, directly or through another mod, once each mod is off.
+fn mod_dependents(mods: &[InstalledMod]) -> Vec<Vec<String>> {
+    let mut nodes = Vec::new();
+    for (owner, item) in mods.iter().enumerate().filter(|(_, item)| item.enabled) {
+        push_mod_nodes(&mut nodes, owner, None, &item.links);
+    }
+    let known = nodes
+        .iter()
+        .flat_map(|node| node.links.ids.iter().map(String::as_str))
+        .filter(|id| *id != LOADER_PROVIDED_ID)
+        .collect();
+    let before = loadable_mods(&nodes, &known, None);
+    mods.iter()
+        .enumerate()
+        .map(|(index, item)| {
+            if !item.enabled || item.required {
+                return Vec::new();
+            }
+            let after = loadable_mods(&nodes, &known, Some(index));
+            nodes
+                .iter()
+                .enumerate()
+                .filter(|(at, node)| {
+                    node.parent.is_none() && node.owner != index && before[*at] && !after[*at]
+                })
+                .map(|(_, node)| mods[node.owner].name.clone())
+                .collect()
+        })
+        .collect()
 }
 
 fn parse_mod_metadata(bytes: &[u8]) -> Option<Value> {
@@ -278,6 +473,12 @@ fn scan_mods(
     mods: &mut Vec<InstalledMod>,
 ) -> Result<(), String> {
     ensure_safe_profile_path(root, directory)?;
+    if directory
+        .strip_prefix(root)
+        .is_ok_and(|path| path.components().count() > 16)
+    {
+        return Err("모드 폴더가 너무 깊게 중첩되어 있습니다.".into());
+    }
     if !directory.exists() {
         return Ok(());
     }
@@ -311,8 +512,12 @@ fn scan_mods(
             continue;
         }
         mod_target_path(root, &file_name)?;
+        if mods.len() >= 2048 {
+            return Err("한 번에 확인할 수 있는 모드 수를 초과했습니다.".into());
+        }
         let key = format!("mods/{file_name}").to_ascii_lowercase();
         let managed = managed_mod_entry(manifest, &key);
+        let links = cached_mod_links(&path, &metadata);
         let metadata = read_mod_metadata(&path);
         let display = metadata_text(metadata.as_ref(), "id")
             .and_then(|id| {
@@ -336,6 +541,8 @@ fn scan_mods(
                 .and_then(|(_, bytes)| image_data_url(bytes))
                 .or_else(|| mod_icon(&path, metadata.as_ref())),
             project_url: mod_project_url(managed, metadata.as_ref()),
+            dependents: Vec::new(),
+            links,
         });
     }
     Ok(())
@@ -354,6 +561,10 @@ pub(crate) fn installed_mods_catalog(
             .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
             .then_with(|| a.file_name.cmp(&b.file_name))
     });
+    let dependents = mod_dependents(&mods);
+    for (item, names) in mods.iter_mut().zip(dependents) {
+        item.dependents = names;
+    }
     Ok(json!({ "mods": mods, "canModify": can_modify }))
 }
 
@@ -862,6 +1073,116 @@ mod tests {
             "kind": "mod", "path": format!("mods/{file_name}"), "required": required,
             "size": fs::metadata(&path).unwrap().len(), "sha256": sha256_file(&path).unwrap()
         })
+    }
+
+    fn mod_jar(metadata: Value, nested: &[(&str, Vec<u8>)]) -> Vec<u8> {
+        let mut zip = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        zip.start_file("fabric.mod.json", options).unwrap();
+        zip.write_all(metadata.to_string().as_bytes()).unwrap();
+        for (name, bytes) in nested {
+            zip.start_file(*name, options).unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        zip.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn nested_mods_share_their_budget_and_cannot_repeat_the_same_entry() {
+        let child = mod_jar(json!({"id": "child"}), &[]);
+        let size = child.len() as u64;
+        let parent = mod_jar(
+            json!({"id":"parent", "jars":[
+                {"file":"one.jar"}, {"file":"one.jar"}, {"file":"two.jar"}
+            ]}),
+            &[("one.jar", child.clone()), ("two.jar", child)],
+        );
+        for (files, bytes, count) in [
+            (4, size * 2, 2),
+            (1, size * 2, 1),
+            (4, size, 1),
+            (4, size - 1, 0),
+        ] {
+            let links =
+                read_mod_links(io::Cursor::new(&parent), 0, &mut JarBudget { files, bytes })
+                    .unwrap();
+            assert_eq!(links.nested.len(), count);
+        }
+    }
+
+    #[test]
+    fn dependents_follow_indirect_requirements_and_accept_other_providers() {
+        let root = TestProfile::new("dependents");
+        let save = |file: &str, metadata: Value, nested: &[(&str, Vec<u8>)]| {
+            let path = root.0.join("mods").join(file);
+            ensure_parent_dir(&path).unwrap();
+            fs::write(path, mod_jar(metadata, nested)).unwrap();
+        };
+        save(
+            "lib.jar",
+            json!({ "id": "lib", "name": "Lib", "provides": ["old-lib"], "depends": { "minecraft": "*" } }),
+            &[],
+        );
+        save(
+            "bridge.jar",
+            json!({ "id": "bridge", "name": "Bridge", "depends": { "old-lib": ">=1" } }),
+            &[],
+        );
+        save(
+            "feature.jar",
+            json!({ "id": "feature", "name": "Feature", "depends": { "bridge": "*", "java": ">=25" } }),
+            &[],
+        );
+        save(
+            "optional.jar",
+            json!({ "id": "optional", "name": "Optional", "recommends": { "lib": "*" } }),
+            &[],
+        );
+        save(
+            "broken.jar",
+            json!({ "id": "broken", "name": "Off", "depends": { "lib": "*" } }),
+            &[],
+        );
+        save("text.jar", json!({ "id": "text", "name": "Text" }), &[]);
+        save(
+            "reader.jar",
+            json!({ "id": "reader", "name": "Reader", "depends": { "text": "*" } }),
+            &[],
+        );
+        let text = mod_jar(json!({ "id": "text" }), &[]);
+        save(
+            "menu.jar",
+            json!({ "id": "menu", "name": "Menu", "jars": [{ "file": "META-INF/jars/text.jar" }] }),
+            &[("META-INF/jars/text.jar", text)],
+        );
+        set_installed_mod_enabled(&root.0, &json!({}), "broken.jar", false).unwrap();
+        let dependents = |file: &str| {
+            let catalog = installed_mods_catalog(&root.0, &json!({}), true).unwrap();
+            let mods = catalog["mods"].as_array().unwrap();
+            mods.iter().find(|item| item["fileName"] == file).unwrap()["dependents"].clone()
+        };
+        assert_eq!(dependents("lib.jar"), json!(["Bridge", "Feature"]));
+        assert_eq!(dependents("bridge.jar"), json!(["Feature"]));
+        assert_eq!(dependents("feature.jar"), json!([]));
+        assert_eq!(dependents("text.jar"), json!([]));
+        set_installed_mod_enabled(&root.0, &json!({}), "text.jar", false).unwrap();
+        assert_eq!(dependents("menu.jar"), json!(["Reader"]));
+        set_installed_mod_enabled(&root.0, &json!({}), "broken.jar", true).unwrap();
+        assert_eq!(dependents("lib.jar"), json!(["Bridge", "Feature", "Off"]));
+
+        // Fabric Loader has its own MixinExtras, so losing a nested copy breaks nothing.
+        let extras = mod_jar(json!({ "id": "mixinextras" }), &[]);
+        save(
+            "carrier.jar",
+            json!({ "id": "carrier", "name": "Carrier", "jars": [{ "file": "META-INF/jars/extras.jar" }] }),
+            &[("META-INF/jars/extras.jar", extras)],
+        );
+        save(
+            "user.jar",
+            json!({ "id": "user", "name": "User", "depends": { "mixinextras": "*" } }),
+            &[],
+        );
+        assert_eq!(dependents("carrier.jar"), json!([]));
     }
 
     #[test]

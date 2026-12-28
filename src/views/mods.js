@@ -104,7 +104,7 @@ export function renderModsView(state){
     const refreshLabel = state.modsLoading ? '모드 목록을 불러오는 중' : '모드 목록 새로고침'
 
     return el('section', { className: 'terminal-view page-view mods-view' },
-        viewHeader('모드', '// MODS'),
+        viewHeader('모드', 'MODS'),
         el('article', { className: 'mods-add page-card' },
             el('div', { className: 'mods-add__copy' },
                 el('h3', { text: '모드 추가' }),

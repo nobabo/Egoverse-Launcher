@@ -2,6 +2,10 @@
     gap: 24px;
 }
 
+.notices-view {
+    --font-title: 20px;
+}
+
 .notice-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -192,7 +196,7 @@
 .notice-card__title {
     margin: 0;
     color: var(--terminal-text);
-    font-size: var(--font-text);
+    font-size: 15px;
     font-weight: 700;
     line-height: 1.35;
 }
@@ -220,12 +224,8 @@
     font-size: var(--font-title);
 }
 
-.notice-card__body h5 {
-    font-size: var(--font-text);
-}
-
-.notice-card__body h6 {
-    font-size: var(--font-text);
+.notice-card__body :is(h5, h6) {
+    font-size: 15px;
 }
 
 .notice-card__body :is(p, ol, ul) {

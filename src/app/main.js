@@ -37,7 +37,7 @@ const settingController = createSettingController({
     showOverlay,
     onAfterSave: navigateToLanding
 })
-const modsController = createModsController({ state, render })
+const modsController = createModsController({ state, render, showOverlay })
 
 let noticeRefreshTimer
 
@@ -719,9 +719,21 @@ function bindPersistentActions(){
         }
     })
     document.addEventListener('keydown', event => {
-        if(event.key === 'Escape'){
-            closeAccountContextMenu()
+        // Dropdowns, the dialog, the account menu and typed search text use Escape before the page does.
+        if(event.key !== 'Escape' || event.defaultPrevented || event.repeat || event.isComposing
+            || document.getElementById('overlay').open){
+            return
         }
+        if(!accountContextMenu.hidden){
+            closeAccountContextMenu()
+            return
+        }
+        if(event.target.type === 'search' && event.target.value.length > 0){
+            return
+        }
+        // Without this, the same key press would also close the unsaved settings dialog.
+        event.preventDefault()
+        returnToLanding()
     })
     viewHost.addEventListener('click', event => {
         void handleDelegatedViewClick(event)
@@ -809,6 +821,19 @@ async function initialize(){
 
 document.getElementById('overlay-close').addEventListener('click', dismissOverlay)
 document.getElementById('overlay').addEventListener('click', async event => {
+    if(event.target.closest?.('[data-cancel-mod-disable]') != null){
+        dismissOverlay()
+        return
+    }
+
+    const modDisableButton = event.target.closest?.('[data-confirm-mod-disable]')
+
+    if(modDisableButton != null){
+        dismissOverlay()
+        await modsController.toggleMod(modDisableButton.dataset.confirmModDisable, { confirmed: true })
+        return
+    }
+
     if(event.target.closest?.('[data-discard-settings]') != null){
         dismissOverlay()
         navigateToLanding()

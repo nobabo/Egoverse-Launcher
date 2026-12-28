@@ -5,11 +5,13 @@
 
 .page-view {
     --terminal-border: #d6d6da;
+    --font-text: 15px;
+    --font-title: 20px;
 
     gap: 20px;
     width: 100%;
     max-width: none;
-    padding: 28px max(32px, calc((100% - 920px) / 2)) 24px;
+    padding: 48px max(32px, calc((100% - 920px) / 2)) 24px;
     scrollbar-gutter: stable both-edges;
 }
 

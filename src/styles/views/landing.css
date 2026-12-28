@@ -173,7 +173,7 @@
     pointer-events: none;
 }
 
-/* Expand the dark area around the block without moving or enlarging the logo. */
+/* Expand the dark area around the block without moving or enlarging it. */
 .launcher-menu__orb {
     --orb-radius: min(96cqh, 62cqw);
     --orb-scale: 1.44;
@@ -214,118 +214,212 @@
     animation: launcher-ring-spin 140s linear infinite;
 }
 
-.launcher-menu__particle {
-    --x: 24%;
-    --size: 4px;
-    --duration: 12s;
-    --delay: 0s;
-
+.launcher-menu__star {
     position: absolute;
-    bottom: 52%;
-    left: var(--x);
-    width: var(--size);
-    height: var(--size);
+    width: 3px;
+    height: 3px;
     background: #fff;
-    opacity: 0;
-    animation: launcher-particle-rise var(--duration) linear infinite;
-    animation-delay: var(--delay);
+    opacity: 0.2;
+    animation: launcher-star-twinkle 5s steps(4, jump-none) infinite alternate;
 }
 
-.launcher-menu__particle--1 {
-    --x: 12%;
-    --size: 4px;
-    --duration: 13s;
-    --delay: -2s;
+.launcher-menu__star:nth-of-type(1) {
+    top: 30%;
+    left: 7%;
+    animation-duration: 5.2s;
+    animation-delay: -1s;
 }
 
-.launcher-menu__particle--2 {
-    --x: 18%;
-    --size: 6px;
-    --duration: 17s;
-    --delay: -9s;
+.launcher-menu__star:nth-of-type(2) {
+    top: 13%;
+    left: 12%;
+    width: 5px;
+    height: 5px;
+    background: #ffa9a4;
+    animation-duration: 6.4s;
+    animation-delay: -3s;
 }
 
-.launcher-menu__particle--3 {
-    --x: 24%;
-    --size: 3px;
-    --duration: 11s;
-    --delay: -5s;
+.launcher-menu__star:nth-of-type(3) {
+    top: 39%;
+    left: 17%;
+    animation-duration: 4.6s;
+    animation-delay: -2s;
 }
 
-.launcher-menu__particle--4 {
-    --x: 30%;
-    --size: 5px;
-    --duration: 15s;
-    --delay: -12s;
+.launcher-menu__star:nth-of-type(4) {
+    top: 8%;
+    left: 20%;
+    animation-duration: 5.8s;
+    animation-delay: -4s;
 }
 
-.launcher-menu__particle--5 {
-    --x: 36%;
-    --size: 3px;
-    --duration: 12s;
-    --delay: -1s;
+.launcher-menu__star:nth-of-type(5) {
+    top: 6%;
+    left: 27%;
+    width: 4px;
+    height: 4px;
+    animation-duration: 7s;
+    animation-delay: -1.5s;
 }
 
-.launcher-menu__particle--6 {
-    --x: 40%;
-    --size: 4px;
-    --duration: 19s;
-    --delay: -14s;
+.launcher-menu__star:nth-of-type(6) {
+    top: 10%;
+    left: 33%;
+    animation-duration: 5s;
+    animation-delay: -3.4s;
 }
 
-.launcher-menu__particle--7 {
-    --x: 15%;
-    --size: 3px;
-    --duration: 16s;
-    --delay: -7s;
+.launcher-menu__star:nth-of-type(7) {
+    top: 16%;
+    left: 38%;
+    width: 5px;
+    height: 5px;
+    animation-duration: 6.6s;
+    animation-delay: -0.6s;
 }
 
-.launcher-menu__particle--8 {
-    --x: 27%;
-    --size: 4px;
-    --duration: 14s;
-    --delay: -10s;
+.launcher-menu__star:nth-of-type(8) {
+    top: 27%;
+    left: 40%;
+    animation-duration: 4.8s;
+    animation-delay: -2.6s;
 }
 
-.launcher-menu__particle--9 {
-    --x: 33%;
-    --size: 5px;
-    --duration: 18s;
-    --delay: -4s;
+.launcher-menu__star:nth-of-type(9) {
+    top: 37%;
+    left: 36%;
+    width: 4px;
+    height: 4px;
+    background: #ffa9a4;
+    animation-duration: 6.2s;
+    animation-delay: -5s;
 }
 
+.launcher-menu__star:nth-of-type(10) {
+    top: 43%;
+    left: 28%;
+    animation-duration: 5.4s;
+    animation-delay: -3.8s;
+}
 
-.launcher-menu__block-stage {
+.launcher-menu__star:nth-of-type(11) {
+    top: 22%;
+    left: 10%;
+    width: 4px;
+    height: 4px;
+    animation-duration: 7.4s;
+    animation-delay: -6s;
+}
+
+.launcher-menu__star:nth-of-type(12) {
+    top: 21%;
+    left: 42%;
+    animation-duration: 5.6s;
+    animation-delay: -4.4s;
+}
+
+/* The Egoverse face as a block that looks toward the menu. */
+.launcher-menu__ego {
+    --ego-size: calc(var(--orb-radius) * 0.24);
+
     position: absolute;
     top: 24%;
     left: 24%;
-    width: 18%;
+    width: var(--ego-size);
+    height: var(--ego-size);
     translate: -50% -50%;
     scale: calc(1 / var(--orb-scale));
 }
 
-.launcher-menu__block-float {
-    animation: launcher-block-float 7s ease-in-out infinite;
-}
-
-.launcher-menu__block {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-    filter: drop-shadow(0 22px 34px rgb(0 0 0 / 65%));
-}
-
-.launcher-menu__block-glow {
+.launcher-menu__ego-float {
     position: absolute;
-    bottom: -16%;
+    inset: 0;
+    animation: launcher-ego-float 7s ease-in-out infinite;
+}
+
+.ego-block {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(-22deg) rotateY(-32deg);
+    transform-style: preserve-3d;
+    animation: launcher-ego-look 14s ease-in-out infinite;
+}
+
+.ego-block__side {
+    position: absolute;
+    inset: -0.5px;
+    background: url('../../assets/ego-side.svg') center / 100% 100%;
+    image-rendering: pixelated;
+    backface-visibility: hidden;
+}
+
+.ego-block__side--front {
+    background-image: url('../../assets/ego-face.svg');
+    transform: translateZ(calc(var(--ego-size) / 2));
+}
+
+.ego-block__side--right {
+    transform: rotateY(90deg) translateZ(calc(var(--ego-size) / 2));
+    filter: brightness(0.66);
+}
+
+.ego-block__side--top {
+    transform: rotateX(90deg) translateZ(calc(var(--ego-size) / 2));
+}
+
+.ego-block__side--front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(20 24 40 / 6%);
+}
+
+.ego-block__eye {
+    position: absolute;
+    top: calc(100% * 3 / 16);
+    left: calc(100% * 2 / 16);
+    width: 25%;
+    height: 25%;
+    background: linear-gradient(#000 50%, #393940 50%);
+    transform-origin: 50% 75%;
+    animation: launcher-ego-blink 5.6s linear infinite;
+}
+
+.ego-block__eye--right {
+    left: calc(100% * 10 / 16);
+}
+
+.launcher-menu__ego-glow {
+    position: absolute;
+    top: 132%;
     left: 50%;
-    width: 110%;
-    height: 22%;
+    width: 150%;
+    height: 26%;
     translate: -50% 0;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgb(255 255 255 / 18%) 0%, rgb(255 255 255 / 5%) 45%, transparent 70%);
-    animation: launcher-block-glow 7s ease-in-out infinite;
+    background: radial-gradient(ellipse at center, rgb(221 242 252 / 22%) 0%, rgb(221 242 252 / 6%) 45%, transparent 70%);
+    animation: launcher-ego-glow 7s ease-in-out infinite;
+}
+
+.launcher-menu__moon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9%;
+    height: 9%;
+    margin: -4.5%;
+    background: #ddf2fc;
+    box-shadow: inset -4px -4px 0 rgb(20 24 40 / 28%);
+    animation: launcher-moon-orbit 16s linear infinite;
+}
+
+.launcher-menu__moon--far {
+    animation-name: launcher-moon-orbit, launcher-moon-far;
+}
+
+.launcher-menu__moon--near {
+    animation-name: launcher-moon-orbit, launcher-moon-near;
 }
 
 @keyframes launcher-ring-spin {
@@ -334,38 +428,62 @@
     }
 }
 
-@keyframes launcher-particle-rise {
-    0% {
-        opacity: 0;
-        translate: 0 0;
-    }
-
-    15% {
-        opacity: 0.7;
-    }
-
-    75% {
-        opacity: 0.2;
-    }
-
-    100% {
-        opacity: 0;
-        translate: 0 calc(var(--orb-radius) * -0.62);
+@keyframes launcher-star-twinkle {
+    to {
+        opacity: 0.9;
     }
 }
 
-@keyframes launcher-block-float {
+@keyframes launcher-ego-float {
     0%,
     100% {
-        transform: translateY(0) rotate(0deg);
+        transform: translateY(0);
     }
 
     50% {
-        transform: translateY(-14px) rotate(-1deg);
+        transform: translateY(-14px);
     }
 }
 
-@keyframes launcher-block-glow {
+@keyframes launcher-ego-look {
+    0%,
+    38%,
+    100% {
+        transform: rotateX(-22deg) rotateY(-32deg);
+    }
+
+    46%,
+    62% {
+        transform: rotateX(-16deg) rotateY(-50deg);
+    }
+
+    72%,
+    90% {
+        transform: rotateX(-24deg) rotateY(-16deg);
+    }
+}
+
+@keyframes launcher-ego-blink {
+    0%,
+    46%,
+    49%,
+    92%,
+    94%,
+    96%,
+    98%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    47%,
+    48%,
+    93%,
+    97% {
+        transform: scaleY(0.25);
+    }
+}
+
+@keyframes launcher-ego-glow {
     0%,
     100% {
         opacity: 1;
@@ -375,6 +493,101 @@
     50% {
         opacity: 0.6;
         scale: 0.86;
+    }
+}
+
+@keyframes launcher-moon-orbit {
+    0% {
+        transform: translate(1252%, -312%) scale(1.00);
+    }
+
+    6.25% {
+        transform: translate(1187%, -166%) scale(1.08);
+    }
+
+    12.5% {
+        transform: translate(942%, 6%) scale(1.16);
+    }
+
+    18.75% {
+        transform: translate(553%, 176%) scale(1.20);
+    }
+
+    25% {
+        transform: translate(80%, 320%) scale(1.22);
+    }
+
+    31.25% {
+        transform: translate(-405%, 415%) scale(1.20);
+    }
+
+    37.5% {
+        transform: translate(-829%, 447%) scale(1.16);
+    }
+
+    43.75% {
+        transform: translate(-1126%, 411%) scale(1.08);
+    }
+
+    50% {
+        transform: translate(-1252%, 312%) scale(1.00);
+    }
+
+    56.25% {
+        transform: translate(-1187%, 166%) scale(0.92);
+    }
+
+    62.5% {
+        transform: translate(-942%, -6%) scale(0.84);
+    }
+
+    68.75% {
+        transform: translate(-553%, -176%) scale(0.80);
+    }
+
+    75% {
+        transform: translate(-80%, -320%) scale(0.78);
+    }
+
+    81.25% {
+        transform: translate(405%, -415%) scale(0.80);
+    }
+
+    87.5% {
+        transform: translate(829%, -447%) scale(0.84);
+    }
+
+    93.75% {
+        transform: translate(1126%, -411%) scale(0.92);
+    }
+
+    100% {
+        transform: translate(1252%, -312%) scale(1.00);
+    }
+}
+
+/* The first half of the orbit is in front of the block. */
+@keyframes launcher-moon-near {
+    0%,
+    50% {
+        opacity: 1;
+    }
+
+    50.01%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes launcher-moon-far {
+    0%,
+    50% {
+        opacity: 0;
+    }
+
+    50.01%,
+    100% {
+        opacity: 1;
     }
 }
 
@@ -470,10 +683,20 @@
 
 @media (prefers-reduced-motion: reduce) {
     .launcher-menu__orb-ring--dashed,
-    .launcher-menu__particle,
-    .launcher-menu__block-float,
-    .launcher-menu__block-glow {
+    .launcher-menu__star,
+    .launcher-menu__ego-float,
+    .launcher-menu__ego-glow,
+    .ego-block,
+    .ego-block__eye {
         animation: none;
+    }
+
+    .launcher-menu__star {
+        opacity: 0.55;
+    }
+
+    .launcher-menu__moon {
+        display: none;
     }
 
     .menu-button {

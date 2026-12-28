@@ -121,7 +121,7 @@ export function renderNoticesView(state){
             : '아직 등록된 글이 없습니다.'
 
     return el('section', { className: 'terminal-view content-page notices-view' },
-        viewHeader('공지사항', '// NOTICES'),
+        viewHeader('공지사항', 'NOTICES'),
         el('div', { className: 'notice-toolbar' },
             noticeFeedButtons(noticeFeedId),
             feed?.cards != null

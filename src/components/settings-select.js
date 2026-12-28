@@ -49,6 +49,9 @@ export function bindSettingsSelectEvents(host = document) {
             return
         }
         if (event.key === 'Escape') {
+            if (root.querySelector('.custom-select__menu').hidden) {
+                return
+            }
             event.preventDefault()
             setOpen(root, false)
             root.querySelector('.custom-select__trigger').focus()

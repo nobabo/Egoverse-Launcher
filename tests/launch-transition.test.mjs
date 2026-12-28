@@ -187,7 +187,13 @@ function openCanvas(t, html){
         }
     }
 
-    return { scheduled, mockCtx, advanceFrame }
+    function play(ms){
+        for(let left = ms; left > 0; left -= 16){
+            advanceFrame(Math.min(16, left))
+        }
+    }
+
+    return { scheduled, mockCtx, advanceFrame, play }
 }
 
 function setCanvasSize(transition){
@@ -196,7 +202,7 @@ function setCanvasSize(transition){
 }
 
 test('a launch keeps its buffers across renders, releases them on completion and recreates them on retry', t => {
-    const { scheduled, mockCtx, advanceFrame } = openCanvas(t, '<!doctype html>')
+    const { scheduled, mockCtx, play } = openCanvas(t, '<!doctype html>')
     const transition = buildLaunchTransition()
     document.body.append(transition)
     setCanvasSize(transition)
@@ -217,7 +223,7 @@ test('a launch keeps its buffers across renders, releases them on completion and
     assert.equal(scheduled.size, 1)
     assert.equal([...scheduled.keys()][0], rafIdBefore)
 
-    advanceFrame(TRANSITION_TOTAL_MS)
+    play(TRANSITION_TOTAL_MS)
     assert.equal(scheduled.size, 0)
     assert.deepEqual([canvas.width, canvas.height, veil.width, veil.height], [0, 0, 0, 0])
     assert.equal(transition.hidden, true)
@@ -228,10 +234,49 @@ test('a launch keeps its buffers across renders, releases them on completion and
     syncLaunchTransition(transition, 2, complete)
     assert.equal(scheduled.size, 1)
     assert.deepEqual([canvas.width, canvas.height], [1312, 792])
-    syncLaunchTransition(transition, null, complete)
-    assert.equal(scheduled.size, 0)
+    play(500)
+    syncLaunchTransition(transition, 3, complete)
+    assert.equal(scheduled.size, 1)
+    assert.equal(complete.mock.callCount(), 1)
+})
+
+test('a long pause while minimized resumes the reveal where it stopped', t => {
+    const { scheduled, advanceFrame, play } = openCanvas(t, '<!doctype html>')
+    const transition = buildLaunchTransition()
+    document.body.append(transition)
+    setCanvasSize(transition)
+    const complete = t.mock.fn()
+
+    syncLaunchTransition(transition, 1, complete)
+    play(WAVE2_START_MS + 300)
+    advanceFrame(60_000)
+    assert.equal(transition.hidden, false)
+    assert.equal(scheduled.size, 1)
+    play(TRANSITION_TOTAL_MS - WAVE2_START_MS - 500)
+    assert.equal(transition.hidden, false)
+    play(300)
     assert.equal(transition.hidden, true)
     assert.equal(complete.mock.callCount(), 1)
+})
+
+test('a failed launch releases the held screen and plays the whole reveal', t => {
+    const { scheduled, play } = openCanvas(t, '<!doctype html>')
+    const transition = buildLaunchTransition()
+    document.body.append(transition)
+    setCanvasSize(transition)
+
+    syncLaunchTransition(transition, 1, null, { holdWave2: true })
+    play(WAVE2_START_MS + 1000)
+    assert.equal(scheduled.size, 0)
+    syncLaunchTransition(transition, null)
+    syncLaunchTransition(transition, null)
+    assert.equal(scheduled.size, 1)
+    play(TRANSITION_TOTAL_MS - WAVE2_START_MS - 100)
+    assert.equal(transition.hidden, false)
+    play(200)
+    assert.equal(transition.hidden, true)
+    syncLaunchTransition(transition, null)
+    assert.equal(scheduled.size, 0)
 })
 
 test('syncLaunchTransition respects prefers-reduced-motion without starting canvas loops', t => {
@@ -254,7 +299,7 @@ test('syncLaunchTransition respects prefers-reduced-motion without starting canv
 
 test('the launcher awaits listener registration and plays through a fast spawn and view changes', async t => {
     const html = await readFile(new URL('../src/landing.html', import.meta.url), 'utf8')
-    const { scheduled, advanceFrame } = openCanvas(t, html)
+    const { scheduled, play } = openCanvas(t, html)
     const registered = Promise.withResolvers()
     const launchReply = Promise.withResolvers()
     const callbacks = []
@@ -290,7 +335,7 @@ test('the launcher awaits listener registration and plays through a fast spawn a
     setCanvasSize(transition)
     document.getElementById('landing-login-button').click()
     assert.equal(transition.hidden, false)
-    advanceFrame(479)
+    play(479)
     const [frame] = scheduled.keys()
     const pending = { stage: 'game-window-pending', sequence: 1, processId: 42, label: '게임 창을 여는 중', progress: 0.96 }
     launchReply.resolve({ mode: 'launched', processId: 42, launchState: pending })
@@ -309,13 +354,13 @@ test('the launcher awaits listener registration and plays through a fast spawn a
     assert.equal(document.getElementById('landing-login-button').getAttribute('aria-label'), '게임 종료')
     assert.deepEqual([...scheduled.keys()], [frame])
 
-    advanceFrame(TRANSITION_TOTAL_MS - 479)
+    play(TRANSITION_TOTAL_MS - 479)
     assert.equal(transition.hidden, true)
     assert.equal(scheduled.size, 0)
 })
 
 test('syncLaunchTransition holds wave 2 until mod initialization starts and resumes cleanly', t => {
-    const { scheduled, advanceFrame } = openCanvas(t, '<!doctype html>')
+    const { scheduled, play } = openCanvas(t, '<!doctype html>')
     const transition = buildLaunchTransition()
     document.body.append(transition)
     setCanvasSize(transition)
@@ -339,8 +384,8 @@ test('syncLaunchTransition holds wave 2 until mod initialization starts and resu
     }), false)
 
     syncLaunchTransition(transition, 1, complete, { holdWave2: true })
-    advanceFrame(WAVE2_START_MS + 1000)
-    advanceFrame(1000)
+    play(WAVE2_START_MS + 1000)
+    play(1000)
     assert.equal(transition.hidden, false)
     assert.equal(transition.querySelector('canvas').width, 1312)
     assert.equal(complete.mock.callCount(), 0)
@@ -348,7 +393,7 @@ test('syncLaunchTransition holds wave 2 until mod initialization starts and resu
 
     syncLaunchTransition(transition, 1, complete, { holdWave2: false })
     assert.equal(scheduled.size, 1)
-    advanceFrame(TRANSITION_TOTAL_MS - WAVE2_START_MS + 100)
+    play(TRANSITION_TOTAL_MS - WAVE2_START_MS + 100)
     assert.equal(transition.hidden, true)
     assert.equal(complete.mock.callCount(), 1)
 })

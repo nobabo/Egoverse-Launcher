@@ -1,6 +1,6 @@
 [package]
 name = "egoverse-tauri"
-version = "1.0.3"
+version = "1.0.4"
 description = "Windows dedicated server launcher for Egoverse"
 authors = ["nobabo"]
 edition = "2021"

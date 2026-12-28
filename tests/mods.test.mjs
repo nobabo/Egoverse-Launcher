@@ -32,9 +32,10 @@ function openMods(t){
         canModify: true
     }))
     window.egoverseLauncher = { getMods, setModEnabled }
-    const controller = createModsController({ state, render })
+    const showOverlay = t.mock.fn()
+    const controller = createModsController({ state, render, showOverlay })
     render()
-    return { state, render, controller, getMods, setModEnabled }
+    return { state, render, controller, getMods, setModEnabled, showOverlay }
 }
 
 test('the main menu opens Mods in place of Exit and retains icon labels', t => {
@@ -130,6 +131,27 @@ test('toggles apply the backend result, prevent overlapping writes and reject re
     assert.equal(state.pendingAction, null)
     assert.equal(document.querySelector('[data-mod-file="optional.jar"]').getAttribute('aria-checked'), 'false')
     assert.match(document.querySelector('[role="status"]').textContent, /비활성화했습니다/)
+})
+
+test('disabling a mod others need lists their names and waits for confirmation', async t => {
+    const { state, controller, setModEnabled, showOverlay } = openMods(t)
+    await controller.refreshMods()
+    state.mods[1].dependents = ['지도', '<b>메뉴</b>']
+    await controller.toggleMod('optional.jar')
+    assert.equal(setModEnabled.mock.callCount(), 0)
+    assert.equal(state.pendingAction, null)
+    const overlay = showOverlay.mock.calls[0].arguments[0]
+    const dialog = document.createElement('div')
+    dialog.append(overlay.body, overlay.actions)
+    assert.match(dialog.querySelector('p').textContent, /선택 모드.*2개/)
+    assert.deepEqual([...dialog.querySelectorAll('li')].map(node => node.textContent), ['지도', '<b>메뉴</b>'])
+    assert.notEqual(dialog.querySelector('[data-cancel-mod-disable]'), null)
+    assert.equal(dialog.querySelector('[data-confirm-mod-disable]').dataset.confirmModDisable, 'optional.jar')
+    await controller.toggleMod('optional.jar', { confirmed: true })
+    assert.deepEqual(setModEnabled.mock.calls[0].arguments, ['optional.jar', false])
+    await controller.toggleMod('optional.jar')
+    assert.equal(showOverlay.mock.callCount(), 1)
+    assert.deepEqual(setModEnabled.mock.calls[1].arguments, ['optional.jar', true])
 })
 
 test('failed changes keep the existing list and display backend errors as text', async t => {

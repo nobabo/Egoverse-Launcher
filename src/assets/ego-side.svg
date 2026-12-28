@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <!-- Blank sides of the Egoverse face block, 16x16. -->
+    <path fill="#ffffff" d="M0 0h16v16H0z"/>
+    <path fill="#ddf2fc" d="M0 0h2v1h-2z"/>
+    <path fill="#f0faff" d="M2 0h2v1h-2z"/>
+    <path fill="#f0faff" d="M12 0h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M14 0h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 1h2v1h-2z"/>
+    <path fill="#f0faff" d="M2 1h2v1h-2z"/>
+    <path fill="#f0faff" d="M12 1h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M14 1h2v1h-2z"/>
+    <path fill="#f0faff" d="M0 2h2v1h-2z"/>
+    <path fill="#f0faff" d="M14 2h2v1h-2z"/>
+    <path fill="#f0faff" d="M9 3h1v1h-1z"/>
+    <path fill="#f0faff" d="M4 4h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M4 5h1v1h-1z"/>
+    <path fill="#f0faff" d="M5 5h1v1h-1z"/>
+    <path fill="#f0faff" d="M10 6h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M10 7h1v1h-1z"/>
+    <path fill="#f0faff" d="M11 7h1v1h-1z"/>
+    <path fill="#f0faff" d="M3 8h1v1h-1z"/>
+    <path fill="#f0faff" d="M6 10h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 11h2v1h-2z"/>
+    <path fill="#f0faff" d="M6 11h1v1h-1z"/>
+    <path fill="#ddf2fc" d="M7 11h1v1h-1z"/>
+    <path fill="#f0faff" d="M12 11h1v1h-1z"/>
+    <path fill="#ddf2fc" d="M14 11h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 12h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M14 12h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 13h2v1h-2z"/>
+    <path fill="#f0faff" d="M8 13h1v1h-1z"/>
+    <path fill="#ddf2fc" d="M14 13h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 14h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M14 14h2v1h-2z"/>
+    <path fill="#ddf2fc" d="M0 15h2v1h-2z"/>
+    <path fill="#f0faff" d="M2 15h3v1h-3z"/>
+    <path fill="#f0faff" d="M11 15h3v1h-3z"/>
+    <path fill="#ddf2fc" d="M14 15h2v1h-2z"/>
+</svg>

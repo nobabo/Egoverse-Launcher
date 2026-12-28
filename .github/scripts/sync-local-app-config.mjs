@@ -37,10 +37,17 @@ function mergeReleaseManagedConfig(source, local){
         throw new Error('로컬 app.config.json은 JSON object여야 합니다.')
     }
 
-    return {
+    const merged = {
         ...local,
         ...source
     }
+
+    // 런처의 설정 마이그레이션과 같이 PC에서 바꾼 접속 주소는 유지합니다.
+    if(typeof local.autoConnectServer === 'string' && local.autoConnectServer.trim().length > 0){
+        merged.autoConnectServer = local.autoConnectServer
+    }
+
+    return merged
 }
 
 async function writeJsonAtomically(path, value){

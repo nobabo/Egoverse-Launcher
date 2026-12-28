@@ -45,9 +45,18 @@
 .settings-help {
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--font-text);
-    font-weight: 400;
-    line-height: 1.4;
+    font-size: var(--font-small);
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.settings-form :is(.field textarea, .custom-select__trigger, .custom-select__option) {
+    font-size: var(--font-small);
+    font-weight: 700;
+}
+
+.setting-row .custom-select__trigger {
+    min-height: 44px;
 }
 
 .setting-row .custom-select {
@@ -308,7 +317,8 @@
     min-width: 0;
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--font-text);
+    font-size: var(--font-small);
+    font-weight: 700;
 }
 
 .settings-actions--dirty .settings-actions__status {

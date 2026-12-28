@@ -193,7 +193,7 @@ export function renderSettingsView(state) {
     return el(
         'section',
         { className: 'terminal-view page-view settings-view' },
-        viewHeader('환경설정', '// SETTINGS'),
+        viewHeader('환경설정', 'SETTINGS'),
         el(
             'form',
             { className: 'settings-form', attrs: { id: 'settings-form' } },

@@ -681,13 +681,14 @@ function startTransitionLoop(container, controller, finish){
             }
         }
 
-        const rawDtMs = isInitial ? 16 : Math.max(0, frameNow - lastTime)
+        // Frames stop while the launcher is minimized behind the game. Continue from there instead of skipping ahead.
+        const frameDtMs = isInitial ? 16 : clamp(frameNow - lastTime, 0, MAX_FRAME_DT_MS)
         lastTime = frameNow
-        const nextTimelineMs = timelineMs + rawDtMs
+        const nextTimelineMs = timelineMs + frameDtMs
         const holdingWave2 = controller.holdWave2 && nextTimelineMs >= WAVE2_START_MS
         timelineMs = holdingWave2 ? WAVE2_START_MS - 1 : nextTimelineMs
 
-        stepMeteorBurstScene(scene, timelineMs, rawDtMs)
+        stepMeteorBurstScene(scene, timelineMs, frameDtMs)
 
         ctx.save()
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -739,10 +740,11 @@ export function shouldHoldLaunchTransitionWave2(state){
 
 export function syncLaunchTransition(container, transitionId, onComplete, { holdWave2 = false } = {}){
     const existing = controllerState.get(container)
-    if((existing?.transitionId ?? null) === transitionId){
+    // A cleared ID (failed or ended launch) still reveals the original screen through wave 2.
+    if(transitionId == null || existing?.transitionId === transitionId){
         if(existing != null){
-            existing.holdWave2 = holdWave2
-            if(!holdWave2 && typeof existing.resume === 'function'){
+            existing.holdWave2 = transitionId != null && holdWave2
+            if(!existing.holdWave2 && typeof existing.resume === 'function'){
                 const resume = existing.resume
                 existing.resume = null
                 resume()
@@ -752,10 +754,6 @@ export function syncLaunchTransition(container, transitionId, onComplete, { hold
     }
 
     stopTransitionLoop(container)
-    if(transitionId == null){
-        controllerState.delete(container)
-        return
-    }
 
     const controller = {
         transitionId,

@@ -1,7 +1,7 @@
 import { el, iconImage } from '../components/dom.js'
 
 const LAUNCHER_EDITION = 'EGOVERSE 26.3'
-const PARTICLE_COUNT = 9
+const STAR_COUNT = 12
 
 function menuButton(className, label, icon, { id, navTarget, disabled = false, title = label } = {}){
     return el('button', {
@@ -14,24 +14,33 @@ function menuButton(className, label, icon, { id, navTarget, disabled = false, t
     )
 }
 
+// The far copy passes behind the block and the near copy passes in front of it.
+function buildMoon(position){
+    return el('span', { className: `launcher-menu__moon launcher-menu__moon--${position}` })
+}
+
 function buildOrb(){
-    const particles = Array.from({ length: PARTICLE_COUNT }, (_, index) =>
-        el('span', { className: `launcher-menu__particle launcher-menu__particle--${index + 1}` })
-    )
+    const stars = Array.from({ length: STAR_COUNT }, () => el('span', { className: 'launcher-menu__star' }))
 
     return el('div', { className: 'launcher-menu__orb' },
         el('div', { className: 'launcher-menu__orb-grid' }),
         el('div', { className: 'launcher-menu__orb-ring' }),
         el('div', { className: 'launcher-menu__orb-ring launcher-menu__orb-ring--dashed' }),
-        ...particles,
-        el('div', { className: 'launcher-menu__block-stage' },
-            el('div', { className: 'launcher-menu__block-glow' }),
-            el('div', { className: 'launcher-menu__block-float' },
-                el('img', {
-                    className: 'launcher-menu__block',
-                    attrs: { src: './assets/launcher-block.svg', alt: '', width: 240, height: 270, draggable: 'false' }
-                })
-            )
+        ...stars,
+        el('div', { className: 'launcher-menu__ego' },
+            el('div', { className: 'launcher-menu__ego-glow' }),
+            buildMoon('far'),
+            el('div', { className: 'launcher-menu__ego-float' },
+                el('div', { className: 'ego-block' },
+                    el('div', { className: 'ego-block__side ego-block__side--front' },
+                        el('span', { className: 'ego-block__eye' }),
+                        el('span', { className: 'ego-block__eye ego-block__eye--right' })
+                    ),
+                    el('div', { className: 'ego-block__side ego-block__side--right' }),
+                    el('div', { className: 'ego-block__side ego-block__side--top' })
+                )
+            ),
+            buildMoon('near')
         )
     )
 }

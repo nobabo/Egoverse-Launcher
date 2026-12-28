@@ -32,8 +32,9 @@
 .mods-add__copy p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: var(--font-text);
-    line-height: 1.4;
+    font-size: var(--font-small);
+    font-weight: 700;
+    line-height: 1.7;
     word-break: keep-all;
 }
 
@@ -92,7 +93,8 @@
     border-radius: 8px;
     background: var(--terminal-surface);
     color: var(--text-primary);
-    font-size: var(--font-text);
+    font-size: var(--font-small);
+    font-weight: 700;
 }
 
 .mods-search input:focus-visible {
@@ -142,7 +144,6 @@
 
 .mods-filter__count {
     color: var(--text-muted);
-    font-weight: 400;
 }
 
 .mods-refresh {
@@ -161,8 +162,9 @@
 
 .mods-feedback {
     margin: 0;
-    font-size: var(--font-text);
-    line-height: 1.4;
+    font-size: var(--font-small);
+    font-weight: 700;
+    line-height: 1.7;
     overflow-wrap: anywhere;
 }
 
@@ -398,7 +400,8 @@
     border: 1px dashed #c4c4c9;
     border-radius: 12px;
     color: var(--text-secondary);
-    font-size: var(--font-text);
+    font-size: var(--font-small);
+    font-weight: 700;
     line-height: 1.8;
     text-align: center;
 }

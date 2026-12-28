@@ -54,7 +54,8 @@ pnpm build
 - 기존 사용자 설정과 게임 옵션은 유지합니다. 로컬 `app.config.json`과 `server.manifest.json`에서는 각각 표시 이름인 `productName`과 `name`만 읽어 적용합니다. 로그인 주소, 서버, 실행 인자와 작업 경로는 빌드에 포함된 설정에서 변경합니다.
 - 게임 저장 위치는 로컬 드라이브 아래의 일반 폴더로 지정합니다. 공유 경로, 장치 경로, 링크와 정션을 사용할 수 없습니다. 클라이언트 실행에는 서명된 Fabric 잠금 목록이 필요합니다. 실행 클래스와 인자는 해시를 확인한 Minecraft 및 Fabric 메타데이터에서 구성합니다.
 - 최대 메모리는 설정 화면에서 조절합니다. 추가 JVM 인자는 `-Xms`, `-Xss`와 일부 메모리·G1 옵션만 허용합니다. 전체 목록은 `src-tauri/src/commands.rs`의 `allowed_jvm_arg`에 있습니다. 게임 인자는 `--fullscreen`, `--disableMultiplayer`, `--disableChat`만 허용합니다. 이전에 저장한 인자가 거부되면 설정에서 해당 항목을 삭제하고 저장합니다.
-- 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 서버 팩과 같은 파일이며, 게임처럼 또렷하게 보이도록 글자 크기는 10px의 배수만 사용합니다(`src/styles/base/base.css`의 `--font-small`·`--font-text`·`--font-title`). 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
+- 공통 글꼴은 `src/assets/fonts`의 사본과 라이선스를 유지합니다. 서버 팩과 같은 파일이며, 게임처럼 또렷하게 보이도록 글자 크기는 10px의 배수를 기본으로 하고 설정·모드·공지·알림창의 굵은 항목 제목에만 15px을 사용합니다(`src/styles/base/base.css`의 `--font-small`·`--font-text`·`--font-title`). 앱 아이콘은 `src-tauri/icons/icon.ico`를 사용합니다.
+- 설치 파일의 아이콘·그림·문구는 `src-tauri/installer`에 있습니다. `Korean.nsh`에는 tauri-bundler의 같은 파일에 있는 키를 모두 유지하고, Tauri가 BOM을 붙이므로 BOM 없는 UTF-8로 저장합니다. `hooks.nsh`는 BOM이 있는 UTF-8로 저장합니다. `productName`과 게시자(`identifier`)는 기존 설치를 찾는 데 쓰이므로 바꾸지 않습니다.
 - 개인키·토큰·로컬 설정·빌드 산출물은 커밋하지 않습니다. 인증 변경 시 PKCE, 로그 비밀정보 제거, DPAPI 복구, URL allowlist를 검토합니다.
 
 ## 모드 관리와 필수 모드 지정

@@ -39,7 +39,8 @@
     --terminal-text-muted: #707070;
     --launcher-font: 'Egoverse UI', 'Malgun Gothic', sans-serif;
 
-    /* The server fonts stay sharp only at multiples of 10px. Use the small size with bold text. */
+    /* The server fonts stay sharp at multiples of 10px. Use the small size with bold text.
+       Dense pages, notices and dialogs use 15px for bold headings. */
     --font-small: 10px;
     --font-text: 20px;
     --font-title: 30px;
