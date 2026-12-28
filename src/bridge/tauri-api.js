@@ -26,12 +26,6 @@ function onTauriEvent(eventName, callback){
 
 export function createLauncherBridge(){
     return {
-        getInitialView(){
-            return ''
-        },
-        getOverlayDemo(){
-            return ''
-        },
         getBootstrap(){
             return invoke('get_bootstrap')
         },
@@ -46,9 +40,6 @@ export function createLauncherBridge(){
         },
         selectAccount(profileId){
             return invoke('select_account', { profileId })
-        },
-        selectDataDirectory(currentPath){
-            return invoke('select_data_directory', { currentPath })
         },
         openManagedDirectory(kind){
             return invoke('open_managed_directory', { kind })

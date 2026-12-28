@@ -59,16 +59,10 @@ export function createSettingController({ state, refreshBootstrap, showOverlay, 
         }
 
         const patch = {}
-        const dataDirectoryInput = document.getElementById('data-directory-input')
         const memoryAllocationInput = document.getElementById('memory-allocation-input')
         const gameResolutionSelect = document.getElementById('game-resolution-select')
         const extraJvmArgsInput = document.getElementById('extra-jvm-args-input')
         const extraGameArgsInput = document.getElementById('extra-game-args-input')
-        const allowPrereleaseInput = document.getElementById('allow-prerelease-input')
-
-        if (dataDirectoryInput != null) {
-            patch.dataDirectory = dataDirectoryInput.value.trim()
-        }
 
         if (memoryAllocationInput != null) {
             const parsedValue = Number.parseInt(memoryAllocationInput.value, 10)
@@ -88,10 +82,6 @@ export function createSettingController({ state, refreshBootstrap, showOverlay, 
 
         if (extraGameArgsInput != null) {
             patch.extraGameArgs = parseArgumentLines(extraGameArgsInput.value)
-        }
-
-        if (allowPrereleaseInput != null) {
-            patch.allowPrerelease = allowPrereleaseInput.checked
         }
 
         await persistSettingsPatch(patch)
@@ -189,22 +179,6 @@ export function createSettingController({ state, refreshBootstrap, showOverlay, 
         })
     }
 
-    async function handleSelectDataDirectory() {
-        const dataDirectoryInput = document.getElementById('data-directory-input')
-
-        if (dataDirectoryInput == null) {
-            return
-        }
-
-        const result = await window.egoverseLauncher.selectDataDirectory(dataDirectoryInput.value)
-
-        if (result == null || result.canceled || typeof result.path !== 'string') {
-            return
-        }
-
-        dataDirectoryInput.value = result.path
-    }
-
     async function handleManagedDirectoryClick(event) {
         const kind = event.currentTarget?.dataset?.managedDirectory
 
@@ -227,7 +201,6 @@ export function createSettingController({ state, refreshBootstrap, showOverlay, 
         handleResetSettings,
         handleSaveSettings,
         handleSettingsInput,
-        handleSelectDataDirectory,
         promptResetSettings,
         promptUnsavedSettings,
         stepMemory

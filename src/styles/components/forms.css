@@ -1,30 +1,7 @@
-.field-short {
-    max-width: 64px;
-}
-
-.field-medium {
-    max-width: 176px;
-}
-
 .field {
     display: grid;
     gap: 8px;
     margin-bottom: 20px;
-}
-
-.toggle-field {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-secondary);
-    font-size: var(--font-small);
-    font-weight: 700;
-}
-
-.toggle-field input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
 }
 
 .field-label {
@@ -33,21 +10,16 @@
     font-weight: 700;
 }
 
-.field input,
-.field textarea,
-.field select {
+.field textarea {
     width: 100%;
+    min-height: 7rem;
     padding: 9px 14px;
     border: 1px solid var(--terminal-border);
     border-radius: 6px;
     background: #fff;
     color: var(--text-primary);
     font-size: var(--font-text);
-}
-
-.field textarea {
-  min-height: 7rem;
-  resize: vertical;
+    resize: vertical;
 }
 
 .custom-select {
@@ -143,9 +115,7 @@
     color: var(--text-primary);
 }
 
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
+.field textarea:focus {
     outline: none;
     box-shadow: 0 0 0 3px rgb(0 0 0 / 16%);
     background: rgb(255 255 255 / 7%);

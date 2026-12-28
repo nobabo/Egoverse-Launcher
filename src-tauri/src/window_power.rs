@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{Manager, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
 use webview2_com::{
     Microsoft::Web::WebView2::Win32::{
         ICoreWebView2_19, ICoreWebView2_3, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
@@ -9,27 +9,34 @@ use webview2_com::{
 };
 use windows::core::Interface;
 
+struct MainWindowSleeping(AtomicBool);
+
 pub(super) fn install(main: &WebviewWindow) {
     let app = main.app_handle().clone();
-    let sleeping = AtomicBool::new(false);
+    app.manage(MainWindowSleeping(AtomicBool::new(false)));
     main.on_window_event(move |event| {
         // Windows sends WM_SIZE on minimize and restore, including taskbar actions.
-        if !matches!(event, WindowEvent::Resized(_) | WindowEvent::Focused(true)) {
-            return;
-        }
-        let Some(window) = app.get_webview_window("main") else {
-            return;
-        };
-        let Ok(minimized) = window.is_minimized() else {
-            return;
-        };
-        if sleeping.load(Ordering::Relaxed) == minimized {
-            return;
-        }
-        if set_sleeping(&window, minimized).is_ok() {
-            sleeping.store(minimized, Ordering::Relaxed);
+        if matches!(event, WindowEvent::Resized(_) | WindowEvent::Focused(true)) {
+            sync(&app);
         }
     });
+}
+
+// Hiding and showing the launcher during a game need not resize or focus it.
+pub(super) fn sync(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let Some(sleeping) = app.try_state::<MainWindowSleeping>() else {
+        return;
+    };
+    let (Ok(minimized), Ok(visible)) = (window.is_minimized(), window.is_visible()) else {
+        return;
+    };
+    let next = minimized || !visible;
+    if sleeping.0.load(Ordering::Relaxed) != next && set_sleeping(&window, next).is_ok() {
+        sleeping.0.store(next, Ordering::Relaxed);
+    }
 }
 
 fn set_sleeping(window: &WebviewWindow, sleeping: bool) -> tauri::Result<()> {

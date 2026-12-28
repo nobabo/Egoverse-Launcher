@@ -3,7 +3,7 @@ import { el } from './dom.js'
 export const TRANSITION_TOTAL_MS = 4150
 export const WAVE1_STAGGER_MS = 880
 export const WAVE2_START_MS = 2100
-export const WAVE2_STAGGER_MS = 880
+const WAVE2_STAGGER_MS = 880
 
 const REDUCED_TRANSITION_MS = 360
 const SWEEP_ANGLE = (-32 * Math.PI) / 180
@@ -17,7 +17,6 @@ const MAX_PUFF_DROPLETS = 420
 export const MONOCHROME_COLORS = Object.freeze({
     ink: '#151515',
     edgeShadow: 'rgba(21, 21, 21, 0.16)',
-    edgeRim: 'rgba(21, 21, 21, 0.24)',
     pillarTint: '#f4f5f7',
     white: '#ffffff'
 })
@@ -40,7 +39,7 @@ function easeInOutCubic(t){
         : 1 - ((-2 * t + 2) ** 3) / 2
 }
 
-export function createRng(seed = 1){
+function createRng(seed = 1){
     let state = (seed >>> 0) || 1
     return () => {
         state = (state + 0x6d2b79f5) >>> 0
@@ -94,7 +93,6 @@ function createSweepGeometry(width, height){
         perpY,
         sMin,
         sMax,
-        sSpan: sMax - sMin,
         vMin,
         vMax,
         vSpan: vMax - vMin
@@ -593,12 +591,12 @@ function stopTransitionLoop(container){
             window.cancelAnimationFrame?.(controller.rafId)
         }
         window.clearTimeout(controller.reducedMotionTimer)
-        if(controller.ctx != null){
-            const canvas = container.querySelector('.launch-transition__canvas')
-            controller.ctx.setTransform(1, 0, 0, 1, 0, 0)
-            controller.ctx.clearRect(0, 0, canvas.width, canvas.height)
+        // Drop both full-size buffers on completion or replacement, never during a held frame.
+        for(const canvas of controller.canvases){
+            canvas.width = 0
+            canvas.height = 0
         }
-        controller.ctx = null
+        controller.canvases = []
         controller.rafId = null
         controller.reducedMotionTimer = null
         controller.resume = null
@@ -663,7 +661,7 @@ function startTransitionLoop(container, controller, finish){
     const now = clockNow()
     let timelineMs = 0
     let lastTime = now
-    controller.ctx = ctx
+    controller.canvases = [canvas, veilCanvas]
 
     const drawAt = (frameNow, isInitial = false) => {
         controller.rafId = null
@@ -764,7 +762,7 @@ export function syncLaunchTransition(container, transitionId, onComplete, { hold
         holdWave2,
         rafId: null,
         reducedMotionTimer: null,
-        ctx: null,
+        canvases: [],
         resume: null
     }
     controllerState.set(container, controller)

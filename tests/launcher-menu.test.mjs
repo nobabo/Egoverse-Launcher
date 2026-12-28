@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { createInitialState } from '../src/app/state.js'
@@ -48,6 +49,27 @@ function openMenu(t){
     render()
     return { controller, state, result, launch, showOverlay, progress, getMinecraftLaunchState, scheduledChecks }
 }
+
+test('menu buttons have labels and bundled SVGs before and after game launch', async t => {
+    const { state } = openMenu(t)
+    const icons = new Set()
+    for(const processId of [null, 42]){
+        state.minecraftProcessId = processId
+        const menu = renderLandingView(state)
+        assert.ok(menu.querySelector('#landing-login-button'))
+        for(const button of menu.querySelectorAll('button')){
+            assert.ok(button.getAttribute('aria-label')?.trim())
+            assert.ok(button.title.trim())
+            const src = button.querySelector('img')?.getAttribute('src')
+            assert.match(src, /^\.\/assets\/[\w-]+\.svg$/)
+            icons.add(src)
+        }
+    }
+    for(const src of icons){
+        const svg = await readFile(new URL(`../src/${src}`, import.meta.url), 'utf8')
+        assert.match(svg, /<svg\b/, src)
+    }
+})
 
 test('Play launches once, shows progress on the menu and hands off without a confirmation', async t => {
     const { controller, state, result, launch, showOverlay, progress } = openMenu(t)

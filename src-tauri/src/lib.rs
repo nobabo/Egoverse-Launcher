@@ -165,7 +165,9 @@ pub fn run() {
             {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
-                    let _ = window.hide();
+                    if window.hide().is_ok() {
+                        window_power::sync(window.app_handle());
+                    }
                 }
             }
         })
@@ -226,7 +228,6 @@ fn launcher_commands() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send
         commands::cancel_sign_in,
         commands::sign_out,
         commands::select_account,
-        commands::select_data_directory,
         commands::open_managed_directory,
         commands::get_mods,
         commands::set_mod_enabled,

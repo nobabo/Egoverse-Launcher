@@ -1226,15 +1226,13 @@ pub(crate) fn build_bootstrap_payload() -> Result<Value, String> {
 
     Ok(json!({
         "appConfig": app_config_payload(&app_config),
-        "backgroundAssets": background_assets(),
         "serverManifest": server_manifest,
         "userConfig": {
             "settings": settings
         },
         "authSummary": auth_summary,
         "authAccounts": auth_accounts,
-        "preflight": preflight,
-        "fatalError": null
+        "preflight": preflight
     }))
 }
 

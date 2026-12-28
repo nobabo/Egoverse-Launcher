@@ -53,13 +53,6 @@ pub(crate) struct PreflightReport {
     pub(crate) diagnostics: Vec<Diagnostic>,
 }
 
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct SelectDirectoryResult {
-    pub(crate) canceled: bool,
-    pub(crate) path: Option<String>,
-}
-
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct WindowState {
     pub(crate) maximized: bool,

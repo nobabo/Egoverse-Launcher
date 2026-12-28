@@ -81,15 +81,8 @@ pub(crate) fn run_preflight(auth_summary: &AuthSummary) -> PreflightReport {
     }
 }
 
-pub(crate) fn background_assets() -> Vec<String> {
-    Vec::new()
-}
-
 pub(crate) fn app_config_payload(app_config: &Value) -> Value {
     json!({
-        "productName": app_config.get("productName").cloned().unwrap_or(Value::String("에고버스".to_string())),
-        "supportUrl": app_config.get("supportUrl").cloned().unwrap_or(Value::String(String::new())),
-        "allowPrerelease": app_config.get("allowPrerelease").cloned().unwrap_or(Value::Bool(false)),
         "discordNotices": app_config.get("discordNotices").cloned().unwrap_or_else(|| json!({
             "enabled": false,
             "endpointUrl": "",

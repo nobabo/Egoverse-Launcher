@@ -18,7 +18,7 @@ function toGigabytes(megabytes, fallbackGb, round = Math.round){
     return Number.isFinite(megabytes) ? Math.max(1, round(megabytes / 1024)) : fallbackGb
 }
 
-export function memoryLimits(bootstrap){
+function memoryLimits(bootstrap){
     const java = bootstrap?.serverManifest?.java
     return {
         minimum: toGigabytes(java?.minimumRamMb, 4, Math.ceil),
@@ -36,7 +36,7 @@ export function memorySliderRange(bootstrap, memoryAllocation){
 }
 
 // Form values stay as raw strings so an unfinished edit survives a re-render.
-export function savedSettingsValues(state){
+function savedSettingsValues(state){
     const settings = state.bootstrap.userConfig.settings
     return {
         memoryAllocation: String(toGigabytes(settings.maxRamMb, DEFAULT_RAM_GB)),

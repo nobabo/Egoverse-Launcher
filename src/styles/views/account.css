@@ -2,42 +2,6 @@
     margin-top: 18px;
 }
 
-.account-empty-layout {
-    min-height: calc(100vh - 300px);
-    place-items: center;
-}
-
-.account-empty-panel {
-    width: min(100%, 420px);
-    text-align: center;
-}
-
-.account-empty-panel .account-connect-actions {
-    justify-content: center;
-}
-
-.account-overview {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-    place-items: center center;
-    margin-top: 0;
-}
-
-.account-layout {
-    min-height: calc(100vh - 220px);
-}
-
-.account-panel {
-    min-height: inherit;
-    display: grid;
-    grid-template-rows: auto auto;
-    align-content: center;
-    justify-items: center;
-    gap: 22px;
-    transform: translateY(-40px);
-}
-
 .account-summary {
     display: grid;
     gap: 4px;
@@ -69,15 +33,6 @@
 
 .account-avatar-card--head {
     align-content: start;
-}
-
-.account-avatar-label {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--font-small);
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
 }
 
 .account-avatar {

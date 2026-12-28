@@ -10,6 +10,7 @@ pub(crate) fn focus_launcher_window(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
+        window_power::sync(app);
         let _ = window.set_focus();
     }
 

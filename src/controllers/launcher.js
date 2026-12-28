@@ -63,7 +63,6 @@ export function createLauncherController({
     state,
     render,
     handleSignIn,
-    dismissOverlay,
     showOverlay,
     hideOverlay
 }){
@@ -285,12 +284,9 @@ export function createLauncherController({
     }
 
     return {
-        handleLaunch,
         handleLaunchButtonClick,
         handleLaunchStateChanged,
         refreshMinecraftLaunchState,
-        handleTerminateMinecraft,
-        promptTerminateMinecraft,
-        cancelTerminateMinecraft: dismissOverlay
+        handleTerminateMinecraft
     }
 }

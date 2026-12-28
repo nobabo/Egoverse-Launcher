@@ -25,7 +25,6 @@
     "distribution:verify:mods": "node .github/scripts/verify-modpack-artifacts.mjs",
     "distribution:test:signature": "node --test .github/scripts/distribution-signature.test.mjs",
     "distribution:verify:signature": "node .github/scripts/verify-signed-distribution.mjs",
-    "distribution:sync:release": "node .github/scripts/sync-release-archives.mjs",
     "lint": "pnpm lint:js && pnpm lint:css",
     "lint:js": "eslint --config lint/eslint.config.js .",
     "lint:css": "stylelint --config lint/stylelint.config.js \"src/**/*.css\"",
@@ -45,8 +44,5 @@
     "stylelint-config-standard": "^40.0.0",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
-  },
-  "dependencies": {
-    "@tauri-apps/api": "2.13.0"
   }
 }

@@ -234,37 +234,12 @@ fn select_account_blocking(profile_id: String) -> Result<Value, CommandError> {
     }))
 }
 
-#[tauri::command]
-pub(crate) fn select_data_directory(current_path: Option<String>) -> SelectDirectoryResult {
-    let mut dialog = rfd::FileDialog::new().set_title("게임 저장 폴더 선택");
-
-    if let Some(path) = current_path.filter(|path| validate_data_directory(Path::new(path)).is_ok())
-    {
-        dialog = dialog.set_directory(path);
-    }
-
-    match dialog.pick_folder() {
-        Some(path) if validate_data_directory(&path).is_ok() => SelectDirectoryResult {
-            canceled: false,
-            path: Some(path.to_string_lossy().into_owned()),
-        },
-        _ => SelectDirectoryResult {
-            canceled: true,
-            path: None,
-        },
-    }
-}
-
-pub(crate) fn managed_minecraft_profile_dir() -> Result<PathBuf, String> {
-    Ok(profile_root_path())
-}
-
 pub(crate) fn managed_directory_path(kind: &str) -> Result<PathBuf, String> {
     match kind {
-        "profile" => managed_minecraft_profile_dir(),
+        "profile" => Ok(profile_root_path()),
         "logs" => Ok(launcher_logs_directory_path()),
-        "screenshots" => Ok(managed_minecraft_profile_dir()?.join("screenshots")),
-        "mods" => Ok(managed_minecraft_profile_dir()?.join("mods")),
+        "screenshots" => Ok(profile_root_path().join("screenshots")),
+        "mods" => Ok(profile_root_path().join("mods")),
         _ => Err("알 수 없는 폴더 종류입니다.".to_string()),
     }
 }

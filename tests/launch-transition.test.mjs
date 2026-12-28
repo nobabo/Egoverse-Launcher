@@ -69,8 +69,8 @@ function createMockContext(){
         stroke(){
             calls.push(['stroke'])
         },
-        drawImage(){
-            calls.push(['drawImage'])
+        drawImage(source){
+            calls.push(['drawImage', source])
         },
         createRadialGradient(){
             return gradient
@@ -195,7 +195,7 @@ function setCanvasSize(transition){
     Object.defineProperty(transition, 'clientHeight', { value: 792, configurable: true })
 }
 
-test('syncLaunchTransition runs once across re-renders, clears canvas on completion, and cleans up', t => {
+test('a launch keeps its buffers across renders, releases them on completion and recreates them on retry', t => {
     const { scheduled, mockCtx, advanceFrame } = openCanvas(t, '<!doctype html>')
     const transition = buildLaunchTransition()
     document.body.append(transition)
@@ -208,6 +208,9 @@ test('syncLaunchTransition runs once across re-renders, clears canvas on complet
     assert.equal(transition.dataset.launchTransition, 'active')
     assert.equal(scheduled.size, 1)
     assert.ok(mockCtx.calls.length > 0)
+    const canvas = transition.querySelector('canvas')
+    const veil = mockCtx.calls.find(([op, image]) => op === 'drawImage' && image.width === canvas.width)[1]
+    assert.deepEqual([canvas.width, canvas.height, veil.width, veil.height], [1312, 792, 1312, 792])
 
     const rafIdBefore = [...scheduled.keys()][0]
     syncLaunchTransition(transition, 1, complete)
@@ -216,7 +219,7 @@ test('syncLaunchTransition runs once across re-renders, clears canvas on complet
 
     advanceFrame(TRANSITION_TOTAL_MS)
     assert.equal(scheduled.size, 0)
-    assert.equal(mockCtx.calls[mockCtx.calls.length - 1][0], 'clearRect')
+    assert.deepEqual([canvas.width, canvas.height, veil.width, veil.height], [0, 0, 0, 0])
     assert.equal(transition.hidden, true)
     assert.deepEqual(complete.mock.calls.map(call => call.arguments), [[1]])
     syncLaunchTransition(transition, 1, complete)
@@ -224,6 +227,7 @@ test('syncLaunchTransition runs once across re-renders, clears canvas on complet
 
     syncLaunchTransition(transition, 2, complete)
     assert.equal(scheduled.size, 1)
+    assert.deepEqual([canvas.width, canvas.height], [1312, 792])
     syncLaunchTransition(transition, null, complete)
     assert.equal(scheduled.size, 0)
     assert.equal(transition.hidden, true)
@@ -338,6 +342,7 @@ test('syncLaunchTransition holds wave 2 until mod initialization starts and resu
     advanceFrame(WAVE2_START_MS + 1000)
     advanceFrame(1000)
     assert.equal(transition.hidden, false)
+    assert.equal(transition.querySelector('canvas').width, 1312)
     assert.equal(complete.mock.callCount(), 0)
     assert.equal(scheduled.size, 0)
 

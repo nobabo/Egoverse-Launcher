@@ -4,7 +4,6 @@ export function createInitialState(){
     return {
         activeView: 'landing',
         bootstrap: null,
-        backgroundImageUrl: null,
         noticeFeedId: DEFAULT_NOTICE_FEED,
         noticeFeeds: {},
         mods: null,

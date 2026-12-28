@@ -49,7 +49,7 @@ export function el(tagName, options = {}, ...children){
     return node
 }
 
-export function appendChildren(parent, children){
+function appendChildren(parent, children){
     for(const child of children.flat()){
         if(child == null || child === false){
             continue

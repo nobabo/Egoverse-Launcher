@@ -133,22 +133,11 @@
     background: linear-gradient(145deg, #3a3b40, #9a9a9a);
 }
 
-.account-stack-avatar-image,
-.account-stack-avatar-fallback {
+.account-stack-avatar-image {
     width: 100%;
     height: 100%;
-}
-
-.account-stack-avatar-image {
     object-fit: cover;
     image-rendering: pixelated;
-}
-
-.account-stack-avatar-fallback {
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-weight: 700;
 }
 
 .account-stack-add:hover,

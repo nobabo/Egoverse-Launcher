@@ -28,7 +28,6 @@ const launcherController = createLauncherController({
     state,
     render,
     handleSignIn,
-    dismissOverlay,
     showOverlay,
     hideOverlay
 })
@@ -56,17 +55,7 @@ async function refreshNoticeCards(force = false){
     }
 }
 
-function getOverlayDemo(){
-    return window.egoverseLauncher.getOverlayDemo?.() ?? ''
-}
-
 function getInitialView(){
-    const preloadInitialView = window.egoverseLauncher.getInitialView?.()
-
-    if(Object.hasOwn(views, preloadInitialView)){
-        return preloadInitialView
-    }
-
     const params = new URLSearchParams(window.location.search)
     const requestedView = params.get('view')
 
@@ -78,14 +67,7 @@ function getInitialView(){
 }
 
 function getStatusMeta(){
-    const { authSummary, preflight, fatalError } = state.bootstrap
-
-    if(fatalError != null){
-        return {
-            tone: 'error',
-            label: '확인 필요'
-        }
-    }
+    const { authSummary, preflight } = state.bootstrap
 
     if(!authSummary.signedIn){
         return {
@@ -164,36 +146,6 @@ function bindAcceleratedPageScroll(){
             behavior: 'smooth'
         })
     }, { passive: false })
-}
-
-function syncBackgroundImage(){
-    const backgroundAssets = state.bootstrap?.backgroundAssets ?? []
-
-    if(backgroundAssets.length === 0){
-        state.backgroundImageUrl = null
-        return
-    }
-
-    if(typeof state.backgroundImageUrl === 'string' && backgroundAssets.includes(state.backgroundImageUrl)){
-        return
-    }
-
-    state.backgroundImageUrl = backgroundAssets[Math.floor(Math.random() * backgroundAssets.length)]
-}
-
-function applyGlobalBackgroundImage(){
-    const backgroundUrl = state.backgroundImageUrl
-    const normalizedBackgroundUrl = typeof backgroundUrl === 'string'
-        ? backgroundUrl.replace(/^\.\//, '/')
-        : null
-    const escapedBackgroundUrl = normalizedBackgroundUrl?.replace(/"/g, '%22') ?? null
-
-    if(escapedBackgroundUrl == null){
-        document.documentElement.style.setProperty('--launcher-background-image', 'none')
-        return
-    }
-
-    document.documentElement.style.setProperty('--launcher-background-image', `url("${escapedBackgroundUrl}")`)
 }
 
 function closeAccountContextMenu(){
@@ -313,7 +265,6 @@ function renderAccountStack(){
     })
     const profileList = el('div', { className: 'account-stack-profiles' }, ...profileItems)
 
-    stack.classList.toggle('account-stack--empty', accounts.length === 0)
     stack.setAttribute('aria-label', accounts.length === 0 ? 'Minecraft 계정 추가' : `Minecraft 계정 ${accounts.length}개`)
     closeAccountContextMenu()
     stack.replaceChildren(profileList, addButton)
@@ -394,9 +345,6 @@ function render(){
     const renderer = views[state.activeView]
     const viewHost = document.getElementById('view-host')
 
-    syncBackgroundImage()
-    applyGlobalBackgroundImage()
-
     renderStatusCard()
     renderWindowControls()
     renderAccountStack()
@@ -429,13 +377,6 @@ function renderAccountActions(){
     }
 }
 
-function buildLiquidDemoOverlay(){
-    return {
-        title: '파도 알림 테스트',
-        body: el('p', { text: '한 줄 알림용 파도 프리뷰입니다.' })
-    }
-}
-
 function overlayParagraph(text){
     return el('p', { text: text ?? '' })
 }
@@ -446,7 +387,6 @@ function dismissOverlay(){
 
 async function refreshBootstrap(newBootstrap){
     state.bootstrap = newBootstrap
-    syncBackgroundImage()
     render()
     if(state.activeView === 'notices'){
         void refreshNoticeCards()
@@ -694,9 +634,6 @@ async function handleDelegatedViewClick(event){
         case 'settings-reset-button':
             settingController.promptResetSettings()
             break
-        case 'data-directory-input':
-            await settingController.handleSelectDataDirectory()
-            break
         default:
             break
         }
@@ -856,18 +793,6 @@ async function initialize(){
         }
         void refreshNoticeCards()
     })
-
-    if(getOverlayDemo() === 'liquid'){
-        showOverlay(buildLiquidDemoOverlay())
-        return
-    }
-
-    if(state.bootstrap.fatalError != null){
-        showOverlay({
-            title: '초기화 오류',
-            body: overlayParagraph(state.bootstrap.fatalError.message)
-        })
-    }
 }
 
 document.getElementById('overlay-close').addEventListener('click', dismissOverlay)
