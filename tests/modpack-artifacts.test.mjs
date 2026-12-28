@@ -54,18 +54,12 @@ test('the supplied Kokonut is pinned and the built inventory matches the source 
     assert.equal(fetch.mock.callCount(), 0)
 })
 
-test('Jade stays optional and the integrated client replaces the standalone bridge', async () => {
+test('the modpack ships neither Jade nor the standalone mine bridge', async () => {
     const sources = JSON.parse(await fs.readFile('config/distribution.sources.json', 'utf8'))
     const distribution = JSON.parse(await fs.readFile('config/distribution.json', 'utf8'))
-    const file = sources.files.find(entry => entry.slug === 'jade')
     const inventory = distribution.channels.stable.modpackManifest.files
-    const installed = inventory.find(entry => entry.path === file.targetPath)
-    assert.equal(installed.required, false)
-    assert.equal(installed.sha256, file.sha256)
-    assert.equal(file.releaseType, 'release')
-    validateModSource(file, sources.minecraftVersion)
-    assert.ok(!sources.files.some(entry => entry.slug === 'kokonut-mine-jade'))
-    assert.ok(!inventory.some(entry => entry.path.startsWith('mods/kokonut-mine-jade-')))
+    assert.ok(!sources.files.some(entry => /jade/i.test(`${entry.slug} ${entry.targetPath}`)))
+    assert.ok(!inventory.some(entry => /jade/i.test(entry.path)))
 })
 
 function fixture() {

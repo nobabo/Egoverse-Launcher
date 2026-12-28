@@ -3,9 +3,8 @@
   "minecraftVersion": "26.3",
   "loader": "fabric",
   "loaderVersion": "0.20.1",
-  "releaseTag": "1.0.13",
-  "archiveTag": "1.0.12",
-  "sequence": 19,
+  "releaseTag": "1.0.14",
+  "sequence": 20,
   "files": [
     {
       "projectId": "kzwxhsjp",
@@ -1538,29 +1537,6 @@
       "sha256": "7e1fa1490c4d14cf7ad28ddbb903b20a0626dade11a16302b9e897b76f080436",
       "sha512": "5565307333e60c837a0fce541833a6c424f5f1f26115dafb7a035d4ba6d74ef56c9b3230b8511b04f70ce3b8148ec31fd444f58762cb618673f6412ec4775c2d",
       "license": "LGPL-3.0-only",
-      "addedDependency": false,
-      "required": false
-    },
-    {
-      "projectId": "nvQzSEkH",
-      "slug": "jade",
-      "title": "Jade",
-      "versionId": "71CTWqdE",
-      "version": "26.3.5+fabric",
-      "releaseType": "release",
-      "gameVersions": [
-        "26.3"
-      ],
-      "loaders": [
-        "fabric"
-      ],
-      "sourceUrl": "https://cdn.modrinth.com/data/nvQzSEkH/versions/71CTWqdE/Jade-mc26.3-Fabric-26.3.5.jar",
-      "targetPath": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
-      "kind": "mod",
-      "size": 1092685,
-      "sha256": "4899d6c60afa2af859b3a7e0824d0ef6b404f26458f831e3d877faa36be9af1c",
-      "sha512": "2e7331e62eb6658268ae92dc42de8b469f50dd6c6a9d2546a6f649bae97c2cdfd8d4c1560948cf46269175d2c79c6c47a36a02685e39d476768d18fbb2a28703",
-      "license": "CC-BY-NC-SA-4.0",
       "addedDependency": false,
       "required": false
     },

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "sequence": 19,
-  "releaseTag": "1.0.13",
-  "launcherVersion": "1.0.13",
+  "sequence": 20,
+  "releaseTag": "1.0.14",
+  "launcherVersion": "1.0.14",
   "channels": {
     "stable": {
       "runtime": {
@@ -1617,7 +1617,7 @@
           }
         ]
       },
-      "version": "1.0.12",
+      "version": "1.0.14",
       "clientBundle": {
         "bundleId": "egoverse-client",
         "sourceType": "fabricRemote",
@@ -2216,23 +2216,23 @@
       },
       "releaseArchives": {
         "mods": {
-          "version": "1.0.12",
+          "version": "1.0.14",
           "fileName": "mods.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/mods.zip",
-          "size": 51553366,
-          "sha256": "651014ca277b414c8e1c068553d2d9fdac16c411075b2d80200b5329a5127137"
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.14/mods.zip",
+          "size": 50545060,
+          "sha256": "e6c79402edfad6474ad43950d9960afaabe080efe016f6ef8d8e4d1cf3415236"
         },
         "config": {
-          "version": "1.0.12",
+          "version": "1.0.14",
           "fileName": "config.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/config.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.14/config.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         },
         "shaderpacks": {
-          "version": "1.0.12",
+          "version": "1.0.14",
           "fileName": "shaders.zip",
-          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.12/shaders.zip",
+          "url": "https://github.com/nobabo/Egoverse-Launcher/releases/download/1.0.14/shaders.zip",
           "size": 22,
           "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
         }
@@ -2240,7 +2240,7 @@
       "modpackManifest": {
         "schemaVersion": 1,
         "id": "egoverse",
-        "version": "1.0.12",
+        "version": "1.0.14",
         "minecraftVersion": "26.3",
         "loader": "fabric",
         "files": [
@@ -2792,15 +2792,6 @@
             "sha256": "7e1fa1490c4d14cf7ad28ddbb903b20a0626dade11a16302b9e897b76f080436",
             "title": "Zoomify (Zoom)",
             "projectUrl": "https://modrinth.com/mod/w7ThoJFB"
-          },
-          {
-            "path": "mods/Jade-mc26.3-Fabric-26.3.5.jar",
-            "kind": "mod",
-            "required": false,
-            "size": 1092685,
-            "sha256": "4899d6c60afa2af859b3a7e0824d0ef6b404f26458f831e3d877faa36be9af1c",
-            "title": "Jade",
-            "projectUrl": "https://modrinth.com/mod/nvQzSEkH"
           },
           {
             "path": "mods/kokonut-client-1.2.3.jar",
