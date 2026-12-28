@@ -2,181 +2,67 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    background: #0b0b0b;
-    isolation: isolate;
+    background: #fffaf0;
+    transform-origin: 28px 26px;
     -webkit-app-region: drag;
-}
-
-.startup-intro__wallpaper {
-    position: absolute;
-    inset: -18%;
-    z-index: -3;
-    background-color: #0b0b0b;
-    background-image: var(--launcher-background-image);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    filter: blur(34px);
-    opacity: 0.58;
-    transform: scale(1.08);
 }
 
 .startup-intro-skipped .startup-intro {
     display: none;
 }
 
-.startup-intro__grid {
-    position: absolute;
-    inset: -10%;
-    z-index: -2;
-    background-image:
-        linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px);
-    background-size: 42px 42px;
-    mask-image: radial-gradient(circle at center, #000 0, transparent 68%);
-    transform: perspective(700px) rotateX(58deg) translateY(24%);
-    transform-origin: center bottom;
-}
-
-.startup-intro__grid::before,
-.startup-intro__grid::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(transparent 8%, rgb(0 0 0 / 24%) 48%, transparent 92%);
-}
-
-.startup-intro__grid::before {
-    left: 17%;
-}
-
-.startup-intro__grid::after {
-    right: 17%;
-}
-
-.startup-intro__scan {
-    position: absolute;
-    inset: -30% 0 auto;
-    z-index: -1;
-    height: 26%;
-    background: linear-gradient(180deg, transparent, rgb(0 0 0 / 7%), transparent);
-    transform: translateY(-100%);
-    animation: startup-intro-scan 1800ms 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.startup-intro__blocks {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
+/* Drawn by app/startup-scene.js. */
+.startup-intro canvas {
     display: block;
     width: 100%;
     height: 100%;
     pointer-events: none;
 }
 
-.startup-intro__center {
-    display: grid;
-    justify-items: center;
-    gap: 28px;
-    width: min(620px, 88vw);
-}
-
-.startup-intro__emblem {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: min(500px, 76vw);
-    aspect-ratio: 1.28;
-}
-
-.startup-intro__symbol {
-    z-index: 1;
-    display: block;
-    width: 84%;
-    height: auto;
-    transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.startup-intro__name {
-    position: absolute;
-    bottom: 1%;
-    z-index: 1;
-    color: #fff;
-    font-size: var(--font-text);
-    font-weight: 700;
-    letter-spacing: 6px;
-    transition:
-        opacity 480ms 70ms ease-out,
-        transform 480ms 70ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.startup-intro-building .startup-intro__symbol {
-    opacity: 0;
-    transition: none;
-}
-
-.startup-intro-building .startup-intro__name {
-    opacity: 0;
-    transform: translateY(10px);
-    transition: none;
-}
-
+/* The sheet loses its right corner, hangs from the left one, sways, and falls off the wall. */
 .startup-intro-leaving .startup-intro {
+    box-shadow: 0 10px 36px rgb(0 0 0 / 35%);
     pointer-events: none;
+    animation: startup-intro-fall 1350ms both;
+
+    /* A drag region would still take the clicks meant for the menu below. */
+    -webkit-app-region: none;
 }
 
-.startup-intro-shattering .startup-intro {
-    background: transparent;
-}
-
-.startup-intro-shattering .startup-intro__wallpaper,
-.startup-intro-shattering .startup-intro__grid,
-.startup-intro-shattering .startup-intro__scan,
-.startup-intro-shattering .startup-intro__center {
-    opacity: 0;
-    transition: none;
-}
-
-@keyframes startup-intro-scan {
-    from {
-        transform: translateY(-100%);
+@keyframes startup-intro-fall {
+    0% {
+        transform: none;
+        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
     }
 
+    24% {
+        transform: rotate(15deg);
+        animation-timing-function: ease-out;
+    }
+
+    36% {
+        transform: rotate(11.5deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    49% {
+        transform: rotate(13.5deg);
+        animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55);
+    }
+
+    100% {
+        transform: translate(40px, 115vh) rotate(27deg);
+    }
+}
+
+@keyframes startup-intro-fade {
     to {
-        transform: translateY(620%);
-    }
-}
-
-@media (width <= 720px) {
-    .startup-intro__center {
-        gap: 20px;
+        opacity: 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .startup-intro__blocks {
-        display: none;
-    }
-
-    .startup-intro-building .startup-intro__symbol,
-    .startup-intro-building .startup-intro__name {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-
-    .startup-intro__scan {
-        animation-duration: 1ms;
-        animation-iteration-count: 1;
-    }
-
     .startup-intro-leaving .startup-intro {
-        opacity: 0;
-        transition: opacity 140ms ease-out;
+        animation: startup-intro-fade 140ms both;
     }
 }

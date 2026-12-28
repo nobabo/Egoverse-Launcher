@@ -1,6 +1,6 @@
 import { createLauncherBridge } from '../bridge/tauri-api.js'
 import { hideOverlay, showOverlay } from '../components/overlay.js'
-import { el } from '../components/dom.js'
+import { el, iconImage } from '../components/dom.js'
 import { buildAccountAvatar } from '../components/account-avatar.js'
 import { buildLaunchProgress, updateLaunchProgress } from '../components/launch-progress.js'
 import { buildLaunchTransition, shouldHoldLaunchTransitionWave2, syncLaunchTransition } from '../components/launch-transition.js'
@@ -186,6 +186,7 @@ function renderAccountStack(){
     const stack = document.getElementById('account-stack')
     const auth = state.bootstrap?.authSummary
     const signedIn = auth?.signedIn === true
+    const signedOut = auth?.signedIn === false
 
     if(stack == null){
         return
@@ -214,6 +215,7 @@ function renderAccountStack(){
     const signingIn = state.pendingAction === 'sign-in'
     const renderSignature = JSON.stringify({
         activeProfileId: auth?.profileId ?? null,
+        signedOut,
         actionPending,
         signingIn,
         accounts: accounts.map(account => [account.profileId, account.playerName])
@@ -223,9 +225,12 @@ function renderAccountStack(){
         return
     }
 
-    const addButtonLabel = signingIn ? 'Microsoft 로그인 취소' : 'Microsoft 계정 추가'
+    const showGuest = signedOut && !signingIn
+    const addButtonLabel = signingIn
+        ? 'Microsoft 로그인 취소'
+        : signedOut ? '로그인되지 않음 · Microsoft 계정으로 로그인' : 'Microsoft 계정 추가'
     const addButton = el('button', {
-        className: 'account-stack-add',
+        className: `account-stack-add${showGuest ? ' account-stack-add--guest' : ''}`,
         attrs: {
             type: 'button',
             'aria-label': addButtonLabel,
@@ -233,7 +238,7 @@ function renderAccountStack(){
             disabled: actionPending && !signingIn ? '' : null
         },
         dataset: { accountAdd: '' }
-    }, el('span', {
+    }, showGuest ? iconImage('./assets/guest.svg') : el('span', {
         className: 'account-stack-add__icon',
         attrs: { 'aria-hidden': 'true' },
         style: { transform: signingIn ? 'rotate(45deg)' : null }
@@ -267,7 +272,14 @@ function renderAccountStack(){
 
     stack.setAttribute('aria-label', accounts.length === 0 ? 'Minecraft 계정 추가' : `Minecraft 계정 ${accounts.length}개`)
     closeAccountContextMenu()
-    stack.replaceChildren(profileList, addButton)
+    const guestStatus = signedOut
+        ? el('span', {
+            className: 'account-stack-status',
+            text: signingIn ? '로그인 중' : '비로그인',
+            attrs: { 'aria-hidden': 'true' }
+        })
+        : null
+    stack.replaceChildren(...[profileList, addButton, guestStatus].filter(Boolean))
     renderedAccountStackSignature = renderSignature
 }
 

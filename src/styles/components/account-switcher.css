@@ -54,6 +54,27 @@
     transform: rotate(90deg);
 }
 
+/* Signed out: a person with a question mark instead of a plain add button. */
+.account-stack-add--guest {
+    border: 2px solid #ffc94d;
+    background: #26272b;
+}
+
+.account-stack-add--guest .button-icon {
+    width: 28px;
+    height: 28px;
+    filter: none;
+}
+
+.account-stack-status {
+    margin-top: -6px;
+    color: #ffc94d;
+    font-size: var(--font-small);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .account-stack-profiles {
     display: flex;
     flex-direction: column;
