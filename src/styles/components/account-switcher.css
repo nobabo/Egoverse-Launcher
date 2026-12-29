@@ -54,15 +54,15 @@
     transform: rotate(90deg);
 }
 
-/* Signed out: a person with a question mark instead of a plain add button. */
+/* Signed out: the usual person silhouette instead of a plain add button. */
 .account-stack-add--guest {
-    border: 2px solid #ffc94d;
+    border: 1px solid rgb(255 255 255 / 34%);
     background: #26272b;
 }
 
 .account-stack-add--guest .button-icon {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     filter: none;
 }
 

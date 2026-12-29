@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" shape-rendering="crispEdges">
-  <!-- Signed-out person: blocky head and shoulders with a question mark. -->
-  <path d="M6 5H14V13H6ZM2 15H15V23H2Z" fill="#e4e5e9"/>
-  <path d="M17 7H24V9H26V14H24V16H22V18H19V14H21V12H23V10H19V12H17ZM19 20H22V23H19Z" fill="#ffc94d"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <!-- Signed-out person: the usual round head and shoulders inside a circle. -->
+  <clipPath id="circle"><circle cx="18" cy="18" r="18"/></clipPath>
+  <g clip-path="url(#circle)">
+    <path d="M0 0H36V36H0Z" fill="#4a4c53"/>
+    <circle cx="18" cy="14" r="6.5" fill="#e4e5e9"/>
+    <path d="M5.5 36C5.5 28 11 23.5 18 23.5S30.5 28 30.5 36Z" fill="#e4e5e9"/>
+  </g>
 </svg>

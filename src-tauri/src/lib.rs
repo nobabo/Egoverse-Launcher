@@ -58,6 +58,7 @@ mod commands;
 use commands::*;
 mod notice_media;
 mod startup_context;
+mod webview_recovery;
 mod window_power;
 use startup_context::*;
 
@@ -193,6 +194,7 @@ pub fn run() {
                 .build()?;
             main_window.show()?;
             window_power::install(&main_window);
+            webview_recovery::install(&main_window)?;
             if !cfg!(debug_assertions) {
                 if let Err(error) = prefetch_distribution_manifest() {
                     eprintln!("배포 manifest 사전 확인 실패: {error}");
